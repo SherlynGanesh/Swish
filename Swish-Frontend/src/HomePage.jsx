@@ -47,9 +47,9 @@ const SCOPED_CSS = `
   display:flex; align-items:center;
 }
 .swish-home .brand-mark {
-  height:56px;
-  width:auto;
-  display:block;
+    height: 68px;
+    width: auto;
+    display: block;
 }
 .swish-home .nav-links { display:flex; align-items:center; gap:4px; }
 .swish-home .nav-link {
@@ -302,7 +302,7 @@ const SCOPED_CSS = `
 @media (max-width: 640px) {
 .swish-home .navbar { padding:8px 14px; }
 .swish-home .nav-left { gap:14px; }
-.swish-home .brand-mark { height:42px; }
+.swish-home .brand-mark { height:50px; }
 .swish-home .create-btn span { display:none; }
 .swish-home .notif-dropdown { width:240px; right:-10px; }
 }
@@ -393,7 +393,7 @@ export default function HomePage() {
         <div className="nav-left">
           <div className="brand">
             {/* Same brand-mark as the original — place swish-logo-full.png in /public */}
-            <img className="brand-mark" src="/swish-logo-full.png" alt="Swish — Connect, Share, Belong" />
+            <img className="brand-mark" src="/swish-logo.png" alt="Swish — Connect, Share, Belong" />
           </div>
 
           <div className="nav-links">
