@@ -35,11 +35,11 @@ const TABS = [
   { id: "notifications", label: "Notifications", icon: Bell },
 ];
 
-const inkText = "#1B2A22";
-const paper = "#EAEBE3";
-const cardBg = "#F5F5F0";
-const hairline = "#D7D5C9";
-const clay = "#C15B34";
+const inkText = "#3B2A24";
+const paper = "#FAF3EC";
+const cardBg = "#FFFDFB";
+const hairline = "#EADBCF";
+const clay = "#A9604B";
 
 function Field({ label, hint, children }) {
   return (
@@ -113,7 +113,7 @@ function Toggle({ checked, onChange, label, description }) {
         type="button"
         onClick={() => onChange(!checked)}
         className="relative shrink-0 w-11 h-6 transition-colors"
-        style={{ borderRadius: "999px", backgroundColor: checked ? clay : "#CFCDC0" }}
+        style={{ borderRadius: "999px", backgroundColor: checked ? clay : "#D9C5B6" }}
         aria-pressed={checked}
         aria-label={label}
       >
@@ -134,7 +134,7 @@ function RadioCard({ name, value, current, onChange, title, description }) {
       style={{
         border: `1px solid ${active ? clay : hairline}`,
         borderRadius: "3px",
-        backgroundColor: active ? "#FBF3EE" : "white",
+        backgroundColor: active ? "#F7E4DA" : "white",
       }}
     >
       <input
@@ -164,7 +164,7 @@ function SaveBar({ saved, onSave }) {
         Save changes
       </button>
       {saved && (
-        <span className="flex items-center gap-1.5 text-[14px]" style={{ color: "#3F6B4F", fontFamily: "Inter, sans-serif" }}>
+        <span className="flex items-center gap-1.5 text-[14px]" style={{ color: inkText, fontFamily: "Inter, sans-serif" }}>
           <Check size={16} /> Saved
         </span>
       )}
@@ -233,7 +233,7 @@ export default function ProfileSettingsDashboard() {
   const unblock = (id) => setBlockedAccounts(blockedAccounts.filter((b) => b.id !== id));
 
   return (
-    <div className="min-h-full w-full flex justify-center px-4 py-10" style={{ backgroundColor: paper }}>
+    <div className="min-h-screen w-full flex justify-center px-4 py-10" style={{ backgroundColor: paper }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
       `}</style>
@@ -530,7 +530,7 @@ export default function ProfileSettingsDashboard() {
                 </div>
 
                 <div className="mt-6">
-                  <div className="text-[15px] mb-1" style={{ color: "#A33B2C", fontFamily: "Inter, sans-serif" }}>
+                  <div className="text-[15px] mb-1" style={{ color: inkText, fontFamily: "Inter, sans-serif" }}>
                     Deactivate account
                   </div>
                   <p className="text-[13px] opacity-60 mb-3" style={{ color: inkText }}>
@@ -538,7 +538,7 @@ export default function ProfileSettingsDashboard() {
                   </p>
                   <button
                     className="px-3 py-2 text-[14px]"
-                    style={{ border: `1px solid #A33B2C`, borderRadius: "3px", color: "#A33B2C", fontFamily: "Inter, sans-serif" }}
+                    style={{ border: `1px solid #A33B2C`, borderRadius: "3px", color: inkText, fontFamily: "Inter, sans-serif" }}
                   >
                     Deactivate my account
                   </button>
