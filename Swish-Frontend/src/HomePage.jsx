@@ -387,7 +387,7 @@ export default function HomePage() {
   const userInitial = profile.name ? profile.name.charAt(0).toUpperCase() : "";
 
   return (
-    <div className="swish-home">
+  <div className="swish-home" >
       <style>{SCOPED_CSS}</style>
 
       <nav className="navbar">
