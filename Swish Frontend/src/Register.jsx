@@ -57,8 +57,10 @@ const INITIAL_VALUES = {
   collegeCode: '',
   programme: '',
   department: '',
+  departmentOther: '',
   year: '',
   designation: '',
+  designationOther: '',
   addressLine1: '',
   addressLine2: '',
   city: '',
@@ -88,6 +90,8 @@ function validate(values, role) {
     if (!values.collegeName.trim()) errors.collegeName = 'Please enter your college name';
     if (!values.programme) errors.programme = 'Please select your programme';
     if (!values.department) errors.department = 'Please select your department';
+    else if (values.department === 'Other' && !values.departmentOther.trim())
+      errors.departmentOther = 'Please enter your department';
     if (!values.year) errors.year = 'Please select your year';
   }
 
@@ -95,7 +99,11 @@ function validate(values, role) {
     if (!values.title) errors.title = 'Select a title';
     if (!values.collegeName.trim()) errors.collegeName = 'Please enter your college name';
     if (!values.department) errors.department = 'Please select your department';
+    else if (values.department === 'Other' && !values.departmentOther.trim())
+      errors.departmentOther = 'Please enter your department';
     if (!values.designation) errors.designation = 'Please select your designation';
+    else if (values.designation === 'Other' && !values.designationOther.trim())
+      errors.designationOther = 'Please enter your designation';
   }
 
   if (role === 'admin') {
@@ -133,6 +141,8 @@ export default function Register({ onGoToLogin }) {
     setValues((v) => {
       const next = { ...v, [name]: value };
       // Changing programme can change how many years exist (Diploma = 3, Engineering = 4)
+      if (name === 'department' && value !== 'Other') next.departmentOther = '';
+      if (name === 'designation' && value !== 'Other') next.designationOther = '';
       if (name === 'programme' && !YEARS_BY_PROGRAMME[value]?.includes(v.year)) {
         next.year = '';
       }
@@ -346,6 +356,18 @@ export default function Register({ onGoToLogin }) {
                     error={errors.department}
                     touched={touched.department}
                   />
+                  {values.department === 'Other' && (
+                    <FormInput
+                      label="Specify your department"
+                      name="departmentOther"
+                      value={values.departmentOther}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      placeholder="Type your department"
+                      error={errors.departmentOther}
+                      touched={touched.departmentOther}
+                    />
+                  )}
                   <FormSelect
                     label="Year"
                     name="year"
@@ -384,6 +406,18 @@ export default function Register({ onGoToLogin }) {
                     error={errors.department}
                     touched={touched.department}
                   />
+                  {values.department === 'Other' && (
+                    <FormInput
+                      label="Specify your department"
+                      name="departmentOther"
+                      value={values.departmentOther}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      placeholder="Type your department"
+                      error={errors.departmentOther}
+                      touched={touched.departmentOther}
+                    />
+                  )}
                   <FormSelect
                     label="Designation"
                     name="designation"
@@ -395,6 +429,18 @@ export default function Register({ onGoToLogin }) {
                     error={errors.designation}
                     touched={touched.designation}
                   />
+                  {values.designation === 'Other' && (
+                    <FormInput
+                      label="Specify your designation"
+                      name="designationOther"
+                      value={values.designationOther}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      placeholder="Type your designation"
+                      error={errors.designationOther}
+                      touched={touched.designationOther}
+                    />
+                  )}
                 </div>
               )}
 
