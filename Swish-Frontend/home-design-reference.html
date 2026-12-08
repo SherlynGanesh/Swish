@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swish — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#3B2A24;
+  --ink-soft:#75625A;
+  --ink-faint:#A89589;
+  --paper:#FAF3EC;
+  --card:#FFFDFB;
+  --line:#EADBCF;
+  --violet:#A9604B;
+  --violet-deep:#8F4F3C;
+  --yellow:#F7E4DA;
+  --coral:#C9826B;
+  --mint:#2FB88A;
+  --shadow: 0 1px 2px rgba(59,42,36,0.04),
+            0 8px 24px rgba(59,42,36,0.06);
+  --radius: 14px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 400px at 15% -10%, rgba(169,96,75,0.06), transparent),
+    var(--paper);
+  color:var(--ink);
+  font-family:'Inter', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.brand{ font-family:'Fraunces', serif; }
+button{ font-family:inherit; }
+a{ color:inherit; text-decoration:none; }
+img{ max-width:100%; display:block; }
+::selection{ background: var(--yellow); color:var(--ink); }
+:focus-visible{ outline: 2.5px solid var(--violet); outline-offset: 2px; border-radius:6px; }
+
+/* ---------- NAVBAR ---------- */
+.navbar{
+  position:sticky; top:0; z-index:50;
+  min-height:70px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 28px;
+  background:rgba(251,242,234,0.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+
+.nav-left{ display:flex; align-items:center; gap:36px; }
+
+/* ---------- BRAND / LOGO ----------
+   Reusable on Login/Registration pages: keep .brand-mark around 52-60px
+   tall in a navbar/header context — large enough to read the icon and
+   wordmark clearly. swish-logo-full.png (icon + wordmark + both taglines)
+   is available for larger, standalone placements such as a login page
+   hero, where there's room to show the full lockup. */
+.brand{
+  display:flex; align-items:center;
+}
+.brand-mark{
+  height:70px;  
+  width:auto;
+  display:block;
+}
+
+.nav-links{ display:flex; align-items:center; gap:4px; }
+.nav-link{
+  display:flex; align-items:center; gap:7px;
+  padding:9px 15px; border-radius:999px;
+  font-weight:600; font-size:14.5px; color:#79645B;
+  transition: all .15s ease; cursor:pointer; border:none; background:none;
+}
+.nav-link:hover{ background:rgba(169,99,77,0.08); color:var(--violet-deep); }
+.nav-link.active{ background:#A9634D; color:#fff; }
+.nav-right{ display:flex; align-items:center; gap:10px; }
+
+.icon-btn{
+  width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--card); border:1px solid var(--line); cursor:pointer;
+  position:relative; transition: transform .15s ease, border-color .15s ease;
+  font-size:16px;
+}
+.icon-btn:hover{ transform: translateY(-1px); border-color:var(--violet); }
+.icon-btn .badge{
+  position:absolute; top:-3px; right:-3px;
+  width:16px; height:16px; border-radius:50%;
+  background:var(--coral); color:#fff; font-size:10px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--paper);
+}
+
+.notif-wrap{ position:relative; }
+.notif-dropdown{
+  position:absolute; top:52px; right:0; width:280px;
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:14px; z-index:60;
+}
+.notif-title{ margin:0 0 8px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); }
+
+.create-btn{
+  display:flex; align-items:center; gap:6px;
+  padding:9px 16px 9px 13px; border-radius:999px;
+  background:var(--violet); color:#fff; font-weight:700; font-size:14px;
+  border:none; cursor:pointer; box-shadow: 0 4px 14px rgba(169,99,77,0.30);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.create-btn:hover{ transform: translateY(-1px); box-shadow: 0 6px 18px rgba(169,99,77,0.40); }
+
+/* Avatar placeholder — soft dashed circle until backend supplies photo/initials */
+.avatar{
+  width:40px; height:40px; border-radius:50%;
+  background:#FBF2EA;
+  border:1.5px dashed #EADDD2;
+  color:#79645B; font-weight:700; font-size:15px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+
+/* ---------- LAYOUT ---------- */
+.layout{
+  max-width:1200px; margin:0 auto;
+  display:grid; grid-template-columns: 250px minmax(0,1fr) 280px;
+  gap:22px; padding:24px 20px 80px;
+  align-items:start;
+}
+.col{ position:sticky; top:78px; }
+
+/* ---------- LEFT: PROFILE CARD ---------- */
+.profile-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:22px 18px; box-shadow:var(--shadow); text-align:center;
+}
+.profile-cover{
+  height:52px; margin:-22px -18px 0; border-radius:var(--radius) var(--radius) 0 0;
+  background: linear-gradient(120deg, var(--violet) 0%, #E8B9A5 55%, var(--yellow) 130%);
+  opacity:.5;
+}
+.profile-photo{
+  width:76px; height:76px; border-radius:50%; margin:-38px auto 10px;
+  border:1.5px dashed #EADDD2;
+  background:#FBF2EA;
+}
+.placeholder-text{ color:var(--ink-faint) !important; }
+.profile-name{ font-size:17px; font-weight:600; margin:0; }
+.profile-dept{ font-size:13px; margin:3px 0 8px; }
+.profile-bio{ font-size:12.5px; line-height:1.5; margin:0 0 14px; }
+.profile-stats{
+  display:flex; justify-content:space-between;
+  padding:12px 4px; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  margin-bottom:14px;
+}
+.stat{ display:flex; flex-direction:column; gap:2px; }
+.stat b{ font-size:15px; color:var(--ink-faint); font-weight:600; }
+.stat span{ font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; }
+.view-profile-btn{
+  width:100%; padding:10px; border-radius:10px; border:1.5px solid var(--ink);
+  background:transparent; font-weight:700; font-size:13.5px; cursor:pointer;
+  transition: all .15s ease;
+}
+.view-profile-btn:hover{ background:var(--ink); color:#fff; }
+
+.mini-nav{ margin-top:14px; font-size:12px; color:var(--ink-soft); line-height:2; padding-left:2px; }
+.mini-nav a{ display:block; }
+.mini-nav a:hover{ color:var(--violet-deep); }
+
+/* ---------- CENTER: CREATE POST ---------- */
+.feed-col{ min-width:0; }
+.composer{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; box-shadow:var(--shadow); margin-bottom:20px;
+}
+.composer-top{ display:flex; align-items:center; gap:12px; }
+.composer-avatar{ width:40px; height:40px; font-size:14px; flex-shrink:0; }
+.composer-input{
+  flex:1; padding:12px 16px; border-radius:999px; border:1.5px solid var(--line);
+  background:var(--paper); font-size:14px; font-family:inherit; color:var(--ink-soft);
+  cursor:pointer; text-align:left; transition:border-color .15s ease;
+}
+.composer-input:hover{ border-color:var(--violet); }
+.composer-expand{ display:none; margin-top:14px; }
+.composer-expand.open{ display:block; }
+.composer-textarea{
+  width:100%; min-height:70px; border:none; resize:none; font-family:inherit;
+  font-size:14.5px; padding:6px 2px; background:transparent; color:var(--ink);
+}
+.composer-textarea:focus{ outline:none; }
+
+.composer-photo-preview{
+  margin-top:10px; border:1px dashed var(--line); border-radius:10px;
+  padding:14px; font-size:12.5px; color:var(--ink-soft); background:var(--paper);
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.composer-photo-preview .remove-photo{
+  border:none; background:none; color:var(--coral); font-weight:700; cursor:pointer; font-size:12px;
+}
+
+.composer-actions{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-top:12px; border-top:1px solid var(--line); margin-top:8px;
+}
+.composer-tools{ display:flex; gap:6px; }
+.tool-chip{
+  display:flex; align-items:center; gap:6px;
+  padding:7px 12px; border-radius:999px; border:1px solid var(--line);
+  background:var(--paper); font-size:13px; font-weight:600; color:var(--ink-soft);
+  cursor:pointer; transition: all .15s ease;
+}
+.tool-chip:hover{ border-color:var(--violet); color:var(--violet-deep); }
+.tool-chip.selected{ background:rgba(169,96,75); border-color:var(--violet); color:var(--violet-deep); }
+.post-submit{
+  padding:9px 22px; border-radius:999px; border:none; background:var(--violet);
+  color:#fff; font-weight:700; font-size:13.5px; cursor:pointer; opacity:.4;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.post-submit:disabled{ cursor:not-allowed; }
+.post-submit.active{ opacity:1; }
+.post-submit.active:hover{ transform:translateY(-1px); }
+
+/* ---------- FEED ---------- */
+.feed-label{
+  display:flex; align-items:center; gap:10px; margin:0 2px 14px;
+  font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
+}
+.feed-label::after{ content:''; flex:1; height:1px; background:var(--line); }
+
+/* Post card skeleton — used once JS renders real post data */
+.post-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  margin-bottom:20px; overflow:hidden; box-shadow:var(--shadow);
+}
+.post-head{ display:flex; align-items:center; gap:12px; padding:15px 18px 12px; }
+.post-avatar{
+  width:42px; height:42px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:700; font-size:15px; font-family:'Fraunces',serif;
+  background: linear-gradient(135deg,var(--violet),var(--coral));
+}
+.post-meta{ flex:1; min-width:0; }
+.post-name{ font-size:14.5px; font-weight:700; }
+.post-dept{ font-size:12px; color:var(--ink-soft); }
+.post-more{ background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:18px; padding:6px; }
+.post-caption{ padding:0 18px 12px; font-size:14px; line-height:1.5; }
+.post-image{
+  width:100%; display:block; max-height:420px; object-fit:cover;
+  background:var(--paper);
+}
+.post-footer{ padding:12px 18px 16px; }
+.post-likes{ font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.post-actions{ display:flex; gap:8px; border-top:1px solid var(--line); padding-top:10px; }
+.action-btn{
+  flex:1; display:flex; align-items:center; justify-content:center; gap:7px;
+  padding:9px; border-radius:9px; border:none; background:transparent;
+  font-weight:700; font-size:13.5px; color:var(--ink-soft); cursor:pointer;
+  transition: all .15s ease;
+}
+.action-btn:hover{ background:var(--paper); }
+.action-btn.liked{ color:var(--coral); }
+.action-btn .heart{ transition: transform .18s ease; display:inline-block; }
+.action-btn.liked .heart{ transform: scale(1.15); }
+
+.comment-box{ display:none; padding:0 18px 16px; }
+.comment-box.open{ display:block; }
+.existing-comments{ margin-bottom:10px; }
+.existing-comments .c{ font-size:13px; margin-bottom:6px; line-height:1.4; }
+.existing-comments .c b{ margin-right:5px; }
+.comment-input-row{ display:flex; gap:8px; }
+.comment-input-row input{
+  flex:1; padding:9px 14px; border-radius:999px; border:1.5px solid var(--line);
+  font-size:13px; font-family:inherit; background:var(--paper);
+}
+.comment-input-row input:focus{ outline:none; border-color:var(--violet); }
+.comment-send{
+  padding:9px 16px; border-radius:999px; border:none; background:var(--ink);
+  color:#fff; font-weight:700; font-size:12.5px; cursor:pointer;
+}
+
+/* ---------- EMPTY STATES ----------
+   Styled deliberately (dashed border, icon, two-line copy) so they read
+   as an intentional "waiting for content" state rather than a bug. */
+.empty-state{
+  background: linear-gradient(180deg, rgba(217,139,114,0.03), transparent), var(--card);
+  border:1.5px dashed var(--line); border-radius:var(--radius);
+  padding:52px 20px; text-align:center; color:var(--ink-soft);
+}
+.empty-state.small{
+  padding:22px 10px; border-radius:10px;
+}
+.empty-icon{ font-size:30px; margin-bottom:12px; opacity:.55; }
+.empty-state.small .empty-icon{ font-size:22px; margin-bottom:8px; }
+.empty-title{ font-size:15px; font-weight:700; margin:0 0 4px; color:var(--ink-soft); }
+.empty-sub{ font-size:12.5px; margin:0; color:var(--ink-faint); }
+.empty-state.small p{ font-size:12.5px; margin:0; color:var(--ink-faint); }
+
+/* ---------- RIGHT SIDEBAR ---------- */
+.side-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; box-shadow:var(--shadow); margin-bottom:18px;
+}
+.side-title{ font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); margin:0 0 14px; }
+
+.suggest-row{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.suggest-row:last-child{ margin-bottom:0; }
+.s-avatar{
+  width:38px; height:38px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:700; font-size:13.5px; font-family:'Fraunces',serif;
+  background: linear-gradient(135deg,var(--violet),var(--coral));
+}
+.s-meta{ flex:1; min-width:0; }
+.s-name{ font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.s-sub{ font-size:11.5px; color:var(--ink-soft); }
+.follow-btn{
+  padding:6px 14px; border-radius:999px; border:1.5px solid var(--ink);
+  background:transparent; font-size:12px; font-weight:700; cursor:pointer;
+  transition: all .15s ease; flex-shrink:0;
+}
+.follow-btn:hover{ background:var(--ink); color:#fff; }
+.follow-btn.following{ background:var(--violet); border-color:var(--violet); color:#fff; }
+
+.trend-item{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 0; border-bottom:1px dashed var(--line); cursor:pointer;
+}
+.trend-item:last-child{ border-bottom:none; padding-bottom:0; }
+.trend-tag{ font-size:13.5px; font-weight:700; color:var(--violet-deep); }
+.trend-count{ font-size:11px; color:var(--ink-soft); }
+
+@media (max-width: 980px){
+  .layout{ grid-template-columns: 1fr; }
+  .col{ position:static; }
+  .left-col{ order:2; }
+  .feed-col{ order:1; }
+  .right-col{ order:3; }
+}
+@media (max-width: 640px){
+  .navbar{ padding:8px 14px; }
+  .nav-left{ gap:14px; }
+  .brand-mark{ height:50px; }
+  .create-btn span{ display:none; }
+  .notif-dropdown{ width:240px; right:-10px; }
+}
+
+</style>
+</head>
+<body>
+
+<!--
+  SWISH — HOME PAGE (frontend structure only)
+  ------------------------------------------------
+  - No login/registration logic or markup lives here.
+  - No dummy/mock data anywhere in this file or script.js.
+  - All dynamic sections start EMPTY with an intentional empty-state
+    message and expose a container ready for backend data later.
+  - The brand mark (logo) below is reusable as-is on the Login and
+    Registration pages — see swish-logo.svg for a standalone copy.
+-->
+
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="brand">
+      <!-- Swish logo — cropped to icon + wordmark only (no tagline) so it
+           stays compact in the navbar. Reuse this same file on the
+           Login/Registration pages for brand consistency; use
+           swish-logo-full.png instead wherever the full lockup with the
+           taglines fits better (e.g. a login page hero/header). -->
+      <img class="brand-mark" src="/Soft-Swish-Logo.png"/>
+    </div>
+
+
+    <div class="nav-links">
+      <button class="nav-link active" data-nav="home">Home</button>
+      <button class="nav-link" data-nav="explore">Explore</button>
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <button class="create-btn" id="openComposerBtn">+ <span>Create Post</span></button>
+
+    <!-- Notification icon + dropdown container (empty until backend connected) -->
+    <div class="notif-wrap">
+      <button class="icon-btn" id="notifBtn" title="Notifications" aria-expanded="false">
+        🔔
+        <!-- Unread badge intentionally left out of markup; JS/backend can insert it later -->
+      </button>
+      <div class="notif-dropdown" id="notificationsContainer" hidden>
+        <p class="notif-title">Notifications</p>
+        <div class="empty-state small">
+          <div class="empty-icon">🔔</div>
+          <p>No notifications yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logged-in user avatar area — populated by backend/session data later -->
+    <div class="avatar" id="currentUserAvatar" title="Your profile"></div>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <!-- ============ LEFT SIDEBAR: PROFILE ============ -->
+  <div class="col left-col">
+    <div class="profile-card" id="profileContainer">
+      <div class="profile-cover"></div>
+      <div class="profile-photo" id="profilePhoto" aria-label="Profile picture"></div>
+
+      <p class="profile-name placeholder-text" id="profileName">Your name</p>
+      <p class="profile-dept placeholder-text" id="profileDept">Department / course</p>
+      <p class="profile-bio placeholder-text" id="profileBio">Your bio will appear here.</p>
+
+      <div class="profile-stats">
+        <div class="stat"><b id="statPosts">—</b><span>Posts</span></div>
+        <div class="stat"><b id="statFollowers">—</b><span>Followers</span></div>
+        <div class="stat"><b id="statFollowing">—</b><span>Following</span></div>
+      </div>
+
+      <button class="view-profile-btn" id="viewProfileBtn">View Profile</button>
+
+      <div class="mini-nav">
+        <a href="#">Saved Posts</a>
+        <a href="#">Your Activity</a>
+        <a href="#">Settings</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CENTER: CREATE POST + FEED ============ -->
+  <div class="col feed-col">
+
+    <!-- CREATE POST -->
+    <div class="composer">
+      <div class="composer-top">
+        <div class="avatar composer-avatar" id="composerAvatar"></div>
+        <button class="composer-input" id="composerTrigger">What's on your mind?</button>
+      </div>
+
+      <div class="composer-expand" id="composerExpand">
+        <textarea class="composer-textarea" id="composerText" placeholder="Share something with campus..."></textarea>
+
+        <!-- Photo/upload option (UI only — no upload logic wired up yet) -->
+        <div class="composer-photo-preview" id="composerPhotoPreview" hidden></div>
+
+        <div class="composer-actions">
+          <div class="composer-tools">
+            <label class="tool-chip" for="composerPhotoInput">
+              📷 Photo
+              <input type="file" id="composerPhotoInput" accept="image/*" hidden>
+            </label>
+            <button class="tool-chip" id="composerFeelingChip" type="button">😊 Feeling</button>
+          </div>
+          <button class="post-submit" id="postSubmitBtn" disabled>Post</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEED -->
+    <div class="feed-label">Your feed</div>
+
+    <div id="postsContainer">
+      <!-- Empty state shown until backend supplies real posts -->
+      <div class="empty-state" id="feedEmptyState">
+        <div class="empty-icon">🗒️</div>
+        <p class="empty-title">No posts yet</p>
+        <p class="empty-sub">Posts from your campus will appear here.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT SIDEBAR ============ -->
+  <div class="col right-col">
+
+    <!-- SUGGESTED USERS -->
+    <div class="side-card">
+      <p class="side-title">Suggested For You</p>
+      <div id="suggestedUsersContainer">
+        <div class="empty-state small">
+          <div class="empty-icon">🧑‍🤝‍🧑</div>
+          <p>No suggestions right now.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRENDING -->
+    <div class="side-card">
+      <p class="side-title">🔥 Trending On Campus</p>
+      <div id="trendingContainer">
+        <div class="empty-state small">
+          <div class="empty-icon">📈</div>
+          <p>Nothing trending yet.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   SWISH — HOME PAGE SCRIPT (frontend structure only)
+   ---------------------------------------------------------
+   - No dummy/mock data, no fake arrays or objects.
+   - No backend calls are made from this file.
+   - Contains:
+       1) Basic UI behavior (composer open/close, notification
+          dropdown, nav active state)
+       2) Reusable render functions that accept REAL data
+          (e.g. from a fetch() call) and insert it into the
+          existing empty containers. These are not invoked
+          anywhere in this file — call them yourself once your
+          backend/API is returning data.
+   ========================================================= */
+
+/* ---------------- ELEMENT REFERENCES ---------------- */
+const profileContainer = document.getElementById('profileContainer');
+const postsContainer = document.getElementById('postsContainer');
+const suggestedUsersContainer = document.getElementById('suggestedUsersContainer');
+const trendingContainer = document.getElementById('trendingContainer');
+const notificationsContainer = document.getElementById('notificationsContainer');
+
+const profilePhoto = document.getElementById('profilePhoto');
+const profileName = document.getElementById('profileName');
+const profileDept = document.getElementById('profileDept');
+const profileBio = document.getElementById('profileBio');
+const statPosts = document.getElementById('statPosts');
+const statFollowers = document.getElementById('statFollowers');
+const statFollowing = document.getElementById('statFollowing');
+const currentUserAvatar = document.getElementById('currentUserAvatar');
+const composerAvatar = document.getElementById('composerAvatar');
+
+const composerTrigger = document.getElementById('composerTrigger');
+const openComposerBtn = document.getElementById('openComposerBtn');
+const composerExpand = document.getElementById('composerExpand');
+const composerText = document.getElementById('composerText');
+const postSubmitBtn = document.getElementById('postSubmitBtn');
+
+const composerPhotoInput = document.getElementById('composerPhotoInput');
+const composerPhotoPreview = document.getElementById('composerPhotoPreview');
+const composerFeelingChip = document.getElementById('composerFeelingChip');
+
+const notifBtn = document.getElementById('notifBtn');
+
+let attachedPhotoFile = null; // holds a File object once the user picks a photo (UI only, no upload yet)
+
+/* =========================================================
+   1) BASIC UI BEHAVIOR
+   ========================================================= */
+
+/* ---- Open / close the Create Post composer ---- */
+function openComposer() {
+  composerExpand.classList.add('open');
+  composerText.focus();
+}
+function closeComposer() {
+  composerExpand.classList.remove('open');
+}
+
+composerTrigger.addEventListener('click', openComposer);
+openComposerBtn.addEventListener('click', openComposer);
+
+// Enable the Post button only once there's text or a photo attached
+composerText.addEventListener('input', updatePostButtonState);
+
+function updatePostButtonState() {
+  const hasText = composerText.value.trim().length > 0;
+  const hasPhoto = attachedPhotoFile !== null;
+  postSubmitBtn.disabled = !(hasText || hasPhoto);
+  postSubmitBtn.classList.toggle('active', !postSubmitBtn.disabled);
+}
+
+/* ---- Photo attach (UI only — no actual upload/API call here) ---- */
+composerPhotoInput.addEventListener('change', () => {
+  const file = composerPhotoInput.files[0];
+  if (!file) return;
+
+  attachedPhotoFile = file;
+  composerPhotoPreview.hidden = false;
+  composerPhotoPreview.innerHTML = `
+    <span>📷 ${file.name}</span>
+    <button type="button" class="remove-photo" id="removePhotoBtn">Remove</button>
+  `;
+  document.getElementById('removePhotoBtn').addEventListener('click', () => {
+    attachedPhotoFile = null;
+    composerPhotoInput.value = '';
+    composerPhotoPreview.hidden = true;
+    composerPhotoPreview.innerHTML = '';
+    updatePostButtonState();
+  });
+
+  updatePostButtonState();
+});
+
+/* ---- "Feeling" chip — placeholder toggle, no data attached yet ---- */
+composerFeelingChip.addEventListener('click', () => {
+  composerFeelingChip.classList.toggle('selected');
+});
+
+/* ---- Post submit ----
+   This is where you will eventually call your backend, e.g.:
+
+   postSubmitBtn.addEventListener('click', async () => {
+     const formData = new FormData();
+     formData.append('caption', composerText.value.trim());
+     if (attachedPhotoFile) formData.append('photo', attachedPhotoFile);
+
+     const response = await fetch('/api/posts', { method: 'POST', body: formData });
+     const newPost = await response.json();
+
+     renderPost(newPost, { prepend: true });
+     composerText.value = '';
+     attachedPhotoFile = null;
+     composerPhotoPreview.hidden = true;
+     closeComposer();
+     updatePostButtonState();
+   });
+
+   For now (frontend-only stage) the button only enables/disables itself,
+   since there is no backend yet to actually send the post to.
+------------------------------------------------------------ */
+
+/* ---- Notification dropdown open/close ---- */
+notifBtn.addEventListener('click', () => {
+  const isHidden = notificationsContainer.hidden;
+  notificationsContainer.hidden = !isHidden;
+  notifBtn.setAttribute('aria-expanded', String(isHidden));
+});
+
+// Close the dropdown when clicking outside of it
+document.addEventListener('click', (e) => {
+  const wrap = e.target.closest('.notif-wrap');
+  if (!wrap && !notificationsContainer.hidden) {
+    notificationsContainer.hidden = true;
+    notifBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+/* ---- Nav link active state (Home / Explore) ---- */
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', function () {
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    this.classList.add('active');
+    // Real navigation / route switching can be wired up here later,
+    // e.g. by checking this.dataset.nav ('home' | 'explore').
+  });
+});
+
+
+/* =========================================================
+   2) RENDER HELPERS FOR REAL BACKEND DATA
+   ---------------------------------------------------------
+   None of these run automatically. Call them from your own
+   fetch()/API code once the backend is connected. They expect
+   plain objects shaped like the comments describe — adjust the
+   field names to match your actual API response.
+   ========================================================= */
+
+/**
+ * Fill in the left sidebar with the logged-in user's real data.
+ * user = {
+ *   photoUrl, name, department, bio,
+ *   postsCount, followersCount, followingCount
+ * }
+ */
+function renderProfile(user) {
+  if (!user) return;
+
+  profilePhoto.style.background = user.photoUrl ? `url(${user.photoUrl}) center/cover` : '';
+
+  profileName.textContent = user.name || '';
+  profileName.classList.remove('placeholder-text');
+
+  profileDept.textContent = user.department || '';
+  profileDept.classList.remove('placeholder-text');
+
+  profileBio.textContent = user.bio || '';
+  profileBio.classList.remove('placeholder-text');
+
+  statPosts.textContent = user.postsCount ?? '0';
+  statFollowers.textContent = user.followersCount ?? '0';
+  statFollowing.textContent = user.followingCount ?? '0';
+
+  // Keep the navbar/composer avatar in sync with the profile photo
+  [currentUserAvatar, composerAvatar].forEach(el => {
+    if (user.photoUrl) {
+      el.style.background = `url(${user.photoUrl}) center/cover`;
+    } else if (user.name) {
+      el.textContent = user.name.charAt(0).toUpperCase();
+    }
+  });
+}
+
+/**
+ * Render a single post into the feed.
+ * post = {
+ *   id, authorName, authorDept, authorPhotoUrl,
+ *   imageUrl, caption, likesCount, likedByCurrentUser,
+ *   comments: [{ authorName, text }]
+ * }
+ * options = { prepend: boolean } — true to add to the top of the feed
+ */
+function renderPost(post, options = {}) {
+  if (!post) return;
+
+  // Remove the empty-state message the first time a real post arrives
+  const emptyState = document.getElementById('feedEmptyState');
+  if (emptyState) emptyState.remove();
+
+  const card = document.createElement('article');
+  card.className = 'post-card';
+  card.dataset.id = post.id;
+
+  card.innerHTML = `
+    <div class="post-head">
+      <div class="post-avatar" style="${post.authorPhotoUrl ? `background:url(${post.authorPhotoUrl}) center/cover;` : ''}">
+        ${post.authorPhotoUrl ? '' : (post.authorName ? post.authorName.charAt(0).toUpperCase() : '')}
+      </div>
+      <div class="post-meta">
+        <div class="post-name">${post.authorName || ''}</div>
+        <div class="post-dept">${post.authorDept || ''}</div>
+      </div>
+      <button class="post-more" title="More options">⋯</button>
+    </div>
+
+    ${post.caption ? `<div class="post-caption">${post.caption}</div>` : ''}
+    ${post.imageUrl ? `<img class="post-image" src="${post.imageUrl}" alt="Post image">` : ''}
+
+    <div class="post-footer">
+      <div class="post-likes">❤️ <span class="like-count">${post.likesCount ?? 0}</span> likes</div>
+      <div class="post-actions">
+        <button class="action-btn like-btn ${post.likedByCurrentUser ? 'liked' : ''}" data-action="like">
+          <span class="heart">${post.likedByCurrentUser ? '❤️' : '🤍'}</span> Like
+        </button>
+        <button class="action-btn" data-action="comment">💬 Comment</button>
+      </div>
+    </div>
+
+    <div class="comment-box" data-comments>
+      <div class="existing-comments">
+        ${(post.comments || []).map(c => `<div class="c"><b>${c.authorName}</b>${c.text}</div>`).join('')}
+      </div>
+      <div class="comment-input-row">
+        <input type="text" placeholder="Add a comment..." data-comment-input>
+        <button class="comment-send" data-send>Post</button>
+      </div>
+    </div>
+  `;
+
+  if (options.prepend) {
+    postsContainer.prepend(card);
+  } else {
+    postsContainer.appendChild(card);
+  }
+}
+
+/**
+ * Render the full feed from an array of post objects (see renderPost for shape).
+ * Shows the empty state again if the array is empty.
+ */
+function renderFeed(postsArray) {
+  postsContainer.innerHTML = '';
+
+  if (!postsArray || postsArray.length === 0) {
+    postsContainer.innerHTML = `
+      <div class="empty-state" id="feedEmptyState">
+        <div class="empty-icon">🗒️</div>
+        <p class="empty-title">No posts yet</p>
+        <p class="empty-sub">Posts from your campus will appear here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  postsArray.forEach(post => renderPost(post));
+}
+
+/**
+ * Render the "Suggested For You" list.
+ * usersArray = [{ id, name, department, photoUrl, isFollowing }]
+ */
+function renderSuggestedUsers(usersArray) {
+  if (!usersArray || usersArray.length === 0) {
+    suggestedUsersContainer.innerHTML = `
+      <div class="empty-state small">
+        <div class="empty-icon">🧑‍🤝‍🧑</div>
+        <p>No suggestions right now.</p>
+      </div>
+    `;
+    return;
+  }
+
+  suggestedUsersContainer.innerHTML = usersArray.map(u => `
+    <div class="suggest-row" data-id="${u.id}">
+      <div class="s-avatar" style="${u.photoUrl ? `background:url(${u.photoUrl}) center/cover;` : ''}">
+        ${u.photoUrl ? '' : (u.name ? u.name.charAt(0).toUpperCase() : '')}
+      </div>
+      <div class="s-meta">
+        <div class="s-name">${u.name || ''}</div>
+        <div class="s-sub">${u.department || ''}</div>
+      </div>
+      <button class="follow-btn ${u.isFollowing ? 'following' : ''}" data-follow>
+        ${u.isFollowing ? 'Following' : 'Follow'}
+      </button>
+    </div>
+  `).join('');
+}
+
+/**
+ * Render the "Trending On Campus" list.
+ * trendsArray = [{ tag, postCount }]
+ */
+function renderTrending(trendsArray) {
+  if (!trendsArray || trendsArray.length === 0) {
+    trendingContainer.innerHTML = `
+      <div class="empty-state small">
+        <div class="empty-icon">📈</div>
+        <p>Nothing trending yet.</p>
+      </div>
+    `;
+    return;
+  }
+
+  trendingContainer.innerHTML = trendsArray.map(t => `
+    <div class="trend-item">
+      <span class="trend-tag">#${t.tag}</span>
+      <span class="trend-count">${t.postCount ?? ''}</span>
+    </div>
+  `).join('');
+}
+
+/**
+ * Render notifications inside the navbar dropdown.
+ * notificationsArray = [{ id, text, isRead }]
+ */
+function renderNotifications(notificationsArray) {
+  if (!notificationsArray || notificationsArray.length === 0) {
+    notificationsContainer.innerHTML = `
+      <p class="notif-title">Notifications</p>
+      <div class="empty-state small">
+        <div class="empty-icon">🔔</div>
+        <p>No notifications yet.</p>
+      </div>
+    `;
+    return;
+  }
+
+  notificationsContainer.innerHTML = `
+    <p class="notif-title">Notifications</p>
+    ${notificationsArray.map(n => `
+      <div class="notif-item" data-id="${n.id}" style="padding:8px 0;font-size:13px;${n.isRead ? 'opacity:.6;' : ''}">
+        ${n.text}
+      </div>
+    `).join('')}
+  `;
+}
+
+/* ---------------- LIKE / COMMENT DELEGATION (wire once backend exists) ----------------
+   The feed is rendered dynamically, so click handling is delegated to the
+   container. These currently only update the UI — hook in your API calls
+   where marked below.
+------------------------------------------------------------------------------- */
+postsContainer.addEventListener('click', (e) => {
+  const card = e.target.closest('.post-card');
+  if (!card) return;
+  const postId = card.dataset.id;
+
+  if (e.target.closest('[data-action="like"]')) {
+    const btn = card.querySelector('[data-action="like"]');
+    const heart = btn.querySelector('.heart');
+    const countEl = card.querySelector('.like-count');
+    const nowLiked = !btn.classList.contains('liked');
+
+    btn.classList.toggle('liked', nowLiked);
+    heart.textContent = nowLiked ? '❤️' : '🤍';
+    countEl.textContent = Number(countEl.textContent) + (nowLiked ? 1 : -1);
+
+    // TODO: call your API here, e.g.
+    // fetch(`/api/posts/${postId}/like`, { method: nowLiked ? 'POST' : 'DELETE' });
+  }
+
+  if (e.target.closest('[data-action="comment"]')) {
+    const box = card.querySelector('[data-comments]');
+    box.classList.toggle('open');
+    if (box.classList.contains('open')) {
+      box.querySelector('[data-comment-input]').focus();
+    }
+  }
+
+  if (e.target.closest('[data-send]')) {
+    const input = card.querySelector('[data-comment-input]');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // TODO: send to backend, then render the response instead of guessing the author name:
+    // const res = await fetch(`/api/posts/${postId}/comments`, { method:'POST', body: JSON.stringify({ text }) });
+    // const savedComment = await res.json();
+
+    input.value = '';
+    // Once the backend responds, append the real comment via something like:
+    // const list = card.querySelector('.existing-comments');
+    // const div = document.createElement('div');
+    // div.className = 'c';
+    // div.innerHTML = `<b>${savedComment.authorName}</b>${savedComment.text}`;
+    // list.appendChild(div);
+  }
+});
+
+postsContainer.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('[data-comment-input]')) {
+    e.target.closest('.post-card').querySelector('[data-send]').click();
+  }
+});
+
+/* ---------------- FOLLOW / UNFOLLOW DELEGATION (wire once backend exists) ---------------- */
+suggestedUsersContainer.addEventListener('click', (e) => {
+  const row = e.target.closest('.suggest-row');
+  if (!row || !e.target.closest('[data-follow]')) return;
+
+  const userId = row.dataset.id;
+  const btn = row.querySelector('[data-follow]');
+  const nowFollowing = !btn.classList.contains('following');
+
+  btn.classList.toggle('following', nowFollowing);
+  btn.textContent = nowFollowing ? 'Following' : 'Follow';
+
+  // TODO: call your API here, e.g.
+  // fetch(`/api/users/${userId}/follow`, { method: nowFollowing ? 'POST' : 'DELETE' });
+});
+
+</script>
+</body>
+</html>
