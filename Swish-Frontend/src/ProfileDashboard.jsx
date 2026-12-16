@@ -177,15 +177,23 @@ export default function ProfileSettingsDashboard() {
   const [activeTab, setActiveTab] = useState("profile");
   const [saved, setSaved] = useState(false);
 
+  const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+
   const [profile, setProfile] = useState({
-    name: "Ananya Rao",
-    bio: "Third-year CS. Photography club. Always in the library at 9pm.",
-    program: "B.Tech Computer Science, 2027",
+    name: storedUser?.fullName || "",
+    bio: storedUser?.bio || "",
+    program: [
+      storedUser?.programme,
+      storedUser?.department,
+      storedUser?.year || storedUser?.designation,
+    ]
+      .filter(Boolean)
+      .join(", "),
   });
 
   const [account, setAccount] = useState({
-    email: "ananya.rao@campus.edu",
-    username: "ananya.r",
+    email: storedUser?.email || "",
+    username: storedUser?.username || "",
   });
 
   const [security, setSecurity] = useState({
@@ -224,11 +232,68 @@ export default function ProfileSettingsDashboard() {
     emailNotifications: true,
   });
 
-  const handleSave = () => {
-    // TODO: wire to PATCH /api/users/:id (see FR-02, NFR-03 in SRS)
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  
+  const handleSave = async () => {
+    try {
+      const storage = localStorage.getItem("token")
+        ? localStorage
+        : sessionStorage;
+
+      const token = storage.getItem("token");
+
+      if (!token) {
+        alert("Please log in again.");
+        return;
+      }
+
+      let payload = {};
+
+      if (activeTab === "profile") {
+        payload = {
+          fullName: profile.name,
+          bio: profile.bio,
+        };
+      } else if (activeTab === "account") {
+        payload = {
+          username: account.username.trim(),
+        };
+      } else {
+        alert("Saving these settings is not connected yet.");
+        return;
+      }
+
+      const response = await fetch(
+        "http://localhost:5000/api/auth/me",
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to save changes.");
+      }
+
+      const updatedUser = {
+        ...JSON.parse(storage.getItem("user") || "{}"),
+        ...data.user,
+      };
+
+      storage.setItem("user", JSON.stringify(updatedUser));
+
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (error) {
+      alert(error.message);
+    }
   };
+
 
   const unblock = (id) => setBlockedAccounts(blockedAccounts.filter((b) => b.id !== id));
 
