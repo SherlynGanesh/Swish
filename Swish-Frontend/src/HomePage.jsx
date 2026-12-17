@@ -20,6 +20,8 @@ const SCOPED_CSS = `
 }
 .swish-home * {box-sizing:border-box;}
 .swish-home {
+  width:100%;
+  min-height:100vh;
   margin:0;
   background:
     radial-gradient(1200px 400px at 15% -10%, rgba(200,121,98,0.10), transparent),
@@ -102,10 +104,14 @@ const SCOPED_CSS = `
 }
 /* ---------- LAYOUT ---------- */
 .swish-home .layout {
-  max-width:1200px; margin:0 auto;
-  display:grid; grid-template-columns: 250px minmax(0,1fr) 280px;
-  gap:22px; padding:24px 20px 80px;
-  align-items:start;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  gap: 24px;
+  padding: 24px 32px 80px;
+  align-items: start;
 }
 .swish-home .col { position:sticky; top:78px; }
 /* ---------- LEFT: PROFILE CARD ---------- */
@@ -254,7 +260,7 @@ const SCOPED_CSS = `
   padding:52px 20px; text-align:center; color:var(--ink-soft);
 }
 .swish-home .empty-state.small {
-  padding:22px 10px; border-radius:10px;
+  padding:30px 14px; border-radius:10px;
 }
 .swish-home .empty-icon { font-size:30px; margin-bottom:12px; opacity:.55; }
 .swish-home .empty-state.small .empty-icon { font-size:22px; margin-bottom:8px; }
@@ -327,8 +333,9 @@ export default function HomePage() {
   /* ---- composer ---- */
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerText, setComposerText] = useState("");
-  const [attachedPhoto, setAttachedPhoto] = useState(null); // { name } — UI only, no upload wired
+  const [attachedPhoto, setAttachedPhoto] = useState(null);
   const [feelingSelected, setFeelingSelected] = useState(false);
+  const [isPosting, setIsPosting] = useState(false);
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -337,11 +344,17 @@ export default function HomePage() {
     setTimeout(() => textareaRef.current?.focus(), 0);
   };
   const closeComposer = () => setComposerOpen(false);
-  const canPost = composerText.trim().length > 0 || attachedPhoto !== null;
+  // This page's post API currently requires both a caption and an image.
+  const canPost = composerText.trim().length > 0 && attachedPhoto !== null;
 
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      e.target.value = "";
+      return;
+    }
     setAttachedPhoto({ name: file.name });
   };
   const removePhoto = () => {
@@ -349,20 +362,131 @@ export default function HomePage() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const handlePostSubmit = () => {
-    if (!canPost) return;
-    // TODO: wire to your backend, e.g.
-    //   const formData = new FormData();
-    //   formData.append("caption", composerText.trim());
-    //   if (fileInputRef.current?.files[0]) formData.append("photo", fileInputRef.current.files[0]);
-    //   const res = await fetch("/api/posts", { method: "POST", body: formData });
-    //   const newPost = await res.json();
-    //   setPosts((prev) => [newPost, ...prev]);
-    // No backend yet, so this is a no-op for now.
+  // Use the same localStorage key that your teammate's login code writes.
+  // The keys below are common possibilities; confirm the exact key with your teammate.
+  const getAuthToken = () => {
+    return (
+      localStorage.getItem("token") ||
+      localStorage.getItem("userToken") ||
+      localStorage.getItem("authToken") ||
+      localStorage.getItem("accessToken")
+    );
   };
 
-  /* ---- feed / suggestions / trending / notifications (all empty until backend) ---- */
-  const [posts] = useState([]); // { id, authorName, authorDept, authorPhotoUrl, caption, imageUrl, likesCount, likedByCurrentUser, comments: [] }
+  /* ---- feed / suggestions / trending / notifications ---- */
+  const [posts, setPosts] = useState([]);
+
+  const fetchPosts = async () => {
+    const token = getAuthToken();
+
+    if (!token) {
+      console.warn("No login token found. Please log in before loading the feed.");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:5000/api/posts/feed", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || "Could not load posts.");
+      }
+
+      const receivedPosts = Array.isArray(data) ? data : (data.posts || []);
+      setPosts(receivedPosts.map((post) => ({
+        id: post._id || post.id,
+        authorName:
+          post.authorName ||
+          post.user?.name ||
+          post.author?.name ||
+          "Student",
+        authorDept:
+          post.authorDept ||
+          post.user?.department ||
+          post.author?.department ||
+          "",
+        authorPhotoUrl:
+          post.authorPhotoUrl ||
+          post.user?.profilePhoto ||
+          post.author?.profilePhoto ||
+          "",
+        caption: post.caption || "",
+        imageUrl: post.imageUrl || post.image || post.photoUrl || "",
+        likesCount: post.likesCount ?? post.likes?.length ?? 0,
+        comments: post.comments || [],
+      })));
+    } catch (error) {
+      console.error("Fetch posts error:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  const handlePostSubmit = async () => {
+    if (!canPost || isPosting) return;
+
+    const token = getAuthToken();
+
+    if (!token) {
+      alert("Please log in first. No authentication token was found.");
+      return;
+    }
+
+    const imageFile = fileInputRef.current?.files?.[0];
+
+    if (!imageFile) {
+      alert("Please select a photo.");
+      return;
+    }
+
+    try {
+      setIsPosting(true);
+
+      const formData = new FormData();
+      formData.append("caption", composerText.trim());
+      formData.append("image", imageFile);
+      formData.append("postType", "home");
+
+      const response = await fetch("http://localhost:5000/api/posts/create", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || "Post could not be created.");
+      }
+
+      setComposerText("");
+      setAttachedPhoto(null);
+      setFeelingSelected(false);
+      setComposerOpen(false);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      await fetchPosts();
+      alert("Your post has been published!");
+    } catch (error) {
+      console.error("Create post error:", error);
+      alert(error.message || "Something went wrong while posting.");
+    } finally {
+      setIsPosting(false);
+    }
+  };
   const [suggestedUsers] = useState([]); // { id, name, department, photoUrl, isFollowing }
   const [trending] = useState([]); // { tag, postCount }
   const [notifications] = useState([]); // { id, text, isRead }
@@ -564,11 +688,12 @@ export default function HomePage() {
                   </button>
                 </div>
                 <button
+                  type="button"
                   className={`post-submit${canPost ? " active" : ""}`}
-                  disabled={!canPost}
+                  disabled={!canPost || isPosting}
                   onClick={handlePostSubmit}
                 >
-                  Post
+                  {isPosting ? "Posting..." : "Post"}
                 </button>
               </div>
             </div>
