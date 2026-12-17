@@ -457,12 +457,23 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    
     // Check account status
-    if (user.status !== "active") {
-      return res.status(403).json({
-        message: "Your account is not active.",
-      });
+      if (user.status === "blocked") {
+        return res.status(403).json({
+          message: "Your account has been blocked. Please contact your college Admin.",
+        });
     }
+
+      // Reactivate voluntarily deactivated accounts after successful password verification
+        if (user.status === "deactivated") {
+              user.status = "active";
+    } else if (user.status !== "active") {
+            return res.status(403).json({
+                message: "Your account is not active.",
+              });
+    }
+
 
     // Update last login
     user.lastLoginAt = new Date();

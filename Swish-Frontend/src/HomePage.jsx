@@ -1,6 +1,6 @@
+
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-
 
 const SCOPED_CSS = `
 .swish-home {
@@ -34,7 +34,8 @@ const SCOPED_CSS = `
 .swish-home img { max-width:100%; display:block; }
 .swish-home ::selection { background: var(--yellow); color:var(--ink); }
 .swish-home :focus-visible { outline: 2.5px solid var(--violet); outline-offset: 2px; border-radius:6px; }
-/* ---------- NAVBAR ---------- */
+
+/* NAVBAR */
 .swish-home .navbar {
   position:sticky; top:0; z-index:50;
   display:flex; align-items:center; justify-content:space-between;
@@ -44,9 +45,7 @@ const SCOPED_CSS = `
   border-bottom:1px solid var(--line);
 }
 .swish-home .nav-left { display:flex; align-items:center; gap:36px; }
-.swish-home .brand {
-  display:flex; align-items:center;
-}
+.swish-home .brand { display:flex; align-items:center; }
 .swish-home .brand-mark {
   height:70px;
   width:auto;
@@ -100,7 +99,8 @@ const SCOPED_CSS = `
   display:flex; align-items:center; justify-content:center;
   cursor:pointer;
 }
-/* ---------- LAYOUT ---------- */
+
+/* LAYOUT */
 .swish-home .layout {
   max-width:1200px; margin:0 auto;
   display:grid; grid-template-columns: 250px minmax(0,1fr) 280px;
@@ -108,7 +108,8 @@ const SCOPED_CSS = `
   align-items:start;
 }
 .swish-home .col { position:sticky; top:78px; }
-/* ---------- LEFT: PROFILE CARD ---------- */
+
+/* LEFT: PROFILE CARD */
 .swish-home .profile-card {
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
   padding:22px 18px; box-shadow:var(--shadow); text-align:center;
@@ -143,7 +144,8 @@ const SCOPED_CSS = `
 .swish-home .mini-nav { margin-top:14px; font-size:12px; color:var(--ink-soft); line-height:2; padding-left:2px; }
 .swish-home .mini-nav a { display:block; }
 .swish-home .mini-nav a:hover { color:var(--violet-deep); }
-/* ---------- CENTER: CREATE POST ---------- */
+
+/* CENTER: CREATE POST */
 .swish-home .feed-col { min-width:0; }
 .swish-home .composer {
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
@@ -193,7 +195,8 @@ const SCOPED_CSS = `
 .swish-home .post-submit:disabled { cursor:not-allowed; }
 .swish-home .post-submit.active { opacity:1; }
 .swish-home .post-submit.active:hover { transform:translateY(-1px); }
-/* ---------- FEED ---------- */
+
+/* FEED */
 .swish-home .feed-label {
   display:flex; align-items:center; gap:10px; margin:0 2px 14px;
   font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
@@ -247,7 +250,8 @@ const SCOPED_CSS = `
   padding:9px 16px; border-radius:999px; border:none; background:var(--violet);
   color:#fff; font-weight:700; font-size:12.5px; cursor:pointer;
 }
-/* ---------- EMPTY STATES ---------- */
+
+/* EMPTY STATES */
 .swish-home .empty-state {
   background: linear-gradient(180deg, rgba(200,121,98,0.05), transparent), var(--card);
   border:1.5px dashed var(--line); border-radius:var(--radius);
@@ -261,7 +265,8 @@ const SCOPED_CSS = `
 .swish-home .empty-title { font-size:15px; font-weight:700; margin:0 0 4px; color:var(--ink-soft); }
 .swish-home .empty-sub { font-size:12.5px; margin:0; color:var(--ink-faint); }
 .swish-home .empty-state.small p { font-size:12.5px; margin:0; color:var(--ink-faint); }
-/* ---------- RIGHT SIDEBAR ---------- */
+
+/* RIGHT SIDEBAR */
 .swish-home .side-card {
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
   padding:18px; box-shadow:var(--shadow); margin-bottom:18px;
@@ -292,29 +297,29 @@ const SCOPED_CSS = `
 .swish-home .trend-item:last-child { border-bottom:none; padding-bottom:0; }
 .swish-home .trend-tag { font-size:13.5px; font-weight:700; color:var(--violet-deep); }
 .swish-home .trend-count { font-size:11px; color:var(--ink-soft); }
+
 @media (max-width: 980px) {
-.swish-home .layout { grid-template-columns: 1fr; }
-.swish-home .col { position:static; }
-.swish-home .left-col { order:2; }
-.swish-home .feed-col { order:1; }
-.swish-home .right-col { order:3; }
+  .swish-home .layout { grid-template-columns: 1fr; }
+  .swish-home .col { position:static; }
+  .swish-home .left-col { order:2; }
+  .swish-home .feed-col { order:1; }
+  .swish-home .right-col { order:3; }
 }
 @media (max-width: 640px) {
-.swish-home .navbar { padding:8px 14px; }
-.swish-home .nav-left { gap:14px; }
-.swish-home .brand-mark { height:50px; }
-.swish-home .create-btn span { display:none; }
-.swish-home .notif-dropdown { width:240px; right:-10px; }
+  .swish-home .navbar { padding:8px 14px; }
+  .swish-home .nav-left { gap:14px; }
+  .swish-home .brand-mark { height:50px; }
+  .swish-home .create-btn span { display:none; }
+  .swish-home .notif-dropdown { width:240px; right:-10px; }
 }
 `;
 
 export default function HomePage() {
   const navigate = useNavigate();
-  /* ---- nav ---- */
+
   const [activeNav, setActiveNav] = useState("home");
 
-  /* ---- current user / profile (fill in from your auth/session + API later) ---- */
-  const [profile] = useState({
+  const [profile, setProfile] = useState({
     name: "",
     department: "",
     bio: "",
@@ -324,10 +329,55 @@ export default function HomePage() {
     followingCount: null,
   });
 
-  /* ---- composer ---- */
+  useEffect(() => {
+    const fetchHomeProfile = async () => {
+      try {
+        const token =
+          localStorage.getItem("token") ||
+          sessionStorage.getItem("token");
+
+        if (!token) {
+          console.error("Authentication token not found.");
+          return;
+        }
+
+        const response = await fetch(
+          "http://localhost:5000/api/profile/home-card",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to fetch profile.");
+        }
+
+        const user = data.profile || data.user || data;
+
+        setProfile((prev) => ({
+          ...prev,
+          name: user.fullName || "",
+          department: user.department || user.programme || "",
+          bio: user.bio || "",
+          photoUrl: user.photoUrl || "",
+        }));
+      } catch (error) {
+        console.error("Home profile fetch error:", error);
+      }
+    };
+
+    fetchHomeProfile();
+  }, []);
+
+  /* COMPOSER */
   const [composerOpen, setComposerOpen] = useState(false);
   const [composerText, setComposerText] = useState("");
-  const [attachedPhoto, setAttachedPhoto] = useState(null); // { name } — UI only, no upload wired
+  const [attachedPhoto, setAttachedPhoto] = useState(null);
   const [feelingSelected, setFeelingSelected] = useState(false);
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -336,14 +386,16 @@ export default function HomePage() {
     setComposerOpen(true);
     setTimeout(() => textareaRef.current?.focus(), 0);
   };
-  const closeComposer = () => setComposerOpen(false);
-  const canPost = composerText.trim().length > 0 || attachedPhoto !== null;
+
+  const canPost =
+    composerText.trim().length > 0 || attachedPhoto !== null;
 
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setAttachedPhoto({ name: file.name });
   };
+
   const removePhoto = () => {
     setAttachedPhoto(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -351,50 +403,71 @@ export default function HomePage() {
 
   const handlePostSubmit = () => {
     if (!canPost) return;
-    // TODO: wire to your backend, e.g.
-    //   const formData = new FormData();
-    //   formData.append("caption", composerText.trim());
-    //   if (fileInputRef.current?.files[0]) formData.append("photo", fileInputRef.current.files[0]);
-    //   const res = await fetch("/api/posts", { method: "POST", body: formData });
-    //   const newPost = await res.json();
-    //   setPosts((prev) => [newPost, ...prev]);
-    // No backend yet, so this is a no-op for now.
+    // Post backend integration will be added separately.
   };
 
-  /* ---- feed / suggestions / trending / notifications (all empty until backend) ---- */
-  const [posts] = useState([]); // { id, authorName, authorDept, authorPhotoUrl, caption, imageUrl, likesCount, likedByCurrentUser, comments: [] }
-  const [suggestedUsers] = useState([]); // { id, name, department, photoUrl, isFollowing }
-  const [trending] = useState([]); // { tag, postCount }
-  const [notifications] = useState([]); // { id, text, isRead }
+  /* FEED / SUGGESTIONS / TRENDING / NOTIFICATIONS */
+  const [posts] = useState([]);
+  const [suggestedUsers] = useState([]);
+  const [trending] = useState([]);
+  const [notifications] = useState([]);
 
-  /* ---- like / comment UI state (client-side only, no persistence) ---- */
+  /* LIKE / COMMENT UI STATE */
   const [likedPosts, setLikedPosts] = useState({});
   const [openComments, setOpenComments] = useState({});
-  const toggleLike = (id) => setLikedPosts((p) => ({ ...p, [id]: !p[id] }));
-  const toggleComments = (id) => setOpenComments((p) => ({ ...p, [id]: !p[id] }));
 
-  /* ---- notification dropdown ---- */
+  const toggleLike = (id) =>
+    setLikedPosts((p) => ({ ...p, [id]: !p[id] }));
+
+  const toggleComments = (id) =>
+    setOpenComments((p) => ({ ...p, [id]: !p[id] }));
+
+  /* NOTIFICATION DROPDOWN */
   const [notifOpen, setNotifOpen] = useState(false);
   const notifWrapRef = useRef(null);
+
   useEffect(() => {
     function onDocClick(e) {
-      if (notifWrapRef.current && !notifWrapRef.current.contains(e.target)) setNotifOpen(false);
+      if (
+        notifWrapRef.current &&
+        !notifWrapRef.current.contains(e.target)
+      ) {
+        setNotifOpen(false);
+      }
     }
+
     document.addEventListener("click", onDocClick);
     return () => document.removeEventListener("click", onDocClick);
   }, []);
 
-  const userInitial = profile.name ? profile.name.charAt(0).toUpperCase() : "";
+  const userInitial = profile.name
+    ? profile.name.charAt(0).toUpperCase()
+    : "";
+
+  // Reusable style for profile photos:
+  // contain displays the full image without cropping it.
+  const profilePhotoStyle = profile.photoUrl
+    ? {
+        backgroundImage: `url(${profile.photoUrl})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        backgroundColor: "#FAF3EC",
+      }
+    : undefined;
 
   return (
-  <div className="swish-home" >
+    <div className="swish-home">
       <style>{SCOPED_CSS}</style>
 
       <nav className="navbar">
         <div className="nav-left">
           <div className="brand">
-            {/* Same brand-mark as the original — place swish-logo-full.png in /public */}
-            <img className="brand-mark" src="/Soft-Swish-Logo.png" alt="Swish — Connect, Share, Belong" />
+            <img
+              className="brand-mark"
+              src="/Soft-Swish-Logo.png"
+              alt="Swish — Connect, Share, Belong"
+            />
           </div>
 
           <div className="nav-links">
@@ -404,6 +477,7 @@ export default function HomePage() {
             >
               Home
             </button>
+
             <button
               className={`nav-link${activeNav === "explore" ? " active" : ""}`}
               onClick={() => setActiveNav("explore")}
@@ -427,9 +501,11 @@ export default function HomePage() {
             >
               🔔
             </button>
+
             {notifOpen && (
               <div className="notif-dropdown">
                 <p className="notif-title">Notifications</p>
+
                 {notifications.length === 0 ? (
                   <div className="empty-state small">
                     <div className="empty-icon">🔔</div>
@@ -440,7 +516,11 @@ export default function HomePage() {
                     <div
                       key={n.id}
                       className="notif-item"
-                      style={{ padding: "8px 0", fontSize: 13, opacity: n.isRead ? 0.6 : 1 }}
+                      style={{
+                        padding: "8px 0",
+                        fontSize: 13,
+                        opacity: n.isRead ? 0.6 : 1,
+                      }}
                     >
                       {n.text}
                     </div>
@@ -450,10 +530,16 @@ export default function HomePage() {
             )}
           </div>
 
+          {/* NAVBAR PROFILE PHOTO */}
           <div
             className="avatar"
             title="Your profile"
-            style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover` } : undefined}
+            style={{
+              ...profilePhotoStyle,
+              backgroundColor: profile.photoUrl
+                ? "#FAF3EC"
+                : undefined,
+            }}
           >
             {!profile.photoUrl && userInitial}
           </div>
@@ -461,21 +547,36 @@ export default function HomePage() {
       </nav>
 
       <div className="layout">
-        {/* ============ LEFT SIDEBAR: PROFILE ============ */}
+        {/* LEFT SIDEBAR: PROFILE */}
         <div className="col left-col">
           <div className="profile-card">
             <div className="profile-cover" />
+
+            {/* PROFILE CARD PHOTO */}
             <div
               className="profile-photo"
               aria-label="Profile picture"
-              style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover`, border: "none" } : undefined}
+              style={{
+                ...profilePhotoStyle,
+                border: profile.photoUrl ? "none" : undefined,
+              }}
             />
 
-            <p className={`profile-name${profile.name ? "" : " placeholder-text"}`}>{profile.name || "Your name"}</p>
-            <p className={`profile-dept${profile.department ? "" : " placeholder-text"}`}>
+            <p
+              className={`profile-name${profile.name ? "" : " placeholder-text"}`}
+            >
+              {profile.name || "Your name"}
+            </p>
+
+            <p
+              className={`profile-dept${profile.department ? "" : " placeholder-text"}`}
+            >
               {profile.department || "Department / course"}
             </p>
-            <p className={`profile-bio${profile.bio ? "" : " placeholder-text"}`}>
+
+            <p
+              className={`profile-bio${profile.bio ? "" : " placeholder-text"}`}
+            >
               {profile.bio || "Your bio will appear here."}
             </p>
 
@@ -484,10 +585,12 @@ export default function HomePage() {
                 <b>{profile.postsCount ?? "—"}</b>
                 <span>Posts</span>
               </div>
+
               <div className="stat">
                 <b>{profile.followersCount ?? "—"}</b>
                 <span>Followers</span>
               </div>
+
               <div className="stat">
                 <b>{profile.followingCount ?? "—"}</b>
                 <span>Following</span>
@@ -509,17 +612,18 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* ============ CENTER: CREATE POST + FEED ============ */}
+        {/* CENTER: CREATE POST + FEED */}
         <div className="col feed-col">
-          {/* CREATE POST */}
           <div className="composer">
             <div className="composer-top">
+              {/* COMPOSER PROFILE PHOTO */}
               <div
                 className="avatar composer-avatar"
-                style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover` } : undefined}
+                style={profilePhotoStyle}
               >
                 {!profile.photoUrl && userInitial}
               </div>
+
               <button className="composer-input" onClick={openComposer}>
                 What&apos;s on your mind?
               </button>
@@ -537,7 +641,12 @@ export default function HomePage() {
               {attachedPhoto && (
                 <div className="composer-photo-preview">
                   <span>📷 {attachedPhoto.name}</span>
-                  <button type="button" className="remove-photo" onClick={removePhoto}>
+
+                  <button
+                    type="button"
+                    className="remove-photo"
+                    onClick={removePhoto}
+                  >
                     Remove
                   </button>
                 </div>
@@ -555,14 +664,18 @@ export default function HomePage() {
                       onChange={handlePhotoChange}
                     />
                   </label>
+
                   <button
                     className={`tool-chip${feelingSelected ? " selected" : ""}`}
                     type="button"
-                    onClick={() => setFeelingSelected((v) => !v)}
+                    onClick={() =>
+                      setFeelingSelected((v) => !v)
+                    }
                   >
                     😊 Feeling
                   </button>
                 </div>
+
                 <button
                   className={`post-submit${canPost ? " active" : ""}`}
                   disabled={!canPost}
@@ -582,7 +695,9 @@ export default function HomePage() {
               <div className="empty-state">
                 <div className="empty-icon">🗒️</div>
                 <p className="empty-title">No posts yet</p>
-                <p className="empty-sub">Posts from your campus will appear here.</p>
+                <p className="empty-sub">
+                  Posts from your campus will appear here.
+                </p>
               </div>
             ) : (
               posts.map((post) => (
@@ -590,38 +705,80 @@ export default function HomePage() {
                   <div className="post-head">
                     <div
                       className="post-avatar"
-                      style={post.authorPhotoUrl ? { background: `url(${post.authorPhotoUrl}) center/cover` } : undefined}
+                      style={
+                        post.authorPhotoUrl
+                          ? {
+                              background: `url(${post.authorPhotoUrl}) center/cover`,
+                            }
+                          : undefined
+                      }
                     >
-                      {!post.authorPhotoUrl && post.authorName ? post.authorName.charAt(0).toUpperCase() : ""}
+                      {!post.authorPhotoUrl && post.authorName
+                        ? post.authorName.charAt(0).toUpperCase()
+                        : ""}
                     </div>
+
                     <div className="post-meta">
-                      <div className="post-name">{post.authorName}</div>
-                      <div className="post-dept">{post.authorDept}</div>
+                      <div className="post-name">
+                        {post.authorName}
+                      </div>
+                      <div className="post-dept">
+                        {post.authorDept}
+                      </div>
                     </div>
-                    <button className="post-more" title="More options">⋯</button>
+
+                    <button className="post-more" title="More options">
+                      ⋯
+                    </button>
                   </div>
 
-                  {post.caption && <div className="post-caption">{post.caption}</div>}
-                  {post.imageUrl && <img className="post-image" src={post.imageUrl} alt="Post" />}
+                  {post.caption && (
+                    <div className="post-caption">
+                      {post.caption}
+                    </div>
+                  )}
+
+                  {post.imageUrl && (
+                    <img
+                      className="post-image"
+                      src={post.imageUrl}
+                      alt="Post"
+                    />
+                  )}
 
                   <div className="post-footer">
                     <div className="post-likes">
-                      ❤️ <span>{(post.likesCount ?? 0) + (likedPosts[post.id] ? 1 : 0)}</span> likes
+                      ❤️{" "}
+                      <span>
+                        {(post.likesCount ?? 0) +
+                          (likedPosts[post.id] ? 1 : 0)}
+                      </span>{" "}
+                      likes
                     </div>
+
                     <div className="post-actions">
                       <button
                         className={`action-btn${likedPosts[post.id] ? " liked" : ""}`}
                         onClick={() => toggleLike(post.id)}
                       >
-                        <span className="heart">{likedPosts[post.id] ? "❤️" : "🤍"}</span> Like
+                        <span className="heart">
+                          {likedPosts[post.id] ? "❤️" : "🤍"}
+                        </span>{" "}
+                        Like
                       </button>
-                      <button className="action-btn" onClick={() => toggleComments(post.id)}>
+
+                      <button
+                        className="action-btn"
+                        onClick={() => toggleComments(post.id)}
+                      >
                         💬 Comment
                       </button>
                     </div>
                   </div>
 
-                  <div className={`comment-box${openComments[post.id] ? " open" : ""}`}>
+                  <div
+                    className={`comment-box${openComments[post.id] ? " open" : ""}`}
+                  >
                     <div className="existing-comments">
                       {(post.comments || []).map((c, i) => (
                         <div className="c" key={i}>
@@ -630,8 +787,12 @@ export default function HomePage() {
                         </div>
                       ))}
                     </div>
+
                     <div className="comment-input-row">
-                      <input type="text" placeholder="Add a comment..." />
+                      <input
+                        type="text"
+                        placeholder="Add a comment..."
+                      />
                       <button className="comment-send">Post</button>
                     </div>
                   </div>
@@ -641,11 +802,12 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* ============ RIGHT SIDEBAR ============ */}
+        {/* RIGHT SIDEBAR */}
         <div className="col right-col">
           {/* SUGGESTED USERS */}
           <div className="side-card">
             <p className="side-title">Suggested For You</p>
+
             {suggestedUsers.length === 0 ? (
               <div className="empty-state small">
                 <div className="empty-icon">🧑‍🤝‍🧑</div>
@@ -656,15 +818,27 @@ export default function HomePage() {
                 <div className="suggest-row" key={u.id}>
                   <div
                     className="s-avatar"
-                    style={u.photoUrl ? { background: `url(${u.photoUrl}) center/cover` } : undefined}
+                    style={
+                      u.photoUrl
+                        ? {
+                            background: `url(${u.photoUrl}) center/cover`,
+                          }
+                        : undefined
+                    }
                   >
-                    {!u.photoUrl && u.name ? u.name.charAt(0).toUpperCase() : ""}
+                    {!u.photoUrl && u.name
+                      ? u.name.charAt(0).toUpperCase()
+                      : ""}
                   </div>
+
                   <div className="s-meta">
                     <div className="s-name">{u.name}</div>
                     <div className="s-sub">{u.department}</div>
                   </div>
-                  <button className={`follow-btn${u.isFollowing ? " following" : ""}`}>
+
+                  <button
+                    className={`follow-btn${u.isFollowing ? " following" : ""}`}
+                  >
                     {u.isFollowing ? "Following" : "Follow"}
                   </button>
                 </div>
@@ -675,6 +849,7 @@ export default function HomePage() {
           {/* TRENDING */}
           <div className="side-card">
             <p className="side-title">🔥 Trending On Campus</p>
+
             {trending.length === 0 ? (
               <div className="empty-state small">
                 <div className="empty-icon">📈</div>
@@ -684,7 +859,9 @@ export default function HomePage() {
               trending.map((t, i) => (
                 <div className="trend-item" key={i}>
                   <span className="trend-tag">#{t.tag}</span>
-                  <span className="trend-count">{t.postCount ?? ""}</span>
+                  <span className="trend-count">
+                    {t.postCount ?? ""}
+                  </span>
                 </div>
               ))
             )}

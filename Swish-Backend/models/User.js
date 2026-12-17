@@ -53,7 +53,7 @@ const userSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["active", "pending", "blocked"],
+      enum: ["active", "pending", "blocked", "deactivated"],
       default: "active",
     },
 
@@ -126,6 +126,11 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
+    photoPublicId: {
+      type: String,
+      default: "",
+    },
+
     visibility: {
       type: String,
       enum: ["campus", "followers", "private"],
@@ -152,6 +157,54 @@ const userSchema = new mongoose.Schema(
       follows: {
         type: Boolean,
         default: true,
+      },
+      mentions: {
+        type: Boolean,
+        default: true,
+      },
+      weeklyDigest: {
+        type: Boolean,
+        default: false,
+      },
+      emailNotifications: {
+        type: Boolean,
+        default: true,
+      },
+    },
+
+    // Additional privacy preferences
+    privacySettings: {
+      showActivity: {
+        type: Boolean,
+        default: true,
+      },
+      hideFollowerCount: {
+        type: Boolean,
+        default: false,
+      },
+      allowTagging: {
+        type: Boolean,
+        default: true,
+      },
+      personalizedSuggestions: {
+        type: Boolean,
+        default: true,
+      },
+      activityLogVisible: {
+        type: Boolean,
+        default: false,
+      },
+    },
+
+    // Security preferences
+    securitySettings: {
+      twoStepVerification: {
+        type: Boolean,
+        default: false,
+      },
+      loginAlerts: {
+        type: Boolean,
+        default: false,
       },
     },
   },
