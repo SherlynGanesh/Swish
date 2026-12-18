@@ -258,7 +258,7 @@ export default function AdminDashboard() {
         throw new Error(data.message);
       }
 
-      setUserStatus(id, "removed"); 
+      setUserStatus(id, "removed");
       setToast(data.message);
 
     } catch (error) {
