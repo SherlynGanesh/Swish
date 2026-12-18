@@ -7,6 +7,7 @@ import HomePage from "./HomePage";
 import ProfileSettingsDashboard from "./ProfileDashboard";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
+import AdminDashboard from "./AdminDashboard";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -15,7 +16,9 @@ function LoginPage() {
     <Login
       onGoToRegister={() => navigate("/register")}
       onGoToForgotPassword={() => navigate("/forgot-password")}
-      onLoginSuccess={() => navigate("/home")}
+      onLoginSuccess={(user) =>
+        navigate(user.role === "admin" ? "/admin" : "/home")
+      }
     />
   );
 }
@@ -26,7 +29,9 @@ function RegisterPage() {
   return (
     <Register
       onGoToLogin={() => navigate("/login")}
-      onRegistrationSuccess={() => navigate("/profile")}
+      onRegistrationSuccess={(role) =>
+        navigate(role === "admin" ? "/admin" : "/profile")
+      }
     />
   );
 }
@@ -41,12 +46,32 @@ function ForgotPasswordPage() {
   );
 }
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, allowedRole }) {
   const token =
     localStorage.getItem("token") ||
     sessionStorage.getItem("token");
 
-  return token ? children : <Navigate to="/login" replace />;
+  const storedUser =
+    localStorage.getItem("user") ||
+    sessionStorage.getItem("user");
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  let user;
+
+  try {
+    user = JSON.parse(storedUser || "{}");
+  } catch {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRole && user.role !== allowedRole) {
+    return <Navigate to="/home" replace />;
+  }
+
+  return children;
 }
 
 function App() {
@@ -77,6 +102,15 @@ function App() {
           element={
             <ProtectedRoute>
               <ProfileSettingsDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRole="admin">
+              <AdminDashboard />
             </ProtectedRoute>
           }
         />

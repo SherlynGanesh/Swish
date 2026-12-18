@@ -282,7 +282,7 @@ const handleSubmit = async (e) => {
             <OtpScreen
               email={values.email}
               onBack={() => setStep('form')}
-              onVerified={onRegistrationSuccess}
+              onVerified={() => onRegistrationSuccess?.(role)}
             />
           </main>
         </div>

@@ -53,7 +53,7 @@ const userSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["active", "pending", "blocked", "deactivated"],
+      enum: ["active", "pending", "blocked", "deactivated", "removed"],
       default: "active",
     },
 
@@ -238,3 +238,4 @@ userSchema.methods.comparePassword = function (plain) {
 const User = mongoose.model("User", userSchema);
 
 export default User;
+  

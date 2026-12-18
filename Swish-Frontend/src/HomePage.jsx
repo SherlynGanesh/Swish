@@ -599,7 +599,15 @@ export default function HomePage() {
 
             <button
               className="view-profile-btn"
-              onClick={() => navigate("/profile")}
+              onClick={() => {
+                const user = JSON.parse(
+                  localStorage.getItem("user") ||
+                  sessionStorage.getItem("user") ||
+                  "{}"
+                );
+
+                navigate(user.role === "admin" ? "/admin" : "/profile");
+              }}
             >
               View Profile
             </button>

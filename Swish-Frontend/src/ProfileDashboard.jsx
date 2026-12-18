@@ -919,7 +919,7 @@ export default function ProfileSettingsDashboard() {
       }
 
       setBlockedAccounts((prev) =>
-        prev.filter((user) => user._id !== userId)
+        prev.filter((user) => user.id !== userId)
       );
     } catch (error) {
       console.error("Unblock user error:", error);
@@ -1753,7 +1753,7 @@ export default function ProfileSettingsDashboard() {
 
                 {blockedAccounts.map((b) => (
                   <div
-                    key={b._id}
+                    key={b.id}
                     className="flex items-center justify-between py-3"
                     style={{
                       borderBottom: `1px solid ${hairline}`,
@@ -1804,7 +1804,7 @@ export default function ProfileSettingsDashboard() {
 
                     <button
                       type="button"
-                      onClick={() => unblock(b._id)}
+                      onClick={() => unblock(b.id)}
                       className="text-[13px] opacity-70 hover:opacity-100"
                       style={{
                         color: inkText,
