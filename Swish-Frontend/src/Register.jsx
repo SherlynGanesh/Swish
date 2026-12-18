@@ -126,7 +126,9 @@ export default function Register({ onGoToLogin, onRegistrationSuccess }) {
   const [role, setRole] = useState('student');
   const [values, setValues] = useState(INITIAL_VALUES);
   const [touched, setTouched] = useState({});
-  const [step, setStep] = useState('form'); // 'form' | 'otp'
+  const [step, setStep] = useState('form');
+  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState(''); // 'form' | 'otp'
 
   const errors = validate(values, role);
 
@@ -173,16 +175,99 @@ export default function Register({ onGoToLogin, onRegistrationSuccess }) {
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const allTouched = Object.keys(INITIAL_VALUES).reduce((acc, k) => ({ ...acc, [k]: true }), {});
-    setTouched(allTouched);
+  
 
-    if (Object.keys(errors).length === 0) {
-      // Backend call / OTP dispatch will happen here later.
-      setStep('otp');
-    }
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const allTouched = Object.keys(INITIAL_VALUES).reduce(
+    (acc, k) => ({ ...acc, [k]: true }),
+    {}
+  );
+
+  setTouched(allTouched);
+  setServerError('');
+
+  if (Object.keys(errors).length !== 0) return;
+
+  setLoading(true);
+
+  const payload = {
+    fullName: values.fullName.trim(),
+    email: values.email.trim(),
+    password: values.password,
+    role,
   };
+
+  // Student fields
+  if (role === 'student') {
+    Object.assign(payload, {
+      studentId: values.studentId.trim(),
+      phone: values.phone,
+      collegeName: values.collegeName.trim(),
+      programme: values.programme,
+      department:
+        values.department === 'Other'
+          ? values.departmentOther.trim()
+          : values.department,
+      year: values.year,
+    });
+  }
+
+  // Faculty fields
+  if (role === 'faculty') {
+    Object.assign(payload, {
+      title: values.title,
+      collegeName: values.collegeName.trim(),
+      department:
+        values.department === 'Other'
+          ? values.departmentOther.trim()
+          : values.department,
+      designation:
+        values.designation === 'Other'
+          ? values.designationOther.trim()
+          : values.designation,
+    });
+  }
+
+  // Admin fields
+  if (role === 'admin') {
+    Object.assign(payload, {
+      collegeName: values.collegeName.trim(),
+      collegeCode: values.collegeCode.trim(),
+      addressLine1: values.addressLine1.trim(),
+      addressLine2: values.addressLine2.trim(),
+      city: values.city.trim(),
+      state: values.state.trim(),
+      pincode: values.pincode,
+      country: values.country.trim(),
+    });
+  }
+
+  try {
+    const response = await fetch('http://localhost:5000/api/auth/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Registration failed.');
+    }
+
+    setStep('otp');
+  } catch (error) {
+    setServerError(error.message || 'Unable to connect to the server.');
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
   if (step === 'otp') {
     return (
@@ -197,7 +282,7 @@ export default function Register({ onGoToLogin, onRegistrationSuccess }) {
             <OtpScreen
               email={values.email}
               onBack={() => setStep('form')}
-              onVerified={onRegistrationSuccess}
+              onVerified={() => onRegistrationSuccess?.(role)}
             />
           </main>
         </div>
@@ -537,8 +622,18 @@ export default function Register({ onGoToLogin, onRegistrationSuccess }) {
                 </div>
               )}
 
-              <button type="submit" className="swish-submit">
-                Create Account
+              {serverError && (
+                <p style={{ color: 'red', marginBottom: '12px' }}>
+                  {serverError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="swish-submit"
+                disabled={loading}
+              >
+                {loading ? 'Creating Account...' : 'Create Account'}
               </button>
 
             </form>

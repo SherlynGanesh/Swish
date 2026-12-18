@@ -16,7 +16,11 @@ function validate(values) {
   return errors;
 }
 
-export default function Login({ onGoToRegister, onLoginSuccess }) {
+export default function Login({
+  onGoToRegister,
+  onLoginSuccess,
+  onGoToForgotPassword
+}) {
   const [values, setValues] = useState({ email: '', password: '' });
   const [touched, setTouched] = useState({});
   const [remember, setRemember] = useState(false);
@@ -33,16 +37,66 @@ export default function Login({ onGoToRegister, onLoginSuccess }) {
     setTouched((t) => ({ ...t, [name]: true }));
   };
 
-  const handleSubmit = (e) => {
-  e.preventDefault();
-  setTouched({ email: true, password: true });
+  
+  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState('');
 
-  if (Object.keys(errors).length === 0) {
-    // Mock login success. Backend authentication will be added later.
-    alert('Mock: login successful. Backend hookup comes later.');
-    onLoginSuccess?.();
-  }
-};
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setTouched({ email: true, password: true });
+    setServerError('');
+
+    if (Object.keys(errors).length !== 0) return;
+
+    try {
+      setLoading(true);
+
+      const response = await fetch(
+        'http://localhost:5000/api/auth/login',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: values.email.trim(),
+            password: values.password,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setServerError(data.message || 'Login failed.');
+        return;
+      }
+
+      // Save authentication details
+      if (remember) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+      } else {
+        sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem("user", JSON.stringify(data.user));
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+      }
+
+      onLoginSuccess?.(data.user);
+
+    } catch (error) {
+      console.error('Login error:', error);
+      setServerError('Unable to connect to the server. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   return (
     <div className="swish-root">
@@ -106,15 +160,27 @@ export default function Login({ onGoToRegister, onLoginSuccess }) {
                 </label>
                 <a
                   href="#!"
-                  onClick={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onGoToForgotPassword?.();
+                  }}  
                   style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 500 }}
                 >
                   Forgot password?
                 </a>
               </div>
 
-              <button type="submit" className="swish-submit">
-                Login
+              {serverError && (
+                <p style={{ color: '#dc2626', fontSize: '0.85rem' }}>
+                  {serverError}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="swish-submit"
+                disabled={loading}
+              >
+                {loading ? 'Logging in...' : 'Login'}
               </button>
             </form>
 
