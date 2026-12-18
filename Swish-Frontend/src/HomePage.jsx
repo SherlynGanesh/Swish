@@ -1,6 +1,6 @@
-
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+
 
 const SCOPED_CSS = `
 .swish-home {
@@ -20,6 +20,8 @@ const SCOPED_CSS = `
 }
 .swish-home * {box-sizing:border-box;}
 .swish-home {
+  width:100%;
+  min-height:100vh;
   margin:0;
   background:
     radial-gradient(1200px 400px at 15% -10%, rgba(200,121,98,0.10), transparent),
@@ -34,8 +36,7 @@ const SCOPED_CSS = `
 .swish-home img { max-width:100%; display:block; }
 .swish-home ::selection { background: var(--yellow); color:var(--ink); }
 .swish-home :focus-visible { outline: 2.5px solid var(--violet); outline-offset: 2px; border-radius:6px; }
-
-/* NAVBAR */
+/* ---------- NAVBAR ---------- */
 .swish-home .navbar {
   position:sticky; top:0; z-index:50;
   display:flex; align-items:center; justify-content:space-between;
@@ -45,7 +46,9 @@ const SCOPED_CSS = `
   border-bottom:1px solid var(--line);
 }
 .swish-home .nav-left { display:flex; align-items:center; gap:36px; }
-.swish-home .brand { display:flex; align-items:center; }
+.swish-home .brand {
+  display:flex; align-items:center;
+}
 .swish-home .brand-mark {
   height:70px;
   width:auto;
@@ -99,17 +102,19 @@ const SCOPED_CSS = `
   display:flex; align-items:center; justify-content:center;
   cursor:pointer;
 }
-
-/* LAYOUT */
+/* ---------- LAYOUT ---------- */
 .swish-home .layout {
-  max-width:1200px; margin:0 auto;
-  display:grid; grid-template-columns: 250px minmax(0,1fr) 280px;
-  gap:22px; padding:24px 20px 80px;
-  align-items:start;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  gap: 24px;
+  padding: 24px 32px 80px;
+  align-items: start;
 }
 .swish-home .col { position:sticky; top:78px; }
-
-/* LEFT: PROFILE CARD */
+/* ---------- LEFT: PROFILE CARD ---------- */
 .swish-home .profile-card {
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
   padding:22px 18px; box-shadow:var(--shadow); text-align:center;
@@ -144,8 +149,7 @@ const SCOPED_CSS = `
 .swish-home .mini-nav { margin-top:14px; font-size:12px; color:var(--ink-soft); line-height:2; padding-left:2px; }
 .swish-home .mini-nav a { display:block; }
 .swish-home .mini-nav a:hover { color:var(--violet-deep); }
-
-/* CENTER: CREATE POST */
+/* ---------- CENTER: CREATE POST ---------- */
 .swish-home .feed-col { min-width:0; }
 .swish-home .composer {
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
@@ -195,8 +199,7 @@ const SCOPED_CSS = `
 .swish-home .post-submit:disabled { cursor:not-allowed; }
 .swish-home .post-submit.active { opacity:1; }
 .swish-home .post-submit.active:hover { transform:translateY(-1px); }
-
-/* FEED */
+/* ---------- FEED ---------- */
 .swish-home .feed-label {
   display:flex; align-items:center; gap:10px; margin:0 2px 14px;
   font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
@@ -217,6 +220,39 @@ const SCOPED_CSS = `
 .swish-home .post-name { font-size:14.5px; font-weight:700; }
 .swish-home .post-dept { font-size:12px; color:var(--ink-soft); }
 .swish-home .post-more { background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:18px; padding:6px; }
+.swish-home .post-menu-wrap {
+  position: relative;
+  margin-left: auto;
+}
+
+.swish-home .post-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 150px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 6px;
+  z-index: 20;
+}
+
+.swish-home .post-menu-dropdown button {
+  width: 100%;
+  border: none;
+  background: none;
+  color: #b42318;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.swish-home .post-menu-dropdown button:hover {
+  background: var(--paper);
+}
 .swish-home .post-caption { padding:0 18px 12px; font-size:14px; line-height:1.5; }
 .swish-home .post-image {
   width:100%; display:block; max-height:420px; object-fit:cover;
@@ -250,23 +286,21 @@ const SCOPED_CSS = `
   padding:9px 16px; border-radius:999px; border:none; background:var(--violet);
   color:#fff; font-weight:700; font-size:12.5px; cursor:pointer;
 }
-
-/* EMPTY STATES */
+/* ---------- EMPTY STATES ---------- */
 .swish-home .empty-state {
   background: linear-gradient(180deg, rgba(200,121,98,0.05), transparent), var(--card);
   border:1.5px dashed var(--line); border-radius:var(--radius);
   padding:52px 20px; text-align:center; color:var(--ink-soft);
 }
 .swish-home .empty-state.small {
-  padding:22px 10px; border-radius:10px;
+  padding:30px 14px; border-radius:10px;
 }
 .swish-home .empty-icon { font-size:30px; margin-bottom:12px; opacity:.55; }
 .swish-home .empty-state.small .empty-icon { font-size:22px; margin-bottom:8px; }
 .swish-home .empty-title { font-size:15px; font-weight:700; margin:0 0 4px; color:var(--ink-soft); }
 .swish-home .empty-sub { font-size:12.5px; margin:0; color:var(--ink-faint); }
 .swish-home .empty-state.small p { font-size:12.5px; margin:0; color:var(--ink-faint); }
-
-/* RIGHT SIDEBAR */
+/* ---------- RIGHT SIDEBAR ---------- */
 .swish-home .side-card {
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
   padding:18px; box-shadow:var(--shadow); margin-bottom:18px;
@@ -297,28 +331,167 @@ const SCOPED_CSS = `
 .swish-home .trend-item:last-child { border-bottom:none; padding-bottom:0; }
 .swish-home .trend-tag { font-size:13.5px; font-weight:700; color:var(--violet-deep); }
 .swish-home .trend-count { font-size:11px; color:var(--ink-soft); }
-
 @media (max-width: 980px) {
-  .swish-home .layout { grid-template-columns: 1fr; }
-  .swish-home .col { position:static; }
-  .swish-home .left-col { order:2; }
-  .swish-home .feed-col { order:1; }
-  .swish-home .right-col { order:3; }
+.swish-home .layout { grid-template-columns: 1fr; }
+.swish-home .col { position:static; }
+.swish-home .left-col { order:2; }
+.swish-home .feed-col { order:1; }
+.swish-home .right-col { order:3; }
 }
 @media (max-width: 640px) {
-  .swish-home .navbar { padding:8px 14px; }
-  .swish-home .nav-left { gap:14px; }
-  .swish-home .brand-mark { height:50px; }
-  .swish-home .create-btn span { display:none; }
-  .swish-home .notif-dropdown { width:240px; right:-10px; }
+.swish-home .navbar { padding:8px 14px; }
+.swish-home .nav-left { gap:14px; }
+.swish-home .brand-mark { height:50px; }
+.swish-home .create-btn span { display:none; }
+.swish-home .notif-dropdown { width:240px; right:-10px; }
+}
+/* Multiple image post collage */
+.swish-home .post-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.swish-home .post-image-wrapper {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: #f0e8e2;
+}
+
+.swish-home .post-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* One image */
+.swish-home .post-images-1 .post-image-wrapper {
+  aspect-ratio: 16 / 9;
+}
+
+/* Two images */
+.swish-home .post-images-2 .post-image-wrapper {
+  aspect-ratio: 1 / 1;
+}
+
+/* Three images */
+.swish-home .post-images-3 {
+  grid-template-rows: repeat(2, 150px);
+}
+
+.swish-home .post-images-3 .post-image-wrapper:first-child {
+  grid-row: span 2;
+}
+
+/* Four or more images */
+.swish-home .post-images-4 {
+  grid-template-rows: repeat(2, 150px);
+}
+
+/* +N overlay */
+.swish-home .more-images-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  font-size: 30px;
+  font-weight: 600;
+} 
+
+/* Full-screen image preview */
+.swish-home .image-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+.swish-home .image-preview-full {
+  max-width: 90%;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.swish-home .image-preview-close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 38px;
+  cursor: pointer;
+  z-index: 10000;
+}
+
+/* Image preview navigation */
+.swish-home .image-preview-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #333;
+  font-size: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10001;
+  transition: background 0.2s ease;
+}
+
+.swish-home .image-preview-nav:hover {
+  background: white;
+}
+
+.swish-home .image-preview-nav.prev {
+  left: 25px;
+}
+
+.swish-home .image-preview-nav.next {
+  right: 25px;
+}
+
+@media (max-width: 600px) {
+  .swish-home .image-preview-nav.prev {
+    left: 8px;
+  }
+
+  .swish-home .image-preview-nav.next {
+    right: 8px;
+  }
+
+  .swish-home .image-preview-nav {
+    width: 38px;
+    height: 38px;
+    font-size: 28px;
+  }
 }
 `;
 
 export default function HomePage() {
   const navigate = useNavigate();
-
+  /* ---- nav ---- */
   const [activeNav, setActiveNav] = useState("home");
 
+  /* ---- current user / profile (fill in from your auth/session + API later) ---- */
   const [profile, setProfile] = useState({
     name: "",
     department: "",
@@ -329,22 +502,64 @@ export default function HomePage() {
     followingCount: null,
   });
 
+  /* ---- composer ---- */
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [composerText, setComposerText] = useState("");
+  const [attachedPhoto, setAttachedPhoto] = useState(null);
+  const [feelingSelected, setFeelingSelected] = useState(false);
+  const [isPosting, setIsPosting] = useState(false);
+  const textareaRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [currentUserId, setCurrentUserId] = useState("");
+  const [openPostMenu, setOpenPostMenu] = useState(null);
+  const [deletingPostId, setDeletingPostId] = useState(null);
+  const [commentInputs, setCommentInputs] = useState({});
+  const [loadingComments, setLoadingComments] = useState({});
+  const [submittingComments, setSubmittingComments] = useState({});
+
+  const openComposer = () => {
+    setComposerOpen(true);
+    setTimeout(() => textareaRef.current?.focus(), 0);
+  };
+  const closeComposer = () => setComposerOpen(false);
+  // This page's post API currently requires both a caption and an image.
+  const canPost = composerText.trim().length > 0;
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      e.target.value = "";
+      return;
+    }
+    setAttachedPhoto({ name: file.name });
+  };
+  const removePhoto = () => {
+    setAttachedPhoto(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const getAuthToken = () => {
+    return (
+      localStorage.getItem("token") ||
+      sessionStorage.getItem("token")
+    );
+  };
+
+  // Use the same localStorage key that your teammate's login code writes.
+  // The keys below are common possibilities; confirm the exact key with your teammate.
   useEffect(() => {
-    const fetchHomeProfile = async () => {
+    const fetchProfile = async () => {
+      const token = getAuthToken();
+
+      if (!token) return;
+
       try {
-        const token =
-          localStorage.getItem("token") ||
-          sessionStorage.getItem("token");
-
-        if (!token) {
-          console.error("Authentication token not found.");
-          return;
-        }
-
         const response = await fetch(
           "http://localhost:5000/api/profile/home-card",
           {
-            method: "GET",
             headers: {
               Authorization: `Bearer ${token}`,
             },
@@ -354,10 +569,11 @@ export default function HomePage() {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.message || "Failed to fetch profile.");
+          throw new Error(data.message || "Could not load profile.");
         }
 
         const user = data.profile || data.user || data;
+        setCurrentUserId(user._id || user.id || "");
 
         setProfile((prev) => ({
           ...prev,
@@ -366,108 +582,584 @@ export default function HomePage() {
           bio: user.bio || "",
           photoUrl: user.photoUrl || "",
         }));
+        // Fetch profile counts
+        const userId = user._id || user.id;
+
+        const countsResponse = await fetch(
+          `http://localhost:5000/api/posts/profile-counts/${userId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const countsData = await countsResponse.json();
+
+        if (!countsResponse.ok) {
+          throw new Error(countsData.message || "Could not load profile counts.");
+        }
+
+        setProfile((prev) => ({
+          ...prev,
+          postsCount: countsData.posts ?? 0,
+          followersCount: countsData.followers ?? 0,
+          followingCount: countsData.following ?? 0,
+        }));
       } catch (error) {
-        console.error("Home profile fetch error:", error);
+        console.error("Fetch profile error:", error);
       }
     };
 
-    fetchHomeProfile();
+    fetchProfile();
   }, []);
 
-  /* COMPOSER */
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [composerText, setComposerText] = useState("");
-  const [attachedPhoto, setAttachedPhoto] = useState(null);
-  const [feelingSelected, setFeelingSelected] = useState(false);
-  const textareaRef = useRef(null);
-  const fileInputRef = useRef(null);
+  /* ---- feed / suggestions / trending / notifications ---- */
+  const [posts, setPosts] = useState([]);
 
-  const openComposer = () => {
-    setComposerOpen(true);
-    setTimeout(() => textareaRef.current?.focus(), 0);
+  const fetchPosts = async () => {
+    const token = getAuthToken();
+
+    if (!token) {
+      console.warn("No login token found. Please log in before loading the feed.");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:5000/api/posts/feed", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || "Could not load posts.");
+      }
+
+      const receivedPosts = Array.isArray(data) ? data : (data.posts || []);
+
+      const currentUserId = localStorage.getItem("user")
+        ? JSON.parse(localStorage.getItem("user"))._id ||
+          JSON.parse(localStorage.getItem("user")).id
+        : null;
+      const mappedPosts = receivedPosts.map((post) => ({
+        id: post._id || post.id,
+        authorId: post.userId?._id || post.userId?.id,
+        authorName: post.userId?.fullName || "Student",
+        authorDept: post.userId?.department || post.userId?.programme || "",
+        authorPhotoUrl: post.userId?.photoUrl || "",
+        caption: post.caption || "",
+        images: post.images?.length
+          ? post.images.map((image) => image.imageUrl)
+          : post.imageUrl
+            ? [post.imageUrl]
+            : [],
+        likesCount: post.likesCount ?? 0,
+        comments: [],
+      }));
+
+      setPosts(mappedPosts);
+
+      const likeStatuses = await Promise.all(
+        mappedPosts.map(async (post) => {
+          try {
+            const response = await fetch(
+              `http://localhost:5000/api/likes/${post.id}/status`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              }
+            );
+
+            if (!response.ok) return [post.id, false];
+
+            const result = await response.json();
+            return [post.id, result.liked];
+          } catch {
+            return [post.id, false];
+          }
+        })
+      );
+
+      setLikedPosts(Object.fromEntries(likeStatuses));
+    } catch (error) {
+      console.error("Fetch posts error:", error);
+    }
   };
 
-  const canPost =
-    composerText.trim().length > 0 || attachedPhoto !== null;
+  const toggleFollow = async (userId) => {
+    const token = getAuthToken();
 
-  const handlePhotoChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setAttachedPhoto({ name: file.name });
+    if (!token) {
+      alert("Please log in again.");
+      return;
+    }
+
+    const user = suggestedUsers.find((u) => u.id === userId);
+
+    if (!user) return;
+
+    try {
+      setFollowLoading((prev) => ({
+        ...prev,
+        [userId]: true,
+      }));
+
+      const response = await fetch(
+        `http://localhost:5000/api/follows/${userId}`,
+        {
+          method: user.isFollowing ? "DELETE" : "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not update follow status.");
+      }
+
+      setSuggestedUsers((prev) =>
+        prev.map((u) =>
+          u.id === userId
+            ? { ...u, isFollowing: !u.isFollowing }
+            : u
+        )
+      );
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setFollowLoading((prev) => ({
+        ...prev,
+        [userId]: false,
+      }));
+    }
   };
 
-  const removePhoto = () => {
-    setAttachedPhoto(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+  const fetchSuggestedUsers = async () => {
+    const token = getAuthToken();
+
+    if (!token) return;
+
+    try {
+      setLoadingSuggestions(true);
+
+      const response = await fetch(
+        "http://localhost:5000/api/follows/suggested/users",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not load suggestions.");
+      }
+
+      const users = (data.users || []).map((user) => ({
+        id: user._id || user.id,
+        name: user.fullName || "Student",
+        department: user.department || user.programme || "",
+        photoUrl: user.photoUrl || "",
+        isFollowing: false,
+      }));
+
+      setSuggestedUsers(users);
+    } catch (error) {
+      console.error("Fetch suggestions error:", error);
+    } finally {
+      setLoadingSuggestions(false);
+    }
   };
 
-  const handlePostSubmit = () => {
-    if (!canPost) return;
-    // Post backend integration will be added separately.
+  const fetchTrending = async () => {
+  const token = getAuthToken();
+
+  if (!token) return;
+
+  try {
+    setLoadingTrending(true);
+
+    const response = await fetch(
+      "http://localhost:5000/api/posts/trending",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not load trending posts.");
+    }
+
+    setTrending(data.trending || data.hashtags || data || []);
+  } catch (error) {
+    console.error("Fetch trending error:", error);
+  } finally {
+    setLoadingTrending(false);
+  }
+};
+
+const fetchNotifications = async () => {
+  const token = getAuthToken();
+
+  if (!token) return;
+
+  try {
+    setLoadingNotifications(true);
+
+    const response = await fetch(
+      "http://localhost:5000/api/notifications/",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not load notifications.");
+    }
+
+    setNotifications(data.notifications || []);
+  } catch (error) {
+    console.error("Fetch notifications error:", error);
+  } finally {
+    setLoadingNotifications(false);
+  }
+};
+
+const markNotificationAsRead = async (notificationId) => {
+  const token = getAuthToken();
+
+  if (!token) return;
+
+  try {
+    const response = await fetch(
+      `http://localhost:5000/api/notifications/${notificationId}/read`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not mark notification as read.");
+    }
+
+    setNotifications((previous) =>
+      previous.map((notification) =>
+        notification._id === notificationId
+          ? { ...notification, read: true }
+          : notification
+      )
+    );
+  } catch (error) {
+    console.error("Mark notification as read error:", error);
+  }
+};
+
+  const deletePost = async (postId) => {
+    if (!window.confirm("Are you sure you want to delete this post?")) {
+      return;
+    }
+
+    const token = getAuthToken();
+
+    if (!token) {
+      alert("Please log in again.");
+      return;
+    }
+
+    try {
+      setDeletingPostId(postId);
+
+      const response = await fetch(
+        `http://localhost:5000/api/posts/${postId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not delete post.");
+      }
+
+      setPosts((prevPosts) =>
+        prevPosts.filter((post) => post.id !== postId)
+      );
+
+      setOpenPostMenu(null);
+      alert("Post deleted successfully!");
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setDeletingPostId(null);
+    }
   };
 
-  /* FEED / SUGGESTIONS / TRENDING / NOTIFICATIONS */
-  const [posts] = useState([]);
-  const [suggestedUsers] = useState([]);
-  const [trending] = useState([]);
-  const [notifications] = useState([]);
+  const fetchComments = async (postId) => {
+    const token = getAuthToken();
 
-  /* LIKE / COMMENT UI STATE */
+    if (!token) return;
+
+    try {
+      setLoadingComments((prev) => ({ ...prev, [postId]: true }));
+
+      const response = await fetch(
+        `http://localhost:5000/api/comments/${postId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to load comments");
+      }
+
+      setPosts((prevPosts) =>
+        prevPosts.map((post) =>
+          post.id === postId
+            ? { ...post, comments: data.comments || [] }
+            : post
+        )
+      );
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setLoadingComments((prev) => ({ ...prev, [postId]: false }));
+    }
+  };
+
+  const submitComment = async (postId) => {
+    const text = (commentInputs[postId] || "").trim();
+
+    if (!text) return;
+
+    const token = getAuthToken();
+
+    if (!token) {
+      alert("Please log in again.");
+      return;
+    }
+
+    try {
+      setSubmittingComments((prev) => ({ ...prev, [postId]: true }));
+
+      const response = await fetch(
+        `http://localhost:5000/api/comments/${postId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ text }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to post comment.");
+      }
+
+      setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
+
+      await fetchComments(postId);
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setSubmittingComments((prev) => ({ ...prev, [postId]: false }));
+    }
+  };
+
+  useEffect(() => {
+    fetchPosts();
+    fetchSuggestedUsers();
+    fetchTrending();
+    fetchNotifications();
+  }, []);
+
+  const handlePostSubmit = async () => {
+    if (!canPost || isPosting) return;
+
+    const token = getAuthToken();
+
+    if (!token) {
+      alert("Please log in first. No authentication token was found.");
+      return;
+    }
+
+    const imageFiles = Array.from(fileInputRef.current?.files || []);
+
+    if (imageFiles.length > 10) {
+      alert("You can upload a maximum of 10 images.");
+      return;
+    }
+
+    try {
+      setIsPosting(true);
+
+      const formData = new FormData();
+      formData.append("caption", composerText.trim());
+
+      imageFiles.forEach((file) => {
+        formData.append("images", file);
+      });
+
+      formData.append("postType", "home");
+
+      const response = await fetch("http://localhost:5000/api/posts/create", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || "Post could not be created.");
+      }
+
+      setComposerText("");
+      setAttachedPhoto(null);
+      setFeelingSelected(false);
+      setComposerOpen(false);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      await fetchPosts();
+      alert("Your post has been published!");
+    } catch (error) {
+      console.error("Create post error:", error);
+      alert(error.message || "Something went wrong while posting.");
+    } finally {
+      setIsPosting(false);
+    }
+  };
+  const [suggestedUsers, setSuggestedUsers] = useState([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [followLoading, setFollowLoading] = useState({});
+  const [trending, setTrending] = useState([]);
+  const [loadingTrending, setLoadingTrending] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [loadingNotifications, setLoadingNotifications] = useState(false);
+
+  /* ---- like / comment UI state (client-side only, no persistence) ---- */
   const [likedPosts, setLikedPosts] = useState({});
   const [openComments, setOpenComments] = useState({});
 
-  const toggleLike = (id) =>
-    setLikedPosts((p) => ({ ...p, [id]: !p[id] }));
+  const toggleLike = async (id) => {
+    const token = getAuthToken();
+    if (!token) return;
 
-  const toggleComments = (id) =>
-    setOpenComments((p) => ({ ...p, [id]: !p[id] }));
+    const isLiked = likedPosts[id];
 
-  /* NOTIFICATION DROPDOWN */
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/likes/${id}`,
+        {
+          method: isLiked ? "DELETE" : "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not update like.");
+      }
+
+      setLikedPosts((prev) => ({
+        ...prev,
+        [id]: !isLiked,
+      }));
+
+      setPosts((prev) =>
+        prev.map((post) =>
+          post.id === id
+            ? {
+                ...post,
+                likesCount: Math.max(
+                  0,
+                  post.likesCount + (isLiked ? -1 : 1)
+                ),
+              }
+            : post
+        )
+      );
+    } catch (error) {
+      console.error("Like error:", error);
+      alert(error.message);
+    }
+  };
+
+  const toggleComments = (id) => {
+    const isOpening = !openComments[id];
+
+    setOpenComments((prev) => ({ ...prev, [id]: isOpening }));
+
+    if (isOpening) {
+      fetchComments(id);
+    }
+  };
+
+  /* ---- notification dropdown ---- */
   const [notifOpen, setNotifOpen] = useState(false);
   const notifWrapRef = useRef(null);
-
   useEffect(() => {
     function onDocClick(e) {
-      if (
-        notifWrapRef.current &&
-        !notifWrapRef.current.contains(e.target)
-      ) {
-        setNotifOpen(false);
-      }
+      if (notifWrapRef.current && !notifWrapRef.current.contains(e.target)) setNotifOpen(false);
     }
-
     document.addEventListener("click", onDocClick);
     return () => document.removeEventListener("click", onDocClick);
   }, []);
 
-  const userInitial = profile.name
-    ? profile.name.charAt(0).toUpperCase()
-    : "";
-
-  // Reusable style for profile photos:
-  // contain displays the full image without cropping it.
-  const profilePhotoStyle = profile.photoUrl
-    ? {
-        backgroundImage: `url(${profile.photoUrl})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        backgroundColor: "#FAF3EC",
-      }
-    : undefined;
+  const userInitial = profile.name ? profile.name.charAt(0).toUpperCase() : "";
 
   return (
-    <div className="swish-home">
+  <div className="swish-home" >
       <style>{SCOPED_CSS}</style>
 
       <nav className="navbar">
         <div className="nav-left">
           <div className="brand">
-            <img
-              className="brand-mark"
-              src="/Soft-Swish-Logo.png"
-              alt="Swish — Connect, Share, Belong"
-            />
+            {/* Same brand-mark as the original — place swish-logo-full.png in /public */}
+            <img className="brand-mark" src="/Soft-Swish-Logo.png" alt="Swish — Connect, Share, Belong" />
           </div>
 
           <div className="nav-links">
@@ -477,7 +1169,6 @@ export default function HomePage() {
             >
               Home
             </button>
-
             <button
               className={`nav-link${activeNav === "explore" ? " active" : ""}`}
               onClick={() => setActiveNav("explore")}
@@ -498,15 +1189,41 @@ export default function HomePage() {
               title="Notifications"
               aria-expanded={notifOpen}
               onClick={() => setNotifOpen((v) => !v)}
+              style={{ position: "relative" }}
             >
               🔔
-            </button>
 
+              {notifications.filter((n) => !n.read).length > 0 && (
+                <span
+                  style={{
+                    position: "absolute",
+                    top: "-5px",
+                    right: "-5px",
+                    background: "#C87962",
+                    color: "white",
+                    borderRadius: "50%",
+                    minWidth: "17px",
+                    height: "17px",
+                    fontSize: "10px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "0 3px",
+                  }}
+                >
+                  {notifications.filter((n) => !n.read).length}
+                </span>
+              )}
+            </button>
             {notifOpen && (
               <div className="notif-dropdown">
                 <p className="notif-title">Notifications</p>
 
-                {notifications.length === 0 ? (
+                {loadingNotifications ? (
+                  <div className="empty-state small">
+                    <p>Loading notifications...</p>
+                  </div>
+                ) : notifications.length === 0 ? (
                   <div className="empty-state small">
                     <div className="empty-icon">🔔</div>
                     <p>No notifications yet.</p>
@@ -514,15 +1231,30 @@ export default function HomePage() {
                 ) : (
                   notifications.map((n) => (
                     <div
-                      key={n.id}
+                      key={n._id}
                       className="notif-item"
+                      onClick={() => {
+                        if (!n.read) {
+                          markNotificationAsRead(n._id);
+                        }
+                      }}
                       style={{
                         padding: "8px 0",
                         fontSize: 13,
-                        opacity: n.isRead ? 0.6 : 1,
+                        opacity: n.read ? 0.6 : 1,
+                        borderBottom: "1px solid #EADBCF",
+                        cursor: n.read ? "default" : "pointer",
                       }}
                     >
-                      {n.text}
+                      <div style={{ fontWeight: n.read ? "normal" : "600" }}>
+                        {n.message}
+                      </div>
+
+                      <div style={{ fontSize: 11, opacity: 0.6, marginTop: 4 }}>
+                        {n.createdAt
+                          ? new Date(n.createdAt).toLocaleString()
+                          : ""}
+                      </div>
                     </div>
                   ))
                 )}
@@ -530,16 +1262,10 @@ export default function HomePage() {
             )}
           </div>
 
-          {/* NAVBAR PROFILE PHOTO */}
           <div
             className="avatar"
             title="Your profile"
-            style={{
-              ...profilePhotoStyle,
-              backgroundColor: profile.photoUrl
-                ? "#FAF3EC"
-                : undefined,
-            }}
+            style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover` } : undefined}
           >
             {!profile.photoUrl && userInitial}
           </div>
@@ -547,36 +1273,21 @@ export default function HomePage() {
       </nav>
 
       <div className="layout">
-        {/* LEFT SIDEBAR: PROFILE */}
+        {/* ============ LEFT SIDEBAR: PROFILE ============ */}
         <div className="col left-col">
           <div className="profile-card">
             <div className="profile-cover" />
-
-            {/* PROFILE CARD PHOTO */}
             <div
               className="profile-photo"
               aria-label="Profile picture"
-              style={{
-                ...profilePhotoStyle,
-                border: profile.photoUrl ? "none" : undefined,
-              }}
+              style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover`, border: "none" } : undefined}
             />
 
-            <p
-              className={`profile-name${profile.name ? "" : " placeholder-text"}`}
-            >
-              {profile.name || "Your name"}
-            </p>
-
-            <p
-              className={`profile-dept${profile.department ? "" : " placeholder-text"}`}
-            >
+            <p className={`profile-name${profile.name ? "" : " placeholder-text"}`}>{profile.name || "Your name"}</p>
+            <p className={`profile-dept${profile.department ? "" : " placeholder-text"}`}>
               {profile.department || "Department / course"}
             </p>
-
-            <p
-              className={`profile-bio${profile.bio ? "" : " placeholder-text"}`}
-            >
+            <p className={`profile-bio${profile.bio ? "" : " placeholder-text"}`}>
               {profile.bio || "Your bio will appear here."}
             </p>
 
@@ -585,12 +1296,10 @@ export default function HomePage() {
                 <b>{profile.postsCount ?? "—"}</b>
                 <span>Posts</span>
               </div>
-
               <div className="stat">
                 <b>{profile.followersCount ?? "—"}</b>
                 <span>Followers</span>
               </div>
-
               <div className="stat">
                 <b>{profile.followingCount ?? "—"}</b>
                 <span>Following</span>
@@ -599,15 +1308,7 @@ export default function HomePage() {
 
             <button
               className="view-profile-btn"
-              onClick={() => {
-                const user = JSON.parse(
-                  localStorage.getItem("user") ||
-                  sessionStorage.getItem("user") ||
-                  "{}"
-                );
-
-                navigate(user.role === "admin" ? "/admin" : "/profile");
-              }}
+              onClick={() => navigate("/profile")}
             >
               View Profile
             </button>
@@ -620,18 +1321,17 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* CENTER: CREATE POST + FEED */}
+        {/* ============ CENTER: CREATE POST + FEED ============ */}
         <div className="col feed-col">
+          {/* CREATE POST */}
           <div className="composer">
             <div className="composer-top">
-              {/* COMPOSER PROFILE PHOTO */}
               <div
                 className="avatar composer-avatar"
-                style={profilePhotoStyle}
+                style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover` } : undefined}
               >
                 {!profile.photoUrl && userInitial}
               </div>
-
               <button className="composer-input" onClick={openComposer}>
                 What&apos;s on your mind?
               </button>
@@ -648,13 +1348,11 @@ export default function HomePage() {
 
               {attachedPhoto && (
                 <div className="composer-photo-preview">
-                  <span>📷 {attachedPhoto.name}</span>
-
-                  <button
-                    type="button"
-                    className="remove-photo"
-                    onClick={removePhoto}
-                  >
+                  <span>📷 {attachedPhoto?.length > 0
+                    ? `${attachedPhoto.length} image(s) selected`
+                    : ""}
+                  </span>
+                  <button type="button" className="remove-photo" onClick={removePhoto}>
                     Remove
                   </button>
                 </div>
@@ -667,29 +1365,27 @@ export default function HomePage() {
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
                       hidden
                       onChange={handlePhotoChange}
                     />
                   </label>
-
                   <button
                     className={`tool-chip${feelingSelected ? " selected" : ""}`}
                     type="button"
-                    onClick={() =>
-                      setFeelingSelected((v) => !v)
-                    }
+                    onClick={() => setFeelingSelected((v) => !v)}
                   >
                     😊 Feeling
                   </button>
                 </div>
-
                 <button
+                  type="button"
                   className={`post-submit${canPost ? " active" : ""}`}
-                  disabled={!canPost}
+                  disabled={!canPost || isPosting}
                   onClick={handlePostSubmit}
                 >
-                  Post
+                  {isPosting ? "Posting..." : "Post"}
                 </button>
               </div>
             </div>
@@ -703,9 +1399,7 @@ export default function HomePage() {
               <div className="empty-state">
                 <div className="empty-icon">🗒️</div>
                 <p className="empty-title">No posts yet</p>
-                <p className="empty-sub">
-                  Posts from your campus will appear here.
-                </p>
+                <p className="empty-sub">Posts from your campus will appear here.</p>
               </div>
             ) : (
               posts.map((post) => (
@@ -713,95 +1407,124 @@ export default function HomePage() {
                   <div className="post-head">
                     <div
                       className="post-avatar"
-                      style={
-                        post.authorPhotoUrl
-                          ? {
-                              background: `url(${post.authorPhotoUrl}) center/cover`,
-                            }
-                          : undefined
-                      }
+                      style={post.authorPhotoUrl ? { background: `url(${post.authorPhotoUrl}) center/cover` } : undefined}
                     >
-                      {!post.authorPhotoUrl && post.authorName
-                        ? post.authorName.charAt(0).toUpperCase()
-                        : ""}
+                      {!post.authorPhotoUrl && post.authorName ? post.authorName.charAt(0).toUpperCase() : ""}
                     </div>
-
                     <div className="post-meta">
-                      <div className="post-name">
-                        {post.authorName}
-                      </div>
-                      <div className="post-dept">
-                        {post.authorDept}
-                      </div>
+                      <div className="post-name">{post.authorName}</div>
+                      <div className="post-dept">{post.authorDept}</div>
                     </div>
+                    {post.authorId && currentUserId && post.authorId === currentUserId && (
+                      <div className="post-menu-wrap">
+                        <button
+                          type="button"
+                          className="post-more"
+                          title="More options"
+                          onClick={() =>
+                            setOpenPostMenu(openPostMenu === post.id ? null : post.id)
+                          }
+                        >
+                          ⋯
+                        </button>
 
-                    <button className="post-more" title="More options">
-                      ⋯
-                    </button>
+                        {openPostMenu === post.id && (
+                          <div className="post-menu-dropdown">
+                            <button type="button" onClick={() => deletePost(post.id)}>
+                              Delete post
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
-                  {post.caption && (
-                    <div className="post-caption">
-                      {post.caption}
-                    </div>
-                  )}
+                  {post.caption && <div className="post-caption">{post.caption}</div>}
+                  {post.images?.length > 0 && (
+                    <div className={`post-images post-images-${Math.min(post.images.length, 4)}`}>
+                      {post.images.slice(0, 4).map((image, index) => (
+                        <div
+                          className="post-image-wrapper"
+                          key={index}
+                          onClick={() => {
+                            setSelectedImage({
+                              images: post.images,
+                              index,
+                            });
+                          }}
+                          style={{ cursor: "pointer" }}
+                        >
+                          <img
+                            className="post-image"
+                            src={image}
+                            alt={`Post image ${index + 1}`}
+                          />
 
-                  {post.imageUrl && (
-                    <img
-                      className="post-image"
-                      src={post.imageUrl}
-                      alt="Post"
-                    />
+                          {index === 3 && post.images.length > 4 && (
+                            <div className="more-images-overlay">
+                              +{post.images.length - 4}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   )}
 
                   <div className="post-footer">
                     <div className="post-likes">
-                      ❤️{" "}
-                      <span>
-                        {(post.likesCount ?? 0) +
-                          (likedPosts[post.id] ? 1 : 0)}
-                      </span>{" "}
-                      likes
+                      ❤️ <span>{post.likesCount ?? 0}</span> likes
                     </div>
-
                     <div className="post-actions">
                       <button
                         className={`action-btn${likedPosts[post.id] ? " liked" : ""}`}
                         onClick={() => toggleLike(post.id)}
                       >
-                        <span className="heart">
-                          {likedPosts[post.id] ? "❤️" : "🤍"}
-                        </span>{" "}
-                        Like
+                        <span className="heart">{likedPosts[post.id] ? "❤️" : "🤍"}</span> Like
                       </button>
-
-                      <button
-                        className="action-btn"
-                        onClick={() => toggleComments(post.id)}
-                      >
+                      <button className="action-btn" onClick={() => toggleComments(post.id)}>
                         💬 Comment
                       </button>
                     </div>
                   </div>
 
-                  <div
-                    className={`comment-box${openComments[post.id] ? " open" : ""}`}
-                  >
+                  <div className={`comment-box${openComments[post.id] ? " open" : ""}`}>
                     <div className="existing-comments">
-                      {(post.comments || []).map((c, i) => (
-                        <div className="c" key={i}>
-                          <b>{c.authorName}</b>
-                          {c.text}
-                        </div>
-                      ))}
+                      {loadingComments[post.id] ? (
+                        <p>Loading comments...</p>
+                      ) : (
+                        (post.comments || []).map((c, i) => (
+                          <div className="c" key={c._id || i}>
+                            <b>{c.userId?.fullName || c.authorName || "User"}</b>
+                            {c.text}
+                          </div>
+                        ))
+                      )}
                     </div>
 
                     <div className="comment-input-row">
                       <input
                         type="text"
                         placeholder="Add a comment..."
+                        value={commentInputs[post.id] || ""}
+                        onChange={(e) =>
+                          setCommentInputs((prev) => ({
+                            ...prev,
+                            [post.id]: e.target.value,
+                          }))
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") submitComment(post.id);
+                        }}
                       />
-                      <button className="comment-send">Post</button>
+
+                      <button
+                        className="comment-send"
+                        type="button"
+                        disabled={submittingComments[post.id]}
+                        onClick={() => submitComment(post.id)}
+                      >
+                        {submittingComments[post.id] ? "Posting..." : "Post"}
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -810,13 +1533,17 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* RIGHT SIDEBAR */}
+        {/* ============ RIGHT SIDEBAR ============ */}
         <div className="col right-col">
           {/* SUGGESTED USERS */}
           <div className="side-card">
             <p className="side-title">Suggested For You</p>
 
-            {suggestedUsers.length === 0 ? (
+            {loadingSuggestions ? (
+              <div className="empty-state small">
+                <p>Loading suggestions...</p>
+              </div>
+            ) : suggestedUsers.length === 0 ? (
               <div className="empty-state small">
                 <div className="empty-icon">🧑‍🤝‍🧑</div>
                 <p>No suggestions right now.</p>
@@ -828,9 +1555,7 @@ export default function HomePage() {
                     className="s-avatar"
                     style={
                       u.photoUrl
-                        ? {
-                            background: `url(${u.photoUrl}) center/cover`,
-                          }
+                        ? { background: `url(${u.photoUrl}) center/cover` }
                         : undefined
                     }
                   >
@@ -846,35 +1571,103 @@ export default function HomePage() {
 
                   <button
                     className={`follow-btn${u.isFollowing ? " following" : ""}`}
+                    disabled={followLoading[u.id]}
+                    onClick={() => toggleFollow(u.id)}
                   >
-                    {u.isFollowing ? "Following" : "Follow"}
+                    {followLoading[u.id]
+                      ? "Please wait..."
+                      : u.isFollowing
+                        ? "Following"
+                        : "Follow"}
                   </button>
                 </div>
               ))
             )}
           </div>
 
+
+
           {/* TRENDING */}
           <div className="side-card">
             <p className="side-title">🔥 Trending On Campus</p>
 
-            {trending.length === 0 ? (
+            {loadingTrending ? (
+              <div className="empty-state small">
+                <p>Loading trending topics...</p>
+              </div>
+            ) : trending.length === 0 ? (
               <div className="empty-state small">
                 <div className="empty-icon">📈</div>
                 <p>Nothing trending yet.</p>
               </div>
             ) : (
               trending.map((t, i) => (
-                <div className="trend-item" key={i}>
-                  <span className="trend-tag">#{t.tag}</span>
+                <div className="trend-item" key={t.tag || i}>
+                  <span className="trend-tag">{t.hashtag}</span>
                   <span className="trend-count">
-                    {t.postCount ?? ""}
+                    {t.totalPosts} posts
                   </span>
                 </div>
               ))
             )}
           </div>
+
+
+
         </div>
+
+        {selectedImage && (
+          <div
+            className="image-preview-overlay"
+            onClick={() => setSelectedImage(null)}
+          >
+            <button
+              className="image-preview-close"
+              onClick={() => setSelectedImage(null)}
+              aria-label="Close image preview"
+            >
+              ×
+            </button>
+
+            {selectedImage.index > 0 && (
+              <button
+                className="image-preview-nav prev"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedImage((prev) => ({
+                    ...prev,
+                    index: prev.index - 1,
+                  }));
+                }}
+              >
+                ‹
+              </button>
+            )}
+
+            <img
+              src={selectedImage.images[selectedImage.index]}
+              alt={`Post image ${selectedImage.index + 1}`}
+              className="image-preview-full"
+              onClick={(e) => e.stopPropagation()}
+            />
+
+            {selectedImage.index < selectedImage.images.length - 1 && (
+              <button
+                className="image-preview-nav next"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedImage((prev) => ({
+                    ...prev,
+                    index: prev.index + 1,
+                  }));
+                }}
+              >
+                ›
+              </button>
+            )}
+          </div>
+        )}
+
       </div>
     </div>
   );
