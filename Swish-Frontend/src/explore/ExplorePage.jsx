@@ -144,7 +144,6 @@ const categories = [
 
 const TABS = [
   { id: "events", label: "Campus Events", icon: "calendar" },
-  { id: "clubs", label: "Discover Clubs", icon: "users" },
   { id: "posts", label: "Club Updates", icon: "image" },
 ];
 
@@ -849,9 +848,7 @@ const [newPostImage, setNewPostImage] = useState("");
     return matchesSearch && matchesCategory;
   });
 
-  const filteredClubs = clubs.filter((club) =>
-    club.name.toLowerCase().includes(search.toLowerCase())
-  );
+  
 
   const filteredPosts = posts.filter(
     (post) =>
@@ -859,14 +856,13 @@ const [newPostImage, setNewPostImage] = useState("");
       post.caption.toLowerCase().includes(search.toLowerCase())
   );
 
-  const totalMembers = clubs.reduce((sum, club) => sum + club.members, 0);
+ 
   const heroPosters = sortedEvents.slice(0, 3);
 
   const tabCounts = {
-    events: filteredEvents.length,
-    clubs: filteredClubs.length,
-    posts: filteredPosts.length,
-  };
+  events: filteredEvents.length,
+  posts: filteredPosts.length,
+};
 
   const resetFilters = () => {
     setSearch("");
@@ -1051,19 +1047,11 @@ showToast("Post deleted successfully!", "success");
           </div>
 
           <dl className="hero-stats">
-            <div>
-              <dt>Upcoming events</dt>
-              <dd>{sortedEvents.length}</dd>
-            </div>
-            <div>
-              <dt>Active clubs</dt>
-              <dd>{clubs.length}</dd>
-            </div>
-            <div>
-              <dt>Members</dt>
-              <dd>{totalMembers}</dd>
-            </div>
-          </dl>
+  <div>
+    <dt>Upcoming events</dt>
+    <dd>{sortedEvents.length}</dd>
+  </div>
+</dl>
         </div>
 
         {/* Decorative poster collage */}
@@ -1161,50 +1149,7 @@ showToast("Post deleted successfully!", "success");
         </section>
       )}
 
-      {/* CLUBS SECTION */}
-      {activeTab === "clubs" && (
-        <section
-          className="explore-section"
-          id="panel-clubs"
-          role="tabpanel"
-          aria-labelledby="tab-clubs"
-        >
-
-          <div className="section-heading">
-            <div>
-              <span className="section-eyebrow">Find your community</span>
-              <h2>Discover Clubs</h2>
-              <p>Meet people who share your interests.</p>
-            </div>
-
-            <span className="result-count" aria-live="polite">
-              {filteredClubs.length}{" "}
-              {filteredClubs.length === 1 ? "Club" : "Clubs"}
-            </span>
-          </div>
-
-          {isLoading ? (
-            <LoadingSkeleton variant="clubs" />
-          ) : (
-            <div className="club-grid">
-              {filteredClubs.map((club) => (
-                <ClubCard club={club} key={club.id} />
-              ))}
-
-              {filteredClubs.length === 0 && (
-                <EmptyState
-                  icon="users"
-                  title="No clubs found"
-                  text="Try searching for another club."
-                  actionLabel="Clear search"
-                  onAction={() => setSearch("")}
-                />
-              )}
-            </div>
-          )}
-
-        </section>
-      )}
+      
 
       {/* CLUB POSTS SECTION */}
       {showCreatePost && (

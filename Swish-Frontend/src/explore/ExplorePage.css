@@ -1843,3 +1843,70 @@
     min-width: auto;
   }
 }
+/* =================================
+   SWISH THEME – MATCH HOME PAGE
+================================= */
+
+.explore-page {
+  --ex-ink: #3B2A24;
+  --ex-text: #76645B;
+  --ex-muted: #9A887E;
+  --ex-line: #EADBCF;
+  --ex-bg: #FAF3EC;
+  --ex-surface: #FFFDFB;
+  --ex-primary: #A9604B;
+  --ex-primary-deep: #874A39;
+  --ex-primary-soft: #F5E5DC;
+  --ex-violet: #C87962;
+  --ex-night: #3B2A24;
+  --ex-rose: #C87962;
+
+  --ex-shadow-sm: 0 3px 12px rgba(100, 65, 45, 0.08);
+  --ex-shadow-lg: 0 12px 30px rgba(100, 65, 45, 0.13);
+
+  background: #FAF3EC;
+  color: #3B2A24;
+}
+
+/* Hero */
+.explore-hero {
+  background: linear-gradient(120deg, #A9604B, #C87962);
+  color: white;
+  box-shadow: 0 12px 30px rgba(100, 65, 45, 0.13);
+}
+
+.explore-hero h1 span {
+  color: #F8DFD3;
+}
+
+/* Active navigation */
+.explore-tabs button.selected,
+.category-filters button.filter-active {
+  background: #A9604B;
+  border-color: #A9604B;
+  color: white;
+  box-shadow: 0 5px 12px rgba(169, 96, 75, 0.2);
+}
+
+/* Buttons */
+.comment-box button {
+  background: #A9604B;
+}
+
+.comment-box button:hover:not(:disabled) {
+  background: #874A39;
+}
+
+/* Cards */
+.event-card,
+.club-post-card,
+.club-card {
+  background: #FFFDFB;
+  border-color: #EADBCF;
+}
+
+/* Focus */
+.explore-page button:focus-visible,
+.explore-page input:focus-visible {
+  outline-color: #C87962;
+}
