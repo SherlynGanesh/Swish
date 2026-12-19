@@ -1910,3 +1910,104 @@
 .explore-page input:focus-visible {
   outline-color: #C87962;
 }
+/* Additional Explore Page Fixes */
+
+.create-post-btn {
+  padding: 12px 22px;
+  background: #A9604B;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.create-post-btn:hover {
+  background: #874A39;
+}
+
+.create-post-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-post-actions {
+  margin-left: auto;
+}
+
+.admin-post-actions button {
+  background: #F5E5DC;
+  color: #874A39;
+}
+
+.admin-post-actions button:hover {
+  background: #EADBCF;
+}
+
+.error-message {
+  padding: 14px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background: #FDEAEA;
+  color: #B42318;
+  font-size: 14px;
+}
+
+.post-image-preview {
+  border: 1px solid #EADBCF;
+  border-radius: 10px;
+  padding: 8px;
+  background: #FAF3EC;
+}
+
+.create-post-form small {
+  color: #76645B;
+  text-align: right;
+}
+
+.create-post-buttons button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .create-post-btn {
+    width: 100%;
+  }
+
+  .section-heading {
+    gap: 15px;
+  }
+}
+.member-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  gap: 15px;
+}
+
+.member-row button {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.event-card button {
+  margin: 5px;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 7px;
+  background: #5b5bd6;
+  color: white;
+  cursor: pointer;
+}
+
+.event-card button:hover {
+  opacity: 0.85;
+}

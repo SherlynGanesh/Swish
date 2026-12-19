@@ -1,1289 +1,903 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import "./ExplorePage.css";
-function Toast({ message, type, onClose }) {
-  useEffect(() => {
-    const timer = setTimeout(onClose, 3000);
-    return () => clearTimeout(timer);
-  }, [onClose]);
 
-  return (
-    <div className={`toast-message ${type}`}>
-      {message}
-      <button onClick={onClose}>×</button>
-    </div>
-  );
-}
-
-/* =================================
-   SAMPLE DATA (unchanged)
-================================= */
-
-const sampleEvents = [
-  {
-    id: 1,
-    title: "Tech Innovation Summit",
-    organization: "Computer Department",
-    category: "Technology",
-    date: "2026-12-22",
-    time: "10:00 AM",
-    venue: "Main Auditorium",
-    description: "Discover emerging technologies, innovative ideas and exciting student projects.",
-    image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900",
-    featured: true,
-  },
-  {
-    id: 2,
-    title: "IoT Innovation Exhibition",
-    organization: "IoT Club",
-    category: "Exhibition",
-    date: "2026-12-19",
-    time: "11:00 AM",
-    venue: "Innovation Lab",
-    description: "Explore creative IoT projects and smart solutions developed by students.",
-    image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=900",
-  },
-  {
-    id: 3,
-    title: "Annual Hackathon",
-    organization: "Coding Club",
-    category: "Competition",
-    date: "2026-12-25",
-    time: "09:00 AM",
-    venue: "Computer Department",
-    description: "Bring your ideas to life through coding, teamwork and innovation.",
-    image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=900",
-  },
-  {
-    id: 4,
-    title: "Cybersecurity Workshop",
-    organization: "Cybersecurity Club",
-    category: "Workshop",
-    date: "2026-12-28",
-    time: "02:00 PM",
-    venue: "Seminar Hall",
-    description: "Learn about digital security, ethical hacking and online protection.",
-    image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=900",
-  },
-  {
-    id: 5,
-    title: "Creative Minds Festival",
-    organization: "Cultural Club",
-    category: "Cultural",
-    date: "2026-12-30",
-    time: "04:00 PM",
-    venue: "College Ground",
-    description: "Celebrate creativity, music, art and the spirit of campus life.",
-    image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900",
-  },
-];
-
-const sampleClubs = [
-  {
-    id: 1,
-    name: "IoT Club",
-    category: "Technology",
-    description: "Building smart solutions and exploring the world of connected devices.",
-    icon: "◈",
-    members: 85,
-  },
-  {
-    id: 2,
-    name: "Coding Club",
-    category: "Technology",
-    description: "A community of developers, problem solvers and creative thinkers.",
-    icon: "</>",
-    members: 120,
-  },
-  {
-    id: 3,
-    name: "Cybersecurity Club",
-    category: "Technology",
-    description: "Exploring cybersecurity, ethical hacking and digital safety.",
-    icon: "⌘",
-    members: 74,
-  },
-  {
-    id: 4,
-    name: "Cultural Club",
-    category: "Cultural",
-    description: "Bringing students together through art, music and celebrations.",
-    icon: "✦",
-    members: 96,
-  },
-];
-
-const samplePosts = [
-  {
-    id: 1,
-    club: "IoT Club",
-    date: "2 hours ago",
-    caption: "Something exciting is coming! Our team is preparing innovative projects for the upcoming IoT Exhibition. Stay tuned!",
-    image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=900",
-    likes: 42,
-    comments: ["Can't wait!", "Looking forward to it!"],
-  },
-  {
-    id: 2,
-    club: "Coding Club",
-    date: "Yesterday",
-    caption: "Ready to turn your ideas into reality? Our annual hackathon is coming soon. Start building your teams!",
-    image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=900",
-    likes: 68,
-    comments: ["Excited!", "Let's go!"],
-  },
-];
+const API = "http://localhost:5000/api";
 
 const categories = [
   "All",
-  "Technology",
+  "Technical",
+  "Cultural",
+  "Sports",
   "Workshop",
   "Competition",
-  "Exhibition",
-  "Cultural",
+  "Other",
 ];
 
-const TABS = [
-  { id: "events", label: "Campus Events", icon: "calendar" },
-  { id: "posts", label: "Club Updates", icon: "image" },
-];
+// GET TOKEN
+const getToken = () =>
+  localStorage.getItem("token") ||
+  sessionStorage.getItem("token");
 
-/* =================================
-   SMALL HELPERS
-================================= */
-
-// Inline SVG icons (no extra dependency)
-const ICON_PATHS = {
-  search: (
-    <>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </>
-  ),
-  calendar: (
-    <>
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <path d="M16 2v4M8 2v4M3 10h18" />
-    </>
-  ),
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>
-  ),
-  pin: (
-    <>
-      <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z" />
-      <circle cx="12" cy="10" r="3" />
-    </>
-  ),
-  users: (
-    <>
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
-    </>
-  ),
-  image: (
-    <>
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <circle cx="8.5" cy="8.5" r="1.5" />
-      <path d="m21 15-5-5L5 21" />
-    </>
-  ),
-  heart: (
-    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
-  ),
-  comment: (
-    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" />
-  ),
-  arrow: <path d="M7 17 17 7M8 7h9v9" />,
-  send: <path d="m22 2-11 11M22 2l-7 20-4-9-9-4 20-7z" />,
-  close: <path d="M18 6 6 18M6 6l12 12" />,
-  more: (
-    <>
-      <circle cx="5" cy="12" r="1.5" />
-      <circle cx="12" cy="12" r="1.5" />
-      <circle cx="19" cy="12" r="1.5" />
-    </>
-  ),
-  star: (
-    <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" />
-  ),
+// GET CURRENT USER SAFELY
+const getCurrentUser = () => {
+  try {
+    return JSON.parse(
+      localStorage.getItem("user") ||
+      sessionStorage.getItem("user") ||
+      "{}"
+    );
+  } catch (error) {
+    console.error("User data error:", error);
+    return {};
+  }
 };
 
-function Icon({ name, size = 18, filled = false }) {
-  return (
-    <svg
-      className="ex-icon"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {ICON_PATHS[name]}
-    </svg>
-  );
-}
+// API REQUEST
+const apiRequest = async (url, options = {}) => {
+  const token = getToken();
 
-// Hide a broken image so the gradient behind it shows instead
-const handleImageError = (e) => {
-  e.currentTarget.style.visibility = "hidden";
+  const response = await fetch(`${API}${url}`, {
+    ...options,
+
+    headers: {
+      ...(options.body instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
+
+      ...(token
+        ? { Authorization: `Bearer ${token}` }
+        : {}),
+
+      ...options.headers,
+    },
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || "Something went wrong"
+    );
+  }
+
+  return data;
 };
 
-const formatDate = (date) =>
-  new Date(date + "T00:00:00").toLocaleDateString("en-IN", {
+// DATE FORMAT
+const formatDate = (date) => {
+  if (!date) return "Date not available";
+
+  const parsedDate = new Date(date);
+
+  if (isNaN(parsedDate.getTime())) {
+    return "Date not available";
+  }
+
+  return parsedDate.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
-
-const getDateParts = (date) => {
-  const d = new Date(date + "T00:00:00");
-  return {
-    day: d.toLocaleDateString("en-IN", { day: "numeric" }),
-    month: d.toLocaleDateString("en-IN", { month: "short" }),
-  };
 };
 
-const getRelativeDay = (date) => {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  const diff = Math.round(
-    (new Date(date + "T00:00:00") - start) / 86400000
-  );
+// EVENT CARD
+const EventCard = ({ event }) => (
+  <div className="event-card">
 
-  if (diff <= 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  return `In ${diff} days`;
-};
-
-/* =================================
-   PRESENTATIONAL COMPONENTS
-================================= */
-
-function EmptyState({ icon, title, text, actionLabel, onAction }) {
-  return (
-    <div className="empty-state" role="status">
-      <div className="empty-icon">
-        <Icon name={icon} size={30} />
-      </div>
-      <h3>{title}</h3>
-      <p>{text}</p>
-      {onAction && (
-        <button type="button" className="empty-action" onClick={onAction}>
-          {actionLabel}
-        </button>
-      )}
+    <div className="event-card-date">
+      {formatDate(event.date)}
     </div>
-  );
-}
 
-function EventCard({ event }) {
-  const { day, month } = getDateParts(event.date);
+    <h3>{event.title}</h3>
 
-  const [showDetails, setShowDetails] = useState(false);
-  const [showRegistration, setShowRegistration] = useState(false);
-  const [registered, setRegistered] = useState(false);
+    <p>
+      {event.description || "Join this campus event!"}
+    </p>
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    department: "",
-    year: "",
-  });
+    <div className="event-card-details">
 
-  const handleRegister = (e) => {
-    e.preventDefault();
+      <p>
+        📍 {event.venue || "Venue to be announced"}
+      </p>
 
-    if (
-      !form.name.trim() ||
-      !form.email.trim() ||
-      !form.department ||
-      !form.year
-    ) {
-      alert("Please fill all the details.");
-      return;
-    }
-// Validate college email
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      <p>
+        🕒 {event.time || "Time to be announced"}
+      </p>
 
-if (!emailPattern.test(form.email.trim())) {
-  alert("Please enter a valid email address.");
-  return;
-}
-    setRegistered(true);
-  };
+    </div>
 
-  return (
-    <>
-      <article
-        className={`event-card${event.featured ? " is-featured" : ""}`}
+    {event.registrationLink && (
+      <a
+        href={event.registrationLink}
+        target="_blank"
+        rel="noreferrer"
+        className="event-register-btn"
       >
-        <div className="event-image">
-          <img
-            src={event.image}
-            alt={event.title}
-            loading="lazy"
-            onError={handleImageError}
-          />
+        Register Now
+      </a>
+    )}
 
-          <div className="event-badges">
-            <span className="event-category">{event.category}</span>
+  </div>
+);
 
-            {event.featured && (
-              <span className="featured-label">
-                <Icon name="star" size={11} filled /> Featured
-              </span>
-            )}
-          </div>
+// CLUB POST CARD
+const PostCard = ({
+  post,
+  onLike,
+  onComment,
+  onDelete,
+  commentText,
+  setCommentText,
+  currentUserId,
+}) => {
 
-          <div className="event-date-tile">
-            <strong>{day}</strong>
-            <span>{month}</span>
-          </div>
+  const [showComments, setShowComments] = useState(false);
 
-          <div className="event-overlay">
-            <span className="event-organizer">
-              {event.organization}
-            </span>
-            <h3>{event.title}</h3>
-          </div>
-        </div>
+  const comments = Array.isArray(post.comments)
+    ? post.comments
+    : [];
 
-        <div className="event-content">
-          <p>{event.description}</p>
+  const authorId =
+    post.authorId ||
+    post.userId?._id ||
+    post.userId ||
+    post.user?._id ||
+    "";
 
-          <ul className="event-information">
-            <li>
-              <Icon name="calendar" size={15} />
-              <span>{formatDate(event.date)}</span>
-              <em>{getRelativeDay(event.date)}</em>
-            </li>
+  const isAuthor =
+    String(authorId) === String(currentUserId);
 
-            <li>
-              <Icon name="clock" size={15} />
-              <span>{event.time}</span>
-            </li>
-
-            <li>
-              <Icon name="pin" size={15} />
-              <span>{event.venue}</span>
-            </li>
-          </ul>
-
-          <button
-            type="button"
-            className="event-details-btn"
-            onClick={() => setShowDetails(true)}
-          >
-            View Details →
-          </button>
-        </div>
-      </article>
-
-      {/* EVENT DETAILS POPUP */}
-      {showDetails && (
-        <div
-          className="event-modal-overlay"
-          onClick={() => setShowDetails(false)}
-        >
-          <div
-            className="event-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="event-close"
-              onClick={() => setShowDetails(false)}
-              type="button"
-            >
-              ×
-            </button>
-
-            <img src={event.image} alt={event.title} />
-
-            <h2>{event.title}</h2>
-
-            <p>{event.description}</p>
-            <p>📅 {formatDate(event.date)}</p>
-            <p>⏰ {event.time}</p>
-            <p>📍 {event.venue}</p>
-            <p>🏢 Organized by: {event.organization}</p>
-
-            <button
-              type="button"
-              onClick={() => {
-                setRegistered(false);
-                setShowRegistration(true);
-              }}
-            >
-              Register Now
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* REGISTRATION POPUP */}
-      {showRegistration && (
-        <div
-          className="event-modal-overlay"
-          onClick={() => setShowRegistration(false)}
-        >
-          <div
-            className="event-modal registration-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="event-close"
-              type="button"
-              onClick={() => setShowRegistration(false)}
-            >
-              ×
-            </button>
-
-            {registered ? (
-              <div className="registration-success">
-                <h2>🎉 Registration Successful!</h2>
-
-                <p>
-                  You have successfully registered for
-                  <strong> {event.title}</strong>.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowRegistration(false);
-                    setShowDetails(false);
-                  }}
-                >
-                  Done
-                </button>
-              </div>
-            ) : (
-              <>
-                <h2>Event Registration</h2>
-
-                <p>
-                  Register for <strong>{event.title}</strong>
-                </p>
-
-                <form onSubmit={handleRegister}>
-                  <label>Student Name</label>
-                  <input
-                    type="text"
-                    placeholder="Enter your name"
-                    value={form.name}
-                    onChange={(e) =>
-                      setForm({ ...form, name: e.target.value })
-                    }
-                    required
-                  />
-
-                  <label>College Email</label>
-                  <input
-                    type="email"
-                    placeholder="Enter your college email"
-                    value={form.email}
-                    onChange={(e) =>
-                      setForm({ ...form, email: e.target.value })
-                    }
-                    required
-                  />
-
-                  <label>Department</label>
-                  <select
-                    value={form.department}
-                    onChange={(e) =>
-                      setForm({ ...form, department: e.target.value })
-                    }
-                    required
-                  >
-                    <option value="">Select Department</option>
-                    <option value="Computer Engineering">Computer Engineering</option>
-                    <option value="Information Technology">Information Technology</option>
-                    <option value="Electronics">Electronics</option>
-                    <option value="Mechanical">Mechanical</option>
-                    <option value="Civil">Civil</option>
-                    <option value="Other">Other</option>
-                  </select>
-
-                  <label>Academic Year</label>
-                  <select
-                    value={form.year}
-                    onChange={(e) =>
-                      setForm({ ...form, year: e.target.value })
-                    }
-                    required
-                  >
-                    <option value="">Select Year</option>
-                    <option value="First Year">First Year</option>
-                    <option value="Second Year">Second Year</option>
-                    <option value="Third Year">Third Year</option>
-                    <option value="Final Year">Final Year</option>
-                  </select>
-
-                  <button type="submit">
-                    Confirm Registration
-                  </button>
-                </form>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-function ClubCard({ club }) {
-  const [showDetails, setShowDetails] = useState(false);
-  const [isJoined, setIsJoined] = useState(false);
+  const imageUrl =
+    typeof post.imageUrl === "string"
+      ? post.imageUrl
+      : "";
 
   return (
-    <>
-      <article className="club-card" aria-label={club.name}>
-        <div className="club-card-top">
-          <div className="club-icon" aria-hidden="true">
-            {club.icon}
-          </div>
+    <div className="club-post-card">
 
-          <span className="club-category">{club.category}</span>
+      {/* POST HEADER */}
+      <div className="post-header">
+
+        <div>
+          <h3>
+            {post.clubName || post.club || "Campus Club"}
+          </h3>
+
+          <small>
+            {formatDate(post.createdAt)}
+          </small>
         </div>
 
-        <h3>{club.name}</h3>
-        <p>{club.description}</p>
-
-        <div className="club-footer">
-          <span>
-            <Icon name="users" size={15} /> {club.members} members
-          </span>
-
+        {isAuthor && (
           <button
-            type="button"
-            className="club-arrow"
-            aria-label={`View ${club.name} details`}
-            onClick={() => setShowDetails(true)}
+            className="post-delete-btn"
+            onClick={() => onDelete(post._id)}
           >
-            <Icon name="arrow" size={16} />
+            Delete
           </button>
-        </div>
+        )}
+
+      </div>
+
+      {/* CAPTION */}
+      <p className="post-caption">
+        {post.caption}
+      </p>
+
+      {/* IMAGE */}
+      {imageUrl && (
+        <img
+          src={
+            imageUrl.startsWith("http")
+              ? imageUrl
+              : `http://localhost:5000/${imageUrl.replace(/^\/+/, "")}`
+          }
+          alt="Club post"
+          className="post-image"
+        />
+      )}
+
+      {/* POST ACTIONS */}
+      <div className="post-actions">
+
+        <button onClick={() => onLike(post._id)}>
+          ❤️ {post.likesCount || 0} Likes
+        </button>
 
         <button
-          type="button"
-          className="club-details-btn"
-          onClick={() => setShowDetails(true)}
+          onClick={() => setShowComments(!showComments)}
         >
-          View Club Details →
+          💬 {post.commentsCount || comments.length} Comments
         </button>
-      </article>
 
-      {/* CLUB DETAILS POPUP */}
-      {showDetails && (
-        <div
-          className="event-modal-overlay"
-          onClick={() => setShowDetails(false)}
-        >
-          <div
-            className="event-modal club-details-modal"
-            onClick={(e) => e.stopPropagation()}
+      </div>
+
+      {/* COMMENTS */}
+      {showComments && (
+        <div className="post-comments">
+
+          {comments.map((comment, index) => (
+            <div
+              key={comment._id || index}
+              className="comment"
+            >
+
+              <strong>
+                {comment.userName ||
+                  comment.username ||
+                  "User"}
+              </strong>
+
+              <p>
+                {comment.text || comment.comment}
+              </p>
+
+            </div>
+          ))}
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+
+              if (!commentText.trim()) return;
+
+              onComment(post._id);
+            }}
+            className="comment-form"
           >
-            <button
-              type="button"
-              className="event-close"
-              onClick={() => setShowDetails(false)}
-            >
-              ×
+
+            <input
+              type="text"
+              placeholder="Write a comment..."
+              value={commentText}
+              onChange={(e) =>
+                setCommentText(e.target.value)
+              }
+            />
+
+            <button type="submit">
+              Send
             </button>
 
-            <div className="club-popup-icon">
-              {club.icon}
-            </div>
+          </form>
 
-            <h2>{club.name}</h2>
-
-            <span className="club-category">
-              {club.category}
-            </span>
-
-            <p>{club.description}</p>
-
-            <div className="club-extra-details">
-              <p>
-                <strong>👥 Members:</strong> {club.members}
-              </p>
-
-              <p>
-                <strong>👨‍🏫 Faculty Coordinator:</strong>{" "}
-                {club.coordinator || "Details coming soon"}
-              </p>
-
-              <p>
-                <strong>🎯 Activities:</strong>{" "}
-                {club.activities || "Details coming soon"}
-              </p>
-
-              <p>
-                <strong>📅 Upcoming Events:</strong>{" "}
-                {club.upcomingEvents || "Check the Campus Events section"}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="join-club-btn"
-              onClick={() => setIsJoined(true)}
-              disabled={isJoined}
-            >
-              {isJoined ? "✓ Joined Successfully" : "Join Club"}
-            </button>
-
-            {isJoined && (
-              <p className="club-join-success">
-                Welcome to {club.name}! 🎉
-              </p>
-            )}
-          </div>
         </div>
       )}
-    </>
-  );
-}
 
-function PostCard({
-  post,
-  isLiked,
-  allComments,
-  inputValue,
-  onToggleLike,
-  onInputChange,
-  onAddComment,
-  isClubAdmin,
-  onEditPost,
-  onDeletePost
-}) {
-  const likeCount = post.likes + (isLiked ? 1 : 0);
-
-  return (
-    <article className="club-post-card" aria-label={`${post.club} update`}>
-      <div className="post-header">
-        <div className="post-avatar" aria-hidden="true">
-          {post.club.charAt(0)}
-        </div>
-
-        <div className="post-meta">
-          <h3>{post.club}</h3>
-          <span>{post.date}</span>
-        </div>
-
-       {isClubAdmin && (
-  <div className="admin-post-actions">
-    <button
-      type="button"
-      onClick={() => onEditPost(post)}
-    >
-      ✏️ Edit
-    </button>
-
-    <button
-      type="button"
-      onClick={() => onDeletePost(post.id)}
-    >
-      🗑️ Delete
-    </button>
-  </div>
-)}
-      </div>
-
-      <div
-        className="post-media"
-        onDoubleClick={() => {
-          if (!isLiked) onToggleLike(post.id);
-        }}
-      >
-        <img
-          className="post-image"
-          src={post.image}
-          alt={`${post.club} update`}
-          loading="lazy"
-          onError={handleImageError}
-        />
-      </div>
-
-      <div className="post-content">
-        <div className="post-actions">
-          <button
-            type="button"
-            className={isLiked ? "liked" : ""}
-            onClick={() => onToggleLike(post.id)}
-            aria-pressed={isLiked}
-            aria-label={isLiked ? "Unlike this post" : "Like this post"}
-          >
-            <Icon name="heart" size={22} filled={isLiked} />
-          </button>
-
-          <span className="post-comment-count">
-            <Icon name="comment" size={20} /> {allComments.length} Comments
-          </span>
-        </div>
-
-        <p className="post-likes">
-          {likeCount} {likeCount === 1 ? "like" : "likes"}
-        </p>
-
-        <p className="post-caption">
-          <strong>{post.club}</strong> {post.caption}
-        </p>
-
-        <ul className="post-comments" aria-label="Comments">
-          {allComments.map((comment, index) => (
-            <li key={index}>{comment}</li>
-          ))}
-        </ul>
-
-        <div className="comment-box">
-          <input
-            type="text"
-            placeholder="Write a comment..."
-            aria-label={`Write a comment on ${post.club}'s post`}
-            value={inputValue}
-            onChange={(e) => onInputChange(post.id, e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") onAddComment(post.id);
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={() => onAddComment(post.id)}
-            disabled={!inputValue.trim()}
-          >
-            Send <Icon name="send" size={14} />
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function LoadingSkeleton({ variant }) {
-  const count = variant === "events" ? 3 : variant === "clubs" ? 4 : 2;
-
-  return (
-    <div
-      className={`skeleton-grid skeleton-${variant}`}
-      aria-busy="true"
-      aria-label="Loading"
-    >
-      {Array.from({ length: count }).map((_, i) => (
-        <div className="skeleton-card" key={i}>
-          <div className="skeleton skeleton-media" />
-          <div className="skeleton skeleton-line" />
-          <div className="skeleton skeleton-line short" />
-        </div>
-      ))}
     </div>
   );
-}
-
-/* =================================
-   EXPLORE PAGE
-================================= */
-
-function ExplorePage() {
-  const [activeTab, setActiveTab] = useState("events");
-  const [toast, setToast] = useState(null);
-
-const showToast = (message, type = "success") => {
-  setToast({ message, type });
 };
+
+// MAIN EXPLORE PAGE
+const ExplorePage = () => {
+
+  const [activeTab, setActiveTab] = useState("events");
+
+  const [events, setEvents] = useState([]);
+  const [posts, setPosts] = useState([]);
+
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [loadingPosts, setLoadingPosts] = useState(true);
+
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
-  const [events] = useState(sampleEvents);
-  const [clubs] = useState(sampleClubs);
-  const [posts, setPosts] = useState(samplePosts);
-  // Temporary admin mode for frontend testing
-const isClubAdmin = true;
-  const [showCreatePost, setShowCreatePost] = useState(false);
-  const [editingPostId, setEditingPostId] = useState(null);
-  const [newPostClub, setNewPostClub] = useState(sampleClubs[0].name);
-const [newPostCaption, setNewPostCaption] = useState("");
-const [newPostImage, setNewPostImage] = useState("");
+  const [toast, setToast] = useState("");
 
-  const [likedPosts, setLikedPosts] = useState([]);
-  const [comments, setComments] = useState({});
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  const [caption, setCaption] = useState("");
+  const [clubName, setClubName] = useState("");
+  const [image, setImage] = useState(null);
+
+  const [publishing, setPublishing] = useState(false);
+
   const [commentInputs, setCommentInputs] = useState({});
 
-  // Loading state. Replace this timer with your real API request when
-  // events, clubs and posts come from the backend.
-  const [isLoading, setIsLoading] = useState(true);
+  const currentUser = getCurrentUser();
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 700);
-    return () => clearTimeout(timer);
+  const currentUserId = String(
+    currentUser?._id ||
+    currentUser?.id ||
+    ""
+  );
+
+  // TOAST MESSAGE
+  const showToast = (message) => {
+    setToast(message);
+
+    setTimeout(() => {
+      setToast("");
+    }, 3000);
+  };
+
+  // LOAD UPCOMING EVENTS
+  const fetchEvents = useCallback(async () => {
+
+    try {
+
+      setLoadingEvents(true);
+
+      const data = await apiRequest("/events/upcoming");
+
+      const eventList = Array.isArray(data.events)
+        ? data.events
+        : [];
+
+      setEvents(
+        [...eventList].sort(
+          (a, b) => new Date(a.date) - new Date(b.date)
+        )
+      );
+
+    } catch (error) {
+
+      console.error("Events error:", error);
+
+      showToast("Unable to load events");
+
+    } finally {
+
+      setLoadingEvents(false);
+
+    }
+
   }, []);
 
-  // Sort events by earliest date
-  const sortedEvents = useMemo(() => {
-    return [...events]
-      .filter((event) => new Date(event.date + "T23:59:59") >= new Date())
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-  }, [events]);
+  // LOAD CLUB POSTS
+  const fetchPosts = useCallback(async () => {
 
-  // Search and category filtering
-  const filteredEvents = sortedEvents.filter((event) => {
-    const matchesSearch =
-      event.title.toLowerCase().includes(search.toLowerCase()) ||
-      event.organization.toLowerCase().includes(search.toLowerCase());
+    try {
 
-    const matchesCategory =
-      category === "All" || event.category === category;
+      setLoadingPosts(true);
 
-    return matchesSearch && matchesCategory;
-  });
+      const data = await apiRequest("/posts/club-feed");
 
-  
+      const postList =
+        data.posts ||
+        data.feed ||
+        [];
 
-  const filteredPosts = posts.filter(
-    (post) =>
-      post.club.toLowerCase().includes(search.toLowerCase()) ||
-      post.caption.toLowerCase().includes(search.toLowerCase())
-  );
+      const safePosts = Array.isArray(postList)
+        ? postList
+        : [];
 
- 
-  const heroPosters = sortedEvents.slice(0, 3);
+      setPosts(
+        safePosts.map((post) => ({
+          ...post,
 
-  const tabCounts = {
-  events: filteredEvents.length,
-  posts: filteredPosts.length,
-};
+          likesCount:
+            post.likesCount ??
+            (Array.isArray(post.likes)
+              ? post.likes.length
+              : 0),
 
-  const resetFilters = () => {
-    setSearch("");
-    setCategory("All");
-  };
+          commentsCount: post.commentsCount || 0,
 
-  // Like / unlike posts
-  const toggleLike = (postId) => {
-    setLikedPosts((previous) =>
-      previous.includes(postId)
-        ? previous.filter((id) => id !== postId)
-        : [...previous, postId]
-    );
-  };
+          comments: Array.isArray(post.comments)
+            ? post.comments
+            : [],
+        }))
+      );
 
-  // Add comments
-  const addComment = (postId) => {
-    const value = commentInputs[postId]?.trim();
+    } catch (error) {
 
-    if (!value) return;
+      console.error("Posts error:", error);
 
-    setComments((previous) => ({
-      ...previous,
-      [postId]: [...(previous[postId] || []), value],
-    }));
+      showToast("Unable to load club posts");
 
-    setCommentInputs((previous) => ({
-      ...previous,
-      [postId]: "",
-    }));
-  };
+    } finally {
 
-  const updateCommentInput = (postId, value) =>
-    setCommentInputs((previous) => ({
-      ...previous,
-      [postId]: value,
-    }));
-    // Publish or update a club post
-const publishPost = () => {
-  // Validate caption
-if (!newPostCaption.trim()) {
- showToast("Please write a caption.", "error");
-  return;
-}
+      setLoadingPosts(false);
 
-// Validate image
-if (!newPostImage) {
-showToast("Please upload an image.", "error");
-  return;
-}
+    }
 
-// Validate caption length
-if (newPostCaption.trim().length > 500) {
-  showToast("Caption cannot exceed 500 characters.", "error");
-  return;
-}
+  }, []);
 
-  if (editingPostId !== null) {
-    // Update existing post
-    setPosts((previous) =>
-      previous.map((post) =>
-        post.id === editingPostId
-          ? {
-              ...post,
-              club: newPostClub,
-              caption: newPostCaption.trim(),
-              image: newPostImage,
-            }
-          : post
-      )
-    );
+  // INITIAL DATA LOAD
+  useEffect(() => {
 
-    showToast("Post updated successfully!", "success");
-  } else {
-    // Create new post
-    const newPost = {
-      id: Date.now(),
-      club: newPostClub,
-      date: "Just now",
-      caption: newPostCaption.trim(),
-      image: newPostImage,
-      likes: 0,
-      comments: [],
-    };
+    fetchEvents();
+    fetchPosts();
 
-    setPosts((previous) => [newPost, ...previous]);
+  }, [fetchEvents, fetchPosts]);
 
-    showToast("Post published successfully!", "success");
+  // EVENT FILTERING AND SORTING
+  const filteredEvents = useMemo(() => {
 
-  }
+    return events
+      .filter((event) => {
 
-  setNewPostCaption("");
-  setNewPostImage("");
-  setEditingPostId(null);
-  setShowCreatePost(false);
-  setActiveTab("posts");
-};
-// Edit post
-const editPost = (post) => {
-  setEditingPostId(post.id);
-  setNewPostClub(post.club);
-  setNewPostCaption(post.caption);
-  setNewPostImage(post.image);
-  setShowCreatePost(true);
-};
+        const matchesSearch =
+          `${event.title || ""} ${
+            event.description || ""
+          } ${event.venue || ""}`
+            .toLowerCase()
+            .includes(search.toLowerCase());
 
-// Delete post
-const deletePost = (postId) => {
-  const confirmDelete = window.confirm(
-    "Are you sure you want to delete this post?"
-  );
+        const matchesCategory =
+          selectedCategory === "All" ||
+          event.category === selectedCategory;
 
-  if (confirmDelete) {
-    setPosts((previous) =>
-      previous.filter((post) => post.id !== postId)
-    );
-showToast("Post deleted successfully!", "success");
-  }
-};
-  // Arrow-key navigation for the tabs (WAI-ARIA tabs pattern)
-  const handleTabKeyDown = (e) => {
-    const index = TABS.findIndex((tab) => tab.id === activeTab);
-    let next = index;
+        return matchesSearch && matchesCategory;
 
-    if (e.key === "ArrowRight") next = (index + 1) % TABS.length;
-    else if (e.key === "ArrowLeft")
-      next = (index - 1 + TABS.length) % TABS.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = TABS.length - 1;
-    else return;
+      })
+      .sort(
+        (a, b) => new Date(a.date) - new Date(b.date)
+      );
+
+  }, [events, search, selectedCategory]);
+
+  // CREATE CLUB POST
+  const publishPost = async (e) => {
 
     e.preventDefault();
-    setActiveTab(TABS[next].id);
-    document.getElementById(`tab-${TABS[next].id}`)?.focus();
+
+    if (!clubName.trim() || !caption.trim()) {
+
+      showToast("Please enter club name and caption");
+
+      return;
+    }
+
+    try {
+
+      setPublishing(true);
+
+      const formData = new FormData();
+
+      formData.append("caption", caption);
+      formData.append("clubName", clubName);
+      formData.append("postType", "club");
+
+      if (image) {
+        formData.append("image", image);
+      }
+
+      await apiRequest("/posts/create", {
+        method: "POST",
+        body: formData,
+      });
+
+      setCaption("");
+      setClubName("");
+      setImage(null);
+
+      setShowCreateModal(false);
+
+      await fetchPosts();
+
+      setActiveTab("posts");
+
+      showToast("Post published successfully!");
+
+    } catch (error) {
+
+      showToast(error.message);
+
+    } finally {
+
+      setPublishing(false);
+
+    }
+
   };
 
+  // LIKE / UNLIKE POST
+  const handleLike = async (postId) => {
+
+    try {
+
+      const data = await apiRequest(
+        `/posts/${postId}/like`,
+        {
+          method: "PUT",
+        }
+      );
+
+      setPosts((previousPosts) =>
+        previousPosts.map((post) => {
+
+          if (post._id !== postId) {
+            return post;
+          }
+
+          return {
+            ...post,
+
+            likesCount:
+              data.likesCount ?? post.likesCount,
+
+            isLiked:
+              data.liked ?? !post.isLiked,
+          };
+
+        })
+      );
+
+    } catch (error) {
+
+      showToast(error.message);
+
+    }
+
+  };
+
+  // ADD COMMENT
+  const handleComment = async (postId) => {
+
+    const text = commentInputs[postId]?.trim();
+
+    if (!text) return;
+
+    try {
+
+      const data = await apiRequest(
+        `/posts/${postId}/comments`,
+        {
+          method: "POST",
+
+          body: JSON.stringify({
+            text,
+          }),
+        }
+      );
+
+      setCommentInputs((previous) => ({
+        ...previous,
+        [postId]: "",
+      }));
+
+      await fetchPosts();
+
+      showToast(data.message || "Comment added");
+
+    } catch (error) {
+
+      showToast(error.message);
+
+    }
+
+  };
+
+  // DELETE POST
+  const handleDelete = async (postId) => {
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this post?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+      await apiRequest(`/posts/${postId}`, {
+        method: "DELETE",
+      });
+
+      setPosts((previousPosts) =>
+        previousPosts.filter(
+          (post) => post._id !== postId
+        )
+      );
+
+      showToast("Post deleted successfully");
+
+    } catch (error) {
+
+      showToast(error.message);
+
+    }
+
+  };
+
+  // PAGE UI
   return (
-    <main className="explore-page">
-      {toast && (
-  <Toast
-    message={toast.message}
-    type={toast.type}
-    onClose={() => setToast(null)}
-  />
-)}
+
+    <div className="explore-page">
 
       {/* HERO SECTION */}
       <section className="explore-hero">
-        <div className="hero-content">
-          <span className="hero-label">Your campus, your community</span>
+
+        <div className="explore-hero-content">
 
           <h1>
-            Discover what's
-            <br />
-            <span>happening around you.</span>
+            Explore Your Campus
           </h1>
 
           <p>
-            Find exciting events, discover communities and stay
-            connected with everything happening on campus.
+            Discover clubs, events and activities happening
+            around your college.
           </p>
 
-          <div className="hero-search" role="search">
-            <Icon name="search" size={20} />
-            <input
-              type="text"
-              placeholder="Search events, clubs and activities..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search events and clubs"
-            />
-            {search && (
-              <button
-                type="button"
-                className="search-clear"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-              >
-                <Icon name="close" size={16} />
-              </button>
-            )}
-          </div>
+          <input
+            type="text"
+            placeholder="Search events, clubs..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
 
-          <dl className="hero-stats">
-  <div>
-    <dt>Upcoming events</dt>
-    <dd>{sortedEvents.length}</dd>
-  </div>
-</dl>
         </div>
 
-        {/* Decorative poster collage */}
-        <div className="hero-decoration" aria-hidden="true">
-          {heroPosters.map((event, index) => (
-            <div className={`hero-poster hero-poster-${index + 1}`} key={event.id}>
-              <img src={event.image} alt="" loading="lazy" onError={handleImageError} />
-            </div>
-          ))}
-        </div>
       </section>
 
-      {/* NAVIGATION */}
-      <nav className="explore-navigation" aria-label="Explore sections">
-        <div
-          className="explore-tabs"
-          role="tablist"
-          aria-label="Explore sections"
-          onKeyDown={handleTabKeyDown}
+      {/* NAVIGATION TABS */}
+      <div className="explore-tabs">
+
+        <button
+          className={
+            activeTab === "events" ? "active" : ""
+          }
+          onClick={() => setActiveTab("events")}
         >
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              id={`tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              aria-controls={`panel-${tab.id}`}
-              tabIndex={activeTab === tab.id ? 0 : -1}
-              className={activeTab === tab.id ? "selected" : ""}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              <Icon name={tab.icon} size={17} />
-              <span className="tab-label">{tab.label}</span>
-              <span className="tab-count">{tabCounts[tab.id]}</span>
-            </button>
-          ))}
-        </div>
-      </nav>
+          Upcoming Events
+        </button>
+
+        <button
+          className={
+            activeTab === "posts" ? "active" : ""
+          }
+          onClick={() => setActiveTab("posts")}
+        >
+          Club Posts
+        </button>
+
+      </div>
 
       {/* EVENTS SECTION */}
       {activeTab === "events" && (
-        <section
-          className="explore-section"
-          id="panel-events"
-          role="tabpanel"
-          aria-labelledby="tab-events"
-        >
+
+        <section className="explore-section">
 
           <div className="section-heading">
+
             <div>
-              <span className="section-eyebrow">What's coming up</span>
-              <h2>Campus Events</h2>
-              <p>Discover experiences worth being part of.</p>
+              <h2>
+                Campus Events
+              </h2>
+
+              <p>
+                Stay updated with upcoming activities.
+              </p>
             </div>
 
-            <span className="result-count" aria-live="polite">
-              {filteredEvents.length}{" "}
-              {filteredEvents.length === 1 ? "Event" : "Events"}
-            </span>
           </div>
 
-          <div className="category-filters" role="group" aria-label="Filter events by category">
-            {categories.map((item) => (
+          {/* CATEGORY FILTERS */}
+          <div className="category-filters">
+
+            {categories.map((category) => (
+
               <button
-                key={item}
-                type="button"
-                className={category === item ? "filter-active" : ""}
-                aria-pressed={category === item}
-                onClick={() => setCategory(item)}
+                key={category}
+                className={
+                  selectedCategory === category
+                    ? "active"
+                    : ""
+                }
+                onClick={() => setSelectedCategory(category)}
               >
-                {item}
+                {category}
               </button>
+
             ))}
+
           </div>
 
-          {isLoading ? (
-            <LoadingSkeleton variant="events" />
-          ) : filteredEvents.length > 0 ? (
-            <div className="event-grid">
-              {filteredEvents.map((event) => (
-                <EventCard event={event} key={event.id} />
-              ))}
+          {/* EVENTS DISPLAY */}
+          {loadingEvents ? (
+
+            <p className="loading-message">
+              Loading events...
+            </p>
+
+          ) : filteredEvents.length === 0 ? (
+
+            <div className="empty-state">
+
+              <h3>
+                No upcoming events found
+              </h3>
+
+              <p>
+                New campus events will appear here.
+              </p>
+
             </div>
+
           ) : (
-            <EmptyState
-              icon="search"
-              title="No events found"
-              text="Try another search or category."
-              actionLabel="Clear search and filters"
-              onAction={resetFilters}
-            />
+
+            <div className="events-grid">
+
+              {filteredEvents.map((event) => (
+
+                <EventCard
+                  key={event._id}
+                  event={event}
+                />
+
+              ))}
+
+            </div>
+
           )}
 
         </section>
-      )}
 
-      
+      )}
 
       {/* CLUB POSTS SECTION */}
-      {showCreatePost && (
-  <div className="create-post-modal">
-    <div className="create-post-form">
-      <h2>
-  {editingPostId !== null ? "Edit Club Post" : "Create Club Post"}
-</h2>
-
-      <label>Select Club</label>
-
-<select
-  id="post-club"
-  value={newPostClub}
-  onChange={(e) => setNewPostClub(e.target.value)}
->
-  {clubs.map((club) => (
-    <option key={club.id} value={club.name}>
-      {club.name}
-    </option>
-  ))}
-</select>
-
-<label>Write Caption</label>
-
-<textarea
-  id="post-caption"
-  placeholder="Share something with your club..."
-  value={newPostCaption}
-  onChange={(e) => setNewPostCaption(e.target.value)}
-/>
-
-<label>Upload Image</label>
-
-<input
-  type="file"
-  id="post-image"
-  accept="image/*"
-  onChange={(e) => {
-    const file = e.target.files[0];
-
-    if (file) {
-      setNewPostImage(URL.createObjectURL(file));
-    }
-  }}
-/>
-
-      <div className="create-post-buttons">
-  <button
-    type="button"
-    onClick={() => {
-      setEditingPostId(null);
-      setNewPostCaption("");
-      setNewPostImage("");
-      setShowCreatePost(false);
-    }}
-  >
-    Cancel
-  </button>
-
-  <button type="button" onClick={publishPost}>
-    {editingPostId !== null ? "Save Changes" : "Publish Post"}
-  </button>
-</div>
-    </div>
-  </div>
-)}
       {activeTab === "posts" && (
-        <section
-          className="explore-section"
-          id="panel-posts"
-          role="tabpanel"
-          aria-labelledby="tab-posts"
-        >
+
+        <section className="explore-section">
 
           <div className="section-heading">
-  <div>
-    <span className="section-eyebrow">From your campus</span>
-    <h2>Club Updates</h2>
-    <p>See what your campus communities are sharing.</p>
-  </div>
 
-  <button
-    type="button"
-    className="create-post-btn"
-    onClick={() => setShowCreatePost(true)}
-  >
-    + Create Post
-  </button>
-</div>
+            <div>
 
-          {isLoading ? (
-            <LoadingSkeleton variant="posts" />
-          ) : filteredPosts.length > 0 ? (
-            <div className="posts-grid">
-              {filteredPosts.map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  isClubAdmin={isClubAdmin}
-onEditPost={editPost}
-onDeletePost={deletePost}
-                  isLiked={likedPosts.includes(post.id)}
-                  allComments={[
-                    ...post.comments,
-                    ...(comments[post.id] || []),
-                  ]}
-                  inputValue={commentInputs[post.id] || ""}
-                  onToggleLike={toggleLike}
-                  onInputChange={updateCommentInput}
-                  onAddComment={addComment}
-                />
-              ))}
+              <h2>
+                Club Updates
+              </h2>
+
+              <p>
+                See what's happening in campus clubs.
+              </p>
+
             </div>
+
+            <button
+              className="create-post-btn"
+              onClick={() => setShowCreateModal(true)}
+            >
+              + Create Post
+            </button>
+
+          </div>
+
+          {/* POSTS DISPLAY */}
+          {loadingPosts ? (
+
+            <p className="loading-message">
+              Loading club posts...
+            </p>
+
+          ) : posts.length === 0 ? (
+
+            <div className="empty-state">
+
+              <h3>
+                No club posts yet
+              </h3>
+
+              <p>
+                Be the first to share an update!
+              </p>
+
+            </div>
+
           ) : (
-            <EmptyState
-              icon="image"
-              title="No updates found"
-              text="No club posts match your search."
-              actionLabel="Clear search"
-              onAction={() => setSearch("")}
-            />
+
+            <div className="posts-container">
+
+              {posts.map((post) => (
+
+                <PostCard
+                  key={post._id}
+                  post={post}
+                  onLike={handleLike}
+                  onComment={handleComment}
+                  onDelete={handleDelete}
+                  currentUserId={currentUserId}
+                  commentText={
+                    commentInputs[post._id] || ""
+                  }
+                  setCommentText={(value) =>
+                    setCommentInputs((previous) => ({
+                      ...previous,
+                      [post._id]: value,
+                    }))
+                  }
+                />
+
+              ))}
+
+            </div>
+
           )}
+
         </section>
+
       )}
 
-      {/* FOOTER */}
-      <footer className="explore-footer">
-        <span>SWISH</span>
-        <p>Made for campus. Connected by community.</p>
-      </footer>
+      {/* CREATE POST MODAL */}
+      {showCreateModal && (
 
-    </main>
+        <div className="modal-overlay">
+
+          <div className="create-post-modal">
+
+            <button
+              className="modal-close"
+              onClick={() => setShowCreateModal(false)}
+            >
+              ×
+            </button>
+
+            <h2>
+              Create Club Post
+            </h2>
+
+            <form onSubmit={publishPost}>
+
+              <label>
+                Club Name
+              </label>
+
+              <input
+                type="text"
+                placeholder="Enter club name"
+                value={clubName}
+                onChange={(e) =>
+                  setClubName(e.target.value)
+                }
+                required
+              />
+
+              <label>
+                Caption
+              </label>
+
+              <textarea
+                placeholder="What's happening in your club?"
+                value={caption}
+                onChange={(e) =>
+                  setCaption(e.target.value)
+                }
+                required
+              />
+
+              <label>
+                Upload Image
+              </label>
+
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) =>
+                  setImage(e.target.files?.[0] || null)
+                }
+              />
+
+              <button
+                type="submit"
+                disabled={publishing}
+              >
+                {publishing
+                  ? "Publishing..."
+                  : "Publish Post"}
+              </button>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      )}
+
+      {/* TOAST MESSAGE */}
+      {toast && (
+
+        <div className="explore-toast">
+          {toast}
+        </div>
+
+      )}
+
+    </div>
+
   );
-}
+
+};
 
 export default ExplorePage;
