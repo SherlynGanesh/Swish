@@ -64,7 +64,9 @@ const addPost = async (postData) => {
 };
 
 const getAllPosts = async () => {
-  return await Post.find({ postType: "home" })
+  return await Post.find({
+    postType: "home",
+  })
     .populate("userId", "fullName email department programme photoUrl username")
     .sort({ createdAt: -1 });
 };

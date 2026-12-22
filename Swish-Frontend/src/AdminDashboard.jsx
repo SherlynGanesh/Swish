@@ -100,6 +100,85 @@ export default function AdminDashboard() {
         }
 
         setLogs(logsData);
+
+        // Fetch reports belonging to this college
+        const reportsResponse = await fetch(
+          "http://localhost:5000/api/admin/reports",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const reportsData = await reportsResponse.json();
+
+        if (!reportsResponse.ok) {
+          throw new Error(reportsData.message || "Unable to load reports.");
+        }
+
+        // Convert backend report data into the format used by ReportsSection
+        const mappedReports = reportsData.map((report) => ({
+          id: report._id,
+          targetType: report.targetType,
+          postId: report.postId?._id,
+          commentId: report.commentId?._id,
+          commentText: report.commentId?.text || "",
+          reportedUserId: report.reportedUser?._id,
+          reporterId: report.reportedBy?._id,
+          reason: report.reason,
+          date: report.createdAt,
+          status:
+            report.status === "pending" || report.status === "reviewed"
+              ? "open"
+              : "resolved",
+          resolution:
+            report.status === "dismissed"
+              ? "Dismissed"
+              : report.status === "resolved"
+                ? "Resolved"
+                : null,
+        }));
+
+        setReports(mappedReports);
+
+        // Fetch all posts belonging to this college
+        const postsResponse = await fetch(
+          "http://localhost:5000/api/admin/posts",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const postsData = await postsResponse.json();
+
+        if (!postsResponse.ok) {
+          throw new Error(postsData.message || "Unable to fetch college posts.");
+        }
+
+        const mappedPosts = postsData.map((post) => ({
+          id: post._id,
+          authorId: post.userId?._id,
+          authorName: post.userId?.fullName || "Unknown",
+          authorDepartment:
+            post.userId?.department || post.userId?.programme || "",
+          caption: post.caption || "",
+          imageUrls: post.images?.length
+            ? post.images.map((image) => image.imageUrl).filter(Boolean)
+            : post.imageUrl
+              ? [post.imageUrl]
+              : [],
+          date: post.createdAt,
+          likes: post.likesCount || 0,
+          comments: post.commentsCount || 0,
+          status: "live",
+        }));
+
+        setPosts(mappedPosts);
+
         const collegeResponse = await fetch(
           "http://localhost:5000/api/admin/college",
           {
@@ -152,16 +231,89 @@ export default function AdminDashboard() {
 
   /* ---------------- actions ---------------- */
 
-  const removePost = (postId) => {
-    // TODO: DELETE /api/admin/posts/:postId
-    const post = posts.find((p) => p.id === postId);
-    if (!post) return;
-    setPosts((list) => list.map((p) => (p.id === postId ? { ...p, status: "removed" } : p)));
-    setReports((list) =>
-      list.map((r) => (r.postId === postId && r.status === "open" ? { ...r, status: "resolved", resolution: "Post removed" } : r))
-    );
-    addLog("Removed post", `Post by ${nameOf(post.authorId)}`, post.caption.slice(0, 60));
-    setToast("Post removed");
+  const removePost = async (postId) => {
+    try {
+      const token =
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:5000/api/admin/posts/${postId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to remove post.");
+      }
+
+      // Update the frontend after successful deletion
+      setPosts((list) =>
+        list.filter((post) => post.id !== postId)
+      );
+
+      setReports((list) =>
+        list.map((report) =>
+          report.postId === postId && report.status === "open"
+            ? {
+                ...report,
+                status: "resolved",
+                resolution: "Post removed",
+              }
+            : report
+        )
+      );
+
+      setToast(data.message);
+    } catch (error) {
+      setToast(error.message || "Unable to remove post.");
+    }
+  };
+
+  const removeComment = async (commentId) => {
+    try {
+      const token =
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:5000/api/admin/comments/${commentId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to remove comment.");
+      }
+
+      setReports((list) =>
+        list.map((report) =>
+          report.commentId === commentId && report.status === "open"
+            ? {
+                ...report,
+                status: "resolved",
+                resolution: "Comment removed",
+              }
+            : report
+        )
+      );
+
+      setToast(data.message);
+    } catch (error) {
+      setToast(error.message || "Unable to remove comment.");
+    }
   };
 
   const dismissReport = (reportId) => {
@@ -387,6 +539,7 @@ export default function AdminDashboard() {
                 posts={posts}
                 users={users}
                 onRemovePost={removePost}
+                onRemoveComment={removeComment}
                 onDismiss={dismissReport}
                 onBlockUser={blockUser}
               />

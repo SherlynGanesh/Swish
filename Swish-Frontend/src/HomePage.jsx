@@ -484,6 +484,113 @@ const SCOPED_CSS = `
     font-size: 28px;
   }
 }
+
+.swish-home .report-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 25, 20, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.swish-home .report-modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.swish-home .report-modal select {
+  width: 100%;
+  padding: 11px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+}
+
+.swish-home .report-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.swish-home .report-modal-actions button {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.swish-home .report-modal-actions button: last-child {
+  background: var(--clay);
+  color: white;
+}
+
+.swish-home .report-modal-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.swish-home .comment-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+}
+
+.swish-home .comment-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.swish-home .comment-more {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 17px;
+  padding: 0 5px;
+}
+
+.swish-home .comment-menu-dropdown {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 30;
+  min-width: 140px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  padding: 5px;
+}
+
+.swish-home .comment-menu-dropdown button {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.swish-home .comment-menu-dropdown button:hover {
+  background: var(--paper);
+}
 `;
 
 export default function HomePage() {
@@ -514,9 +621,21 @@ export default function HomePage() {
   const [currentUserId, setCurrentUserId] = useState("");
   const [openPostMenu, setOpenPostMenu] = useState(null);
   const [deletingPostId, setDeletingPostId] = useState(null);
+  const [reportPostId, setReportPostId] = useState(null);
+  const [reportReason, setReportReason] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [savedPostIds, setSavedPostIds] = useState([]);
+  const [savedPosts, setSavedPosts] = useState([]);
+  const [showSavedPosts, setShowSavedPosts] = useState(
+    () => localStorage.getItem("swishActiveView") === "saved"
+  );
   const [commentInputs, setCommentInputs] = useState({});
   const [loadingComments, setLoadingComments] = useState({});
   const [submittingComments, setSubmittingComments] = useState({});
+  const [openCommentMenu, setOpenCommentMenu] = useState(null);
+  const [reportCommentId, setReportCommentId] = useState(null);
+  const [commentReportReason, setCommentReportReason] = useState("");
+  const [commentReportSubmitting, setCommentReportSubmitting] = useState(false);
 
   const openComposer = () => {
     setComposerOpen(true);
@@ -527,14 +646,27 @@ export default function HomePage() {
   const canPost = composerText.trim().length > 0;
 
   const handlePhotoChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      alert("Please select an image file.");
+    const files = Array.from(e.target.files || []);
+
+    if (files.length === 0) return;
+
+    if (files.length > 10) {
+      alert("You can upload a maximum of 10 images.");
       e.target.value = "";
       return;
     }
-    setAttachedPhoto({ name: file.name });
+
+    const invalidFile = files.find(
+      (file) => !file.type.startsWith("image/")
+    );
+
+    if (invalidFile) {
+      alert("Please select only image files.");
+      e.target.value = "";
+      return;
+    }
+
+    setAttachedPhoto(files);
   };
   const removePhoto = () => {
     setAttachedPhoto(null);
@@ -578,6 +710,7 @@ export default function HomePage() {
         setProfile((prev) => ({
           ...prev,
           name: user.fullName || "",
+          role: user.role || "",
           department: user.department || user.programme || "",
           bio: user.bio || "",
           photoUrl: user.photoUrl || "",
@@ -921,6 +1054,193 @@ const markNotificationAsRead = async (notificationId) => {
     }
   };
 
+
+const fetchSavedPosts = async () => {
+  try {
+    const token = getAuthToken();
+
+    const response = await fetch(
+      "http://localhost:5000/api/posts/saved",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to fetch saved posts");
+    }
+
+    const receivedSavedPosts = data.posts || [];
+
+    setSavedPostIds(
+      receivedSavedPosts.map((post) => post._id || post.id)
+    );
+
+    setSavedPosts(
+      receivedSavedPosts.map((post) => ({
+        id: post._id || post.id,
+        authorId: post.userId?._id || post.userId?.id,
+        authorName: post.userId?.fullName || "Student",
+        authorDept:
+          post.userId?.department || post.userId?.programme || "",
+        authorPhotoUrl: post.userId?.photoUrl || "",
+        caption: post.caption || "",
+        images: post.images?.length
+          ? post.images.map((image) => image.imageUrl)
+          : post.imageUrl
+            ? [post.imageUrl]
+            : [],
+        likesCount: post.likesCount ?? 0,
+        comments: [],
+      }))
+    );
+  } catch (error) {
+    console.error("Fetch saved posts error:", error);
+  }
+};
+
+useEffect(() => {
+  if (showSavedPosts) {
+    setActiveNav("saved");
+    fetchSavedPosts();
+  } else {
+    setActiveNav("home");
+  }
+}, []);
+
+const toggleSavePost = async (postId) => {
+  try {
+    const token = getAuthToken();
+    const isSaved = savedPostIds.includes(postId);
+
+    const response = await fetch(
+      `http://localhost:5000/api/posts/${postId}/save`,
+      {
+        method: isSaved ? "DELETE" : "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to update saved post");
+    }
+
+    setSavedPostIds((prev) =>
+      isSaved
+        ? prev.filter((id) => id !== postId)
+        : [...prev, postId]
+    );
+    if (isSaved) {
+      setSavedPosts((prev) =>
+        prev.filter((post) => post.id !== postId)
+      );
+    }
+
+    setOpenPostMenu(null);
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+const submitPostReport = async () => {
+    if (!reportReason.trim()) {
+      alert("Please select a reason for reporting.");
+      return;
+    }
+
+    const token = getAuthToken();
+
+    if (!token) {
+      alert("Please log in again.");
+      return;
+    }
+
+    try {
+      setReportSubmitting(true);
+
+      const response = await fetch(
+        `http://localhost:5000/api/posts/${reportPostId}/report`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ reason: reportReason }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to report post.");
+      }
+
+      alert("Post reported successfully.");
+      setReportPostId(null);
+      setReportReason("");
+      setOpenPostMenu(null);
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
+
+  const submitCommentReport = async () => {
+    if (!commentReportReason.trim()) {
+      alert("Please select a reason for reporting.");
+      return;
+    }
+
+    const token = getAuthToken();
+
+    if (!token) {
+      alert("Please log in again.");
+      return;
+    }
+
+    try {
+      setCommentReportSubmitting(true);
+
+      const response = await fetch(
+        `http://localhost:5000/api/posts/comments/${reportCommentId}/report`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ reason: commentReportReason }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to report comment.");
+      }
+
+      alert("Comment reported successfully.");
+      setReportCommentId(null);
+      setCommentReportReason("");
+      setOpenCommentMenu(null);
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setCommentReportSubmitting(false);
+    }
+  };
+
+
   const fetchComments = async (postId) => {
     const token = getAuthToken();
 
@@ -1003,6 +1323,7 @@ const markNotificationAsRead = async (notificationId) => {
 
   useEffect(() => {
     fetchPosts();
+    fetchSavedPosts();
     fetchSuggestedUsers();
     fetchTrending();
     fetchNotifications();
@@ -1165,7 +1486,11 @@ const markNotificationAsRead = async (notificationId) => {
           <div className="nav-links">
             <button
               className={`nav-link${activeNav === "home" ? " active" : ""}`}
-              onClick={() => setActiveNav("home")}
+              onClick={() => {
+                setShowSavedPosts(false);
+                setActiveNav("home");
+                localStorage.setItem("swishActiveView", "home");
+              }}
             >
               Home
             </button>
@@ -1308,14 +1633,29 @@ const markNotificationAsRead = async (notificationId) => {
 
             <button
               className="view-profile-btn"
-              onClick={() => navigate("/profile")}
+              onClick={() =>
+                navigate(
+                  profile.role === "admin" ? "/admin" : "/profile"
+                )
+              }
             >
               View Profile
             </button>
 
             <div className="mini-nav">
-              <a href="#">Saved Posts</a>
-              <a href="#">Your Activity</a>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowSavedPosts(true);
+                  setActiveNav("saved");
+                  localStorage.setItem("swishActiveView", "saved");
+                  fetchSavedPosts();
+                }}
+              >
+                Saved Posts
+              </a>
+                            <a href="#">Your Activity</a>
               <a href="#">Settings</a>
             </div>
           </div>
@@ -1392,17 +1732,19 @@ const markNotificationAsRead = async (notificationId) => {
           </div>
 
           {/* FEED */}
-          <div className="feed-label">Your feed</div>
+          <div className="feed-label">
+            {showSavedPosts ? "Saved Posts" : "Your feed"}
+          </div>
 
           <div>
-            {posts.length === 0 ? (
+            {(showSavedPosts ? savedPosts : posts).length === 0 ? (
               <div className="empty-state">
                 <div className="empty-icon">🗒️</div>
                 <p className="empty-title">No posts yet</p>
                 <p className="empty-sub">Posts from your campus will appear here.</p>
               </div>
             ) : (
-              posts.map((post) => (
+              (showSavedPosts ? savedPosts : posts).map((post) => (
                 <article key={post.id} className="post-card">
                   <div className="post-head">
                     <div
@@ -1415,28 +1757,53 @@ const markNotificationAsRead = async (notificationId) => {
                       <div className="post-name">{post.authorName}</div>
                       <div className="post-dept">{post.authorDept}</div>
                     </div>
-                    {post.authorId && currentUserId && post.authorId === currentUserId && (
-                      <div className="post-menu-wrap">
-                        <button
-                          type="button"
-                          className="post-more"
-                          title="More options"
-                          onClick={() =>
-                            setOpenPostMenu(openPostMenu === post.id ? null : post.id)
-                          }
-                        >
-                          ⋯
-                        </button>
+                    <div className="post-menu-wrap">
+                      <button
+                        type="button"
+                        className="post-more"
+                        title="More options"
+                        onClick={() =>
+                          setOpenPostMenu(openPostMenu === post.id ? null : post.id)
+                        }
+                      >
+                        ⋯
+                      </button>
 
-                        {openPostMenu === post.id && (
-                          <div className="post-menu-dropdown">
-                            <button type="button" onClick={() => deletePost(post.id)}>
+                      {openPostMenu === post.id && (
+                        <div className="post-menu-dropdown">
+                          <button
+                            type="button"
+                            onClick={() => toggleSavePost(post.id)}
+                          >
+                            {savedPostIds.includes(post.id)
+                              ? "Unsave post"
+                              : "Save post"}
+                          </button>
+
+                          {post.authorId !== currentUserId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReportPostId(post.id);
+                                setReportReason("");
+                                setOpenPostMenu(null);
+                              }}
+                            >
+                              Report post
+                            </button>
+                          )}
+
+                          {post.authorId === currentUserId && (
+                            <button
+                              type="button"
+                              onClick={() => deletePost(post.id)}
+                            >
                               Delete post
                             </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {post.caption && <div className="post-caption">{post.caption}</div>}
@@ -1492,12 +1859,49 @@ const markNotificationAsRead = async (notificationId) => {
                       {loadingComments[post.id] ? (
                         <p>Loading comments...</p>
                       ) : (
-                        (post.comments || []).map((c, i) => (
-                          <div className="c" key={c._id || i}>
-                            <b>{c.userId?.fullName || c.authorName || "User"}</b>
-                            {c.text}
-                          </div>
-                        ))
+                        (post.comments || []).map((c, i) => {
+                          const commentAuthorId = c.userId?._id || c.userId?.id;
+
+                          return (
+                            <div className="comment-item" key={c._id || i}>
+                              <div className="c">
+                                <b>{c.userId?.fullName || c.authorName || "User"}</b>
+                                {c.text}
+                              </div>
+
+                              {String(commentAuthorId) !== String(currentUserId) && (
+                                <div className="comment-menu-wrap">
+                                  <button
+                                    type="button"
+                                    className="comment-more"
+                                    onClick={() =>
+                                      setOpenCommentMenu(
+                                        openCommentMenu === c._id ? null : c._id
+                                      )
+                                    }
+                                  >
+                                    ⋯
+                                  </button>
+
+                                  {openCommentMenu === c._id && (
+                                    <div className="comment-menu-dropdown">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setReportCommentId(c._id);
+                                          setCommentReportReason("");
+                                          setOpenCommentMenu(null);
+                                        }}
+                                      >
+                                        Report comment
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })
                       )}
                     </div>
 
@@ -1665,6 +2069,94 @@ const markNotificationAsRead = async (notificationId) => {
                 ›
               </button>
             )}
+          </div>
+        )}
+
+        {/* Report Post Modal */}
+        {reportPostId && (
+          <div className="report-modal-overlay">
+            <div className="report-modal">
+              <h3>Report Post</h3>
+              <p>Why are you reporting this post?</p>
+
+              <select
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+              >
+                <option value="">Select a reason</option>
+                <option value="Inappropriate content">Inappropriate content</option>
+                <option value="Harassment or bullying">Harassment or bullying</option>
+                <option value="Hate speech">Hate speech</option>
+                <option value="Spam or misleading content">Spam or misleading content</option>
+                <option value="False information">False information</option>
+                <option value="Other">Other</option>
+              </select>
+
+              <div className="report-modal-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReportPostId(null);
+                    setReportReason("");
+                  }}
+                  disabled={reportSubmitting}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  onClick={submitPostReport}
+                  disabled={!reportReason || reportSubmitting}
+                >
+                  {reportSubmitting ? "Submitting..." : "Submit Report"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Report Comment Modal */}
+        {reportCommentId && (
+          <div className="report-modal-overlay">
+            <div className="report-modal">
+              <h3>Report Comment</h3>
+              <p>Why are you reporting this comment?</p>
+
+              <select
+                value={commentReportReason}
+                onChange={(e) => setCommentReportReason(e.target.value)}
+              >
+                <option value="">Select a reason</option>
+                <option value="Inappropriate content">Inappropriate content</option>
+                <option value="Harassment or bullying">Harassment or bullying</option>
+                <option value="Hate speech">Hate speech</option>
+                <option value="Spam or misleading content">Spam or misleading content</option>
+                <option value="False information">False information</option>
+                <option value="Other">Other</option>
+              </select>
+
+              <div className="report-modal-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReportCommentId(null);
+                    setCommentReportReason("");
+                  }}
+                  disabled={commentReportSubmitting}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  onClick={submitCommentReport}
+                  disabled={!commentReportReason || commentReportSubmitting}
+                >
+                  {commentReportSubmitting ? "Submitting..." : "Submit Report"}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

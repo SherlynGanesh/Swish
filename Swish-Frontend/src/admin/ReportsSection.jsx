@@ -7,7 +7,15 @@ const TABS = [
   { id: "resolved", label: "Resolved" },
 ];
 
-export default function ReportsSection({ reports, posts, users, onRemovePost, onDismiss, onBlockUser }) {
+export default function ReportsSection({
+  reports,
+  posts,
+  users,
+  onRemovePost,
+  onRemoveComment,
+  onDismiss,
+  onBlockUser,
+}) {
   const [filter, setFilter] = useState("open");
   const [confirm, setConfirm] = useState(null); // { type: "remove" | "block", report }
 
@@ -18,13 +26,30 @@ export default function ReportsSection({ reports, posts, users, onRemovePost, on
 
   const postOf = (r) => posts.find((p) => p.id === r.postId);
   const userOf = (id) => users.find((u) => u.id === id);
-  const authorOf = (r) => userOf(postOf(r)?.authorId);
+
+  const authorOf = (r) =>
+    userOf(r.reportedUserId) || userOf(postOf(r)?.authorId);
+
+  const isCommentReport = (r) => r.targetType === "comment";
 
   const runConfirmed = () => {
     if (!confirm) return;
+
     const { type, report } = confirm;
-    if (type === "remove") onRemovePost(report.postId);
-    if (type === "block") onBlockUser(authorOf(report).id);
+
+    if (type === "remove") {
+      onRemovePost(report.postId);
+    }
+
+    if (type === "removeComment") {
+      onRemoveComment(report.commentId);
+    }
+
+    if (type === "block") {
+      const author = authorOf(report);
+      if (author) onBlockUser(author.id);
+    }
+
     setConfirm(null);
   };
 
@@ -64,7 +89,7 @@ export default function ReportsSection({ reports, posts, users, onRemovePost, on
         <TableCard caption="Reported posts" minWidth={900}>
           <thead>
             <tr>
-              <Th>Reported post</Th>
+              <Th>Reported content</Th>
               <Th>Reported by</Th>
               <Th>Reason</Th>
               <Th>Date</Th>
@@ -80,10 +105,27 @@ export default function ReportsSection({ reports, posts, users, onRemovePost, on
               return (
                 <tr key={r.id}>
                   <Td className="max-w-[280px]">
-                    <p>{snippet(post?.caption ?? "Post no longer available")}</p>
+                    <Badge>{isCommentReport(r) ? "Comment" : "Post"}</Badge>
+
+                    <p className="mt-1">
+                      {snippet(
+                        isCommentReport(r)
+                          ? r.commentText || "Comment no longer available"
+                          : post?.caption ?? "Post no longer available"
+                      )}
+                    </p>
+
+                    {isCommentReport(r) && post?.caption && (
+                      <p className="text-[12px] mt-1" style={{ color: MUTED }}>
+                        On post: {snippet(post.caption, 60)}
+                      </p>
+                    )}
+
                     <p className="text-[12.5px] mt-1" style={{ color: MUTED }}>
                       by {author?.name ?? "Unknown"}
-                      {r.status === "open" && openOnPost > 1 ? ` · ${openOnPost} open reports on this post` : ""}
+                      {!isCommentReport(r) && r.status === "open" && openOnPost > 1
+                        ? ` · ${openOnPost} open reports on this post`
+                        : ""}
                     </p>
                   </Td>
                   <Td>{userOf(r.reporterId)?.name ?? "Unknown"}</Td>
@@ -102,8 +144,17 @@ export default function ReportsSection({ reports, posts, users, onRemovePost, on
                   <Td>
                     {r.status === "open" ? (
                       <div className="flex flex-wrap gap-2">
-                        <Button small variant="dark" onClick={() => setConfirm({ type: "remove", report: r })}>
-                          Remove post
+                        <Button
+                          small
+                          variant="dark"
+                          onClick={() =>
+                            setConfirm({
+                              type: isCommentReport(r) ? "removeComment" : "remove",
+                              report: r,
+                            })
+                          }
+                        >
+                          {isCommentReport(r) ? "Remove comment" : "Remove post"}
                         </Button>
                         <Button small onClick={() => onDismiss(r.id)}>
                           Dismiss
@@ -131,13 +182,27 @@ export default function ReportsSection({ reports, posts, users, onRemovePost, on
 
       <ConfirmModal
         open={Boolean(confirm)}
-        title={confirm?.type === "remove" ? "Remove this post?" : "Block this author?"}
+        title={
+          confirm?.type === "remove"
+            ? "Remove this post?"
+            : confirm?.type === "removeComment"
+              ? "Remove this comment?"
+              : "Block this author?"
+        }
         message={
           confirm?.type === "remove"
             ? `The post by ${confirmAuthor} will disappear from the feed, and every open report on it will be marked resolved.`
-            : `${confirmAuthor} will no longer be able to log in or post. You can unblock them later from Users.`
+            : confirm?.type === "removeComment"
+              ? `The reported comment by ${confirmAuthor} will be deleted, and its open reports will be marked resolved.`
+              : `${confirmAuthor} will no longer be able to log in or post. You can unblock them later from Users.`
         }
-        confirmLabel={confirm?.type === "remove" ? "Remove post" : "Block author"}
+        confirmLabel={
+          confirm?.type === "remove"
+            ? "Remove post"
+            : confirm?.type === "removeComment"
+              ? "Remove comment"
+              : "Block author"
+        }
         onConfirm={runConfirmed}
         onCancel={() => setConfirm(null)}
       />

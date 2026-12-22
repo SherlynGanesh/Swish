@@ -7,6 +7,11 @@ import {
   getActivityLogs,
   getCollegeDetails,
   updateCollegeAddress,
+  getReports,
+  updateReportStatus,
+  removeReportedPost,
+  removeReportedComment,
+  getCollegePosts,
 } from "../controllers/adminController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -58,6 +63,46 @@ router.patch(
   protect,
   authorizeRoles("admin"),
   updateCollegeAddress
+);
+
+// Fetch reports for the college
+router.get(
+  "/reports",
+  protect,
+  authorizeRoles("admin"),
+  getReports
+);
+
+// Update report status (e.g., resolved, dismissed)
+router.patch(
+  "/reports/:id/status",
+  protect,
+  authorizeRoles("admin"),
+  updateReportStatus
+);
+
+// Remove a reported post
+router.delete(
+  "/posts/:postId",
+  protect,
+  authorizeRoles("admin"),
+  removeReportedPost
+);
+
+// Remove a reported comment
+router.delete(
+  "/comments/:commentId",
+  protect,
+  authorizeRoles("admin"),
+  removeReportedComment
+);
+
+// Fetch all posts for the college (for admin view)
+router.get(
+  "/posts",
+  protect,
+  authorizeRoles("admin"),
+  getCollegePosts
 );
 
 export default router;

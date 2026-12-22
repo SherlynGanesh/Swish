@@ -14,6 +14,8 @@ import {
 import { Comment } from "../models/commentModel.js";
 import { Like } from "../models/likeModel.js";
 import { getFollowCounts } from "../models/followModel.js";
+import { SavedPost } from "../models/savedPostModel.js";
+import { Report } from "../models/reportModel.js";
 
 // Upload image buffer to Cloudinary
 const uploadToCloudinary = (buffer) => {
@@ -175,10 +177,239 @@ const showTrendingHashtags = async (req, res) => {
   }
 };
 
+
+// Save a post
+const savePost = async (req, res) => {
+  try {
+    const { postId } = req.params;
+    const userId = req.user.id;
+
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return res.status(400).json({ message: "Invalid post ID" });
+    }
+
+    const post = await Post.findOne({
+      _id: postId,
+      postType: "home",
+    });
+
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    await SavedPost.updateOne(
+      { userId, postId },
+      { $setOnInsert: { userId, postId } },
+      { upsert: true }
+    );
+
+    res.status(200).json({ message: "Post saved successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Unsave a post
+const unsavePost = async (req, res) => {
+  try {
+    const { postId } = req.params;
+    const userId = req.user.id;
+
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return res.status(400).json({ message: "Invalid post ID" });
+    }
+
+    await SavedPost.deleteOne({ userId, postId });
+
+    res.status(200).json({ message: "Post removed from saved posts" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Get logged-in user's saved posts
+const getSavedPosts = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const savedPosts = await SavedPost.find({ userId })
+      .populate({
+        path: "postId",
+        match: { postType: "home" },
+        populate: {
+          path: "userId",
+          select: "fullName email department programme photoUrl username",
+        },
+      })
+      .sort({ createdAt: -1 });
+
+    const posts = savedPosts
+      .filter((saved) => saved.postId)
+      .map((saved) => ({
+        ...saved.postId.toObject(),
+        savedAt: saved.createdAt,
+      }));
+
+    res.status(200).json({ posts });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const reportPost = async (req, res) => {
+  try {
+    const { postId } = req.params;
+    const { reason } = req.body;
+    const reporterId = req.user.id;
+
+    // Validate post ID
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return res.status(400).json({
+        message: "Invalid post ID.",
+      });
+    }
+
+    // Validate report reason
+    if (!reason || !reason.trim()) {
+      return res.status(400).json({
+        message: "Please provide a reason for reporting.",
+      });
+    }
+
+    if (reason.trim().length > 500) {
+      return res.status(400).json({
+        message: "Reason cannot exceed 500 characters.",
+      });
+    }
+
+    // Fetch the post and its creator
+    const post = await Post.findOne({
+      _id: postId,
+      postType: "home",
+    }).populate("userId", "college role");
+
+    if (!post || !post.userId) {
+      return res.status(404).json({
+        message: "Post not found.",
+      });
+    }
+
+    // Prevent reporting your own post
+    if (post.userId._id.toString() === reporterId.toString()) {
+      return res.status(400).json({
+        message: "You cannot report your own post.",
+      });
+    }
+
+    // Prevent duplicate reports from the same user
+    const existingReport = await Report.findOne({
+      reportedBy: reporterId,
+      targetType: "post",
+      postId,
+    });
+
+    if (existingReport) {
+      return res.status(409).json({
+        message: "You have already reported this post.",
+      });
+    }
+
+    // Save the report under the post creator's college
+    await Report.create({
+      reportedBy: reporterId,
+      reportedUser: post.userId._id,
+      college: post.userId.college,
+      targetType: "post",
+      postId,
+      reason: reason.trim(),
+    });
+
+    res.status(201).json({
+      message: "Post reported successfully.",
+    });
+
+  } catch (error) {
+    console.error("Report post error:", error);
+
+    res.status(500).json({
+      message: "Unable to submit report.",
+    });
+  }
+};
+
+export const reportComment = async (req, res) => {
+  try {
+    const { commentId } = req.params;
+    const { reason } = req.body;
+    const reporterId = req.user.id;
+
+    if (!mongoose.Types.ObjectId.isValid(commentId)) {
+      return res.status(400).json({ message: "Invalid comment ID" });
+    }
+
+    if (!reason || !reason.trim() || reason.trim().length > 500) {
+      return res.status(400).json({
+        message: "Please provide a valid reason (maximum 500 characters).",
+      });
+    }
+
+    const comment = await Comment.findById(commentId)
+      .populate("userId", "college role");
+
+    if (!comment || !comment.userId) {
+      return res.status(404).json({ message: "Comment not found" });
+    }
+
+    const post = await Post.findById(comment.postId);
+
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    if (comment.userId._id.toString() === reporterId.toString()) {
+      return res.status(400).json({
+        message: "You cannot report your own comment.",
+      });
+    }
+
+    const existingReport = await Report.findOne({
+      reportedBy: reporterId,
+      targetType: "comment",
+      commentId,
+    });
+
+    if (existingReport) {
+      return res.status(409).json({
+        message: "You have already reported this comment.",
+      });
+    }
+
+    await Report.create({
+      reportedBy: reporterId,
+      reportedUser: comment.userId._id,
+      college: comment.userId.college,
+      targetType: "comment",
+      postId: comment.postId,
+      commentId,
+      reason: reason.trim(),
+    });
+
+    return res.status(201).json({
+      message: "Comment reported successfully.",
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 export {
   createPost,
   getHomeFeed,
   removePost,
   getHomeProfileCounts,
   showTrendingHashtags,
+  savePost,
+  unsavePost,
+  getSavedPosts,
+  reportPost,
 };

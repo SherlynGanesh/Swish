@@ -511,6 +511,7 @@ export const getHomeProfileCard = async (req, res) => {
       message: "Home profile card fetched successfully.",
       profile: {
         id: user._id,
+        role: user.role,
         fullName: user.fullName,
         username: user.username,
         department: user.department,

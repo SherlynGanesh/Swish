@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { Heart, MessageCircle, Image as ImageIcon } from "lucide-react";
-import { INK, CARD, HAIRLINE, PEACH, TINT, MUTED, SANS, SectionHeading, Button, Badge, ConfirmModal, SearchInput, FilterSelect, EmptyState, formatDate } from "./adminUi";
+import { Heart, MessageCircle } from "lucide-react";
+import { INK, CARD, HAIRLINE, TINT, MUTED, SANS, SectionHeading, Badge, SearchInput, FilterSelect, EmptyState, formatDate } from "./adminUi";
 
 const STATUS_OPTIONS = [
   { value: "live", label: "Live posts" },
-  { value: "removed", label: "Removed posts" },
   { value: "all", label: "All posts" },
 ];
 
@@ -12,9 +11,11 @@ export default function PostsSection({ posts, users, reports, onRemovePost }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("live");
   const [reportedOnly, setReportedOnly] = useState(false);
-  const [confirmPost, setConfirmPost] = useState(null);
 
-  const authorOf = (p) => users.find((u) => u.id === p.authorId);
+  const authorOf = (p) => ({
+    name: p.authorName || "Unknown",
+    department: p.authorDepartment || "",
+  });
   const openReports = (p) => reports.filter((r) => r.postId === p.id && r.status === "open").length;
 
   const q = query.trim().toLowerCase();
@@ -29,7 +30,10 @@ export default function PostsSection({ posts, users, reports, onRemovePost }) {
 
   return (
     <>
-      <SectionHeading title="Posts" subtitle="Everything posted in your college. Remove anything that breaks the rules." />
+      <SectionHeading
+        title="Posts"
+        subtitle="Everything posted in your college."
+      />
 
       <div className="flex flex-wrap items-center gap-3 mb-5">
         <div className="grow min-w-[200px] sm:max-w-xs">
@@ -57,25 +61,31 @@ export default function PostsSection({ posts, users, reports, onRemovePost }) {
               >
                 <header className="flex items-start justify-between gap-3 mb-3">
                   <div>
-                    <p className="text-[14.5px] font-medium">{author?.name ?? "Unknown"}</p>
+                    <p className="text-[14.5px] font-medium">{author.name}</p>
                     <p className="text-[12.5px]" style={{ color: MUTED }}>
-                      {author?.department} · {formatDate(p.date)}
+                      {author.department && `${author.department} · `}
+                      {formatDate(p.date)}
                     </p>
                   </div>
-                  {p.status === "removed" && <Badge tone="removed">Removed</Badge>}
+                  <Badge small variant="success">
+                    Live
+                  </Badge>
                 </header>
 
-                <p className="text-[14px] mb-3" style={p.status === "removed" ? { textDecoration: "line-through", color: MUTED } : undefined}>
+                <p className="text-[14px] mb-3">
                   {p.caption}
                 </p>
 
-                {p.hasImage && (
-                  <div
-                    className="h-24 mb-3 flex items-center justify-center gap-2 text-[13px]"
-                    style={{ backgroundColor: PEACH, borderRadius: "3px" }}
-                  >
-                    <ImageIcon size={16} aria-hidden="true" />
-                    Photo attached
+                {p.imageUrls?.length > 0 && (
+                  <div className="mb-3 grid grid-cols-2 gap-2">
+                    {p.imageUrls.map((url, index) => (
+                      <img
+                        key={index}
+                        src={url}
+                        alt={`Post image ${index + 1}`}
+                        className="w-full h-40 object-cover rounded"
+                      />
+                    ))}
                   </div>
                 )}
 
@@ -88,16 +98,11 @@ export default function PostsSection({ posts, users, reports, onRemovePost }) {
                       <MessageCircle size={14} aria-hidden="true" /> {p.comments}
                     </span>
                     {open > 0 && (
-                      <span className="px-2 py-0.5 text-[12px]" style={{ backgroundColor: TINT, border: `1px solid ${PEACH}`, borderRadius: "999px", color: INK }}>
+                      <span className="px-2 py-0.5 text-[12px]" style={{ backgroundColor: TINT, border: `1px solid ${HAIRLINE}`, borderRadius: "999px", color: INK }}>
                         {open} open report{open === 1 ? "" : "s"}
                       </span>
                     )}
                   </div>
-                  {p.status === "live" && (
-                    <Button small variant="dark" onClick={() => setConfirmPost(p)}>
-                      Remove post
-                    </Button>
-                  )}
                 </footer>
               </article>
             );
@@ -105,17 +110,7 @@ export default function PostsSection({ posts, users, reports, onRemovePost }) {
         </div>
       )}
 
-      <ConfirmModal
-        open={Boolean(confirmPost)}
-        title="Remove this post?"
-        message={`The post by ${confirmPost ? authorOf(confirmPost)?.name : ""} will disappear from the feed, and any open reports on it will be marked resolved.`}
-        confirmLabel="Remove post"
-        onConfirm={() => {
-          onRemovePost(confirmPost.id);
-          setConfirmPost(null);
-        }}
-        onCancel={() => setConfirmPost(null)}
-      />
+      
     </>
   );
 }

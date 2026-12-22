@@ -5,7 +5,12 @@ import {
     getHomeFeed,
     removePost,
     getHomeProfileCounts,
-    showTrendingHashtags
+    showTrendingHashtags,
+    savePost,
+    unsavePost,
+    getSavedPosts,
+    reportPost,
+    reportComment,
 } from "../controllers/postController.js";
 import protect from "../middleware/authMiddleware.js";
 
@@ -27,5 +32,20 @@ router.get("/profile-counts/:userId", protect, getHomeProfileCounts);
 
 // Get trending hashtags
 router.get("/trending", protect, showTrendingHashtags);
+
+// Save a post
+router.post("/:postId/save", protect, savePost);
+
+// Unsave a post
+router.delete("/:postId/save", protect, unsavePost);
+
+// Get saved posts
+router.get("/saved", protect, getSavedPosts);
+
+// Report a post
+router.post("/:postId/report", protect, reportPost);
+
+// Report a comment
+router.post("/comments/:commentId/report", protect, reportComment);
 
 export default router;
