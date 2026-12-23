@@ -1,6 +1,4 @@
-
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
-
 import Login from "./Login";
 import Register from "./Register";
 import HomePage from "./HomePage";
@@ -8,6 +6,7 @@ import ProfileSettingsDashboard from "./ProfileDashboard";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
 import AdminDashboard from "./AdminDashboard";
+import PublicStudentProfile from "./PublicStudentProfile";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -104,6 +103,15 @@ function App() {
               <ProfileSettingsDashboard />
             </ProtectedRoute>
           }
+        />
+
+        <Route
+          path="/student/:userId"
+          element={
+            <ProtectedRoute>
+            <PublicStudentProfile />
+            </ProtectedRoute>
+           }
         />
 
         <Route

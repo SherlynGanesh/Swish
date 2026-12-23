@@ -1,15 +1,14 @@
 
 import mongoose from "mongoose";
-
 import {
   followUser,
   unfollowUser,
   getSuggestedUsers,
   getFollowCounts,
 } from "../models/followModel.js";
-
 import { addNotification } from "../models/notificationModel.js";
 import User from "../models/User.js";
+import { Follow } from "../models/followModel.js";
 
 const addFollow = async (req, res) => {
   try {
@@ -102,9 +101,113 @@ const showFollowCounts = async (req, res) => {
   }
 };
 
+
+const showFollowers = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({
+        message: "Invalid user ID",
+      });
+    }
+
+    const followers = await Follow.find({
+      followingId: userId,
+    })
+      .populate(
+        "userId",
+        "fullName username photoUrl department programme year"
+      );
+
+    res.status(200).json({
+      followers: followers
+        .map((item) => item.userId)
+        .filter(Boolean),
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+
+const showFollowing = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({
+        message: "Invalid user ID",
+      });
+    }
+
+    const following = await Follow.find({
+      userId: userId,
+    })
+      .populate(
+        "followingId",
+        "fullName username photoUrl department programme year"
+      );
+
+    res.status(200).json({
+      following: following
+        .map((item) => item.followingId)
+        .filter(Boolean),
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+
+const showFollowStatus = async (req, res) => {
+  try {
+    const currentUserId = req.user.id;
+    const targetUserId = req.params.userId;
+
+    if (!mongoose.Types.ObjectId.isValid(targetUserId)) {
+      return res.status(400).json({
+        message: "Invalid user ID",
+      });
+    }
+
+    if (currentUserId.toString() === targetUserId.toString()) {
+      return res.status(200).json({
+        isFollowing: false,
+        isOwnProfile: true,
+      });
+    }
+
+    const isFollowing = await Follow.exists({
+      userId: currentUserId,
+      followingId: targetUserId,
+    });
+
+    return res.status(200).json({
+      isFollowing: Boolean(isFollowing),
+      isOwnProfile: false,
+    });
+
+  } catch (error) {
+    console.error("Follow status error:", error);
+
+    return res.status(500).json({
+      message: "Unable to check follow status",
+    });
+  }
+};
+
+
 export {
   addFollow,
   removeFollow,
   showSuggestedUsers,
   showFollowCounts,
+  showFollowers,
+  showFollowing,
+  showFollowStatus,
 };

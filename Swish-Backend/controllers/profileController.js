@@ -1,6 +1,8 @@
-
 import cloudinary from "../config/cloudinary.js";
+import mongoose from "mongoose";
 import User from "../models/User.js";
+import { Post } from "../models/postModel.js";
+import { Follow, getFollowCounts } from "../models/followModel.js";
 
 // Upload or replace the logged-in user's profile photo
 export const uploadProfilePhoto = async (req, res) => {
@@ -597,3 +599,128 @@ export const deactivateAccount = async (req, res) => {
     });
   }
 };
+
+export const getPublicProfile = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // 1. Validate student ID
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({
+        message: "Invalid user ID.",
+      });
+    }
+
+    // 2. Find student
+    const user = await User.findOne({
+      _id: userId,
+      status: "active",
+      isVerified: true,
+    }).select(
+      "fullName username department programme year bio photoUrl visibility college"
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        message: "Student not found.",
+      });
+    }
+
+    // 3. Check logged-in user
+    const currentUserId = req.user._id || req.user.id;
+
+    const isOwnProfile =
+      currentUserId.toString() === user._id.toString();
+
+    // 4. Check follow status
+    const isFollowing = isOwnProfile
+      ? false
+      : Boolean(
+          await Follow.exists({
+            userId: currentUserId,
+            followingId: user._id,
+          })
+        );
+
+    // 5. Respect profile visibility
+    if (!isOwnProfile && user.visibility === "private") {
+      return res.status(403).json({
+        message: "This student's profile is private.",
+      });
+    }
+
+    if (
+      !isOwnProfile &&
+      user.visibility === "followers" &&
+      !isFollowing
+    ) {
+      return res.status(403).json({
+        message: "Follow this student to view their profile.",
+      });
+    }
+
+    // 6. Fetch student's home posts
+    const posts = await Post.find({
+      userId: user._id,
+      postType: "home",
+    })
+      .sort({ createdAt: -1 })
+      .select(
+        "caption images imageUrl createdAt likesCount commentsCount"
+      )
+      .lean();
+
+    // 7. Get followers and following counts
+    const followCounts = await getFollowCounts(user._id);
+
+    // 8. Prepare post images
+    const formattedPosts = posts.map((post) => ({
+      ...post,
+
+      images: (post.images || [])
+        .map((image) => ({
+          imageUrl:
+            typeof image === "string"
+              ? image
+              : image?.imageUrl || "",
+        }))
+        .filter((image) => image.imageUrl),
+
+      imageUrl: post.imageUrl || null,
+    }));
+
+    // 9. Send complete profile information
+    return res.status(200).json({
+      message: "Profile fetched successfully.",
+
+      profile: {
+        id: user._id,
+        fullName: user.fullName,
+        username: user.username,
+        department: user.department,
+        programme: user.programme,
+        year: user.year,
+        bio: user.bio,
+        photoUrl: user.photoUrl,
+      },
+
+      stats: {
+        postsCount: posts.length,
+        followersCount: followCounts.followers,
+        followingCount: followCounts.following,
+      },
+
+      isFollowing,
+
+      posts: formattedPosts,
+    });
+
+  } catch (error) {
+    console.error("Public profile error:", error);
+
+    return res.status(500).json({
+      message: "Unable to fetch profile.",
+    });
+  }
+};
+

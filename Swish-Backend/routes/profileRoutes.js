@@ -3,7 +3,6 @@ import express from "express";
 
 import protect from "../middleware/authMiddleware.js";
 import upload from "../middleware/uploadMiddleware.js";
-
 import {
   uploadProfilePhoto,
   changePassword,
@@ -20,6 +19,7 @@ import {
   getMyData,
   deactivateAccount,
   getBlockedUsers,
+  getPublicProfile, // ADD THIS
 } from "../controllers/profileController.js";
 
 // Initialize router
@@ -129,6 +129,20 @@ router.patch(
   "/deactivate",
   protect,
   deactivateAccount
+);
+
+// View another student's profile
+router.get(
+  "/users/:userId",
+  protect,
+  getPublicProfile
+);
+
+// Get another user's public profile
+router.get(
+  "/public/:userId",
+  protect,
+  getPublicProfile
 );
 
 export default router;

@@ -530,11 +530,15 @@ const SCOPED_CSS = `
   cursor: pointer;
   background: var(--paper);
   color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 100px;
 }
 
-.swish-home .report-modal-actions button: last-child {
+.swish-home .report-modal-actions button:last-child {
   background: var(--clay);
   color: white;
+  border: 1px solid var(--clay);
 }
 
 .swish-home .report-modal-actions button:disabled {
@@ -591,6 +595,133 @@ const SCOPED_CSS = `
 .swish-home .comment-menu-dropdown button:hover {
   background: var(--paper);
 }
+
+.swish-home .follow-stat {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+.swish-home .follow-stat:hover b,
+.swish-home .follow-stat:hover span {
+  color: var(--violet);
+}
+
+
+.swish-home .follow-list-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(35, 25, 20, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.swish-home .follow-list-modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 75vh;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.swish-home .follow-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.swish-home .follow-list-header button {
+  border: none;
+  background: transparent;
+  font-size: 25px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.swish-home .follow-list-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.swish-home .follow-list-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.swish-home .follow-list-person small {
+  display: block;
+  color: var(--ink-soft);
+  margin-top: 3px;
+}
+
+.swish-home .follow-list-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--yellow);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+}
+
+.swish-home .clickable-profile {
+  cursor: pointer;
+}
+
+.swish-home button.s-name {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.swish-home .clickable-profile:hover {
+  opacity: 0.8;
+}
+
+.swish-home button.post-name {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.swish-home button.post-avatar {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
 `;
 
 export default function HomePage() {
@@ -619,6 +750,10 @@ export default function HomePage() {
   const fileInputRef = useRef(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [currentUserId, setCurrentUserId] = useState("");
+  const [showFollowList, setShowFollowList] = useState(false);
+  const [followListType, setFollowListType] = useState("followers");
+  const [followListUsers, setFollowListUsers] = useState([]);
+  const [followListLoading, setFollowListLoading] = useState(false);
   const [openPostMenu, setOpenPostMenu] = useState(null);
   const [deletingPostId, setDeletingPostId] = useState(null);
   const [reportPostId, setReportPostId] = useState(null);
@@ -642,7 +777,7 @@ export default function HomePage() {
     setTimeout(() => textareaRef.current?.focus(), 0);
   };
   const closeComposer = () => setComposerOpen(false);
-  // This page's post API currently requires both a caption and an image.
+  // Caption is required. Images are optional.
   const canPost = composerText.trim().length > 0;
 
   const handlePhotoChange = (e) => {
@@ -679,7 +814,56 @@ export default function HomePage() {
       sessionStorage.getItem("token")
     );
   };
+  
+  const normalizePost = (post) => {
+    const rawImages = Array.isArray(post.images)
+      ? post.images
+      : [];
 
+    const images = rawImages
+      .map((image) => {
+        if (typeof image === "string") {
+          return image;
+      }
+
+      return (
+        image?.imageUrl ||
+        image?.url ||
+        image?.secure_url ||
+        ""
+      );
+    })
+    .filter((url) => url && typeof url === "string");
+
+  if (images.length === 0 && post.imageUrl) {
+    images.push(post.imageUrl);
+  }
+
+  const author = post.userId || {};
+
+  return {
+    id: String(post._id || post.id || ""),
+
+    authorId: String(
+      author._id || author.id || ""
+    ),
+
+    authorName: author.fullName || "Student",
+
+    authorDept:
+      author.department || author.programme || "",
+
+    authorPhotoUrl: author.photoUrl || "",
+
+    caption: post.caption || "",
+
+    images,
+
+    likesCount: post.likesCount ?? 0,
+
+    comments: [],
+  };
+};
   // Use the same localStorage key that your teammate's login code writes.
   // The keys below are common possibilities; confirm the exact key with your teammate.
   useEffect(() => {
@@ -751,129 +935,212 @@ export default function HomePage() {
   const [posts, setPosts] = useState([]);
 
   const fetchPosts = async () => {
-    const token = getAuthToken();
+  const token = getAuthToken();
 
-    if (!token) {
-      console.warn("No login token found. Please log in before loading the feed.");
-      return;
-    }
+  if (!token) {
+    console.warn("No login token found.");
+    return;
+  }
 
-    try {
-      const response = await fetch("http://localhost:5000/api/posts/feed", {
-        method: "GET",
+  try {
+    const response = await fetch(
+      "http://localhost:5000/api/posts/feed",
+      {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || data.error || "Could not load posts.");
       }
+    );
 
-      const receivedPosts = Array.isArray(data) ? data : (data.posts || []);
+    const data = await response.json();
 
-      const currentUserId = localStorage.getItem("user")
-        ? JSON.parse(localStorage.getItem("user"))._id ||
-          JSON.parse(localStorage.getItem("user")).id
-        : null;
-      const mappedPosts = receivedPosts.map((post) => ({
-        id: post._id || post.id,
-        authorId: post.userId?._id || post.userId?.id,
-        authorName: post.userId?.fullName || "Student",
-        authorDept: post.userId?.department || post.userId?.programme || "",
-        authorPhotoUrl: post.userId?.photoUrl || "",
-        caption: post.caption || "",
-        images: post.images?.length
-          ? post.images.map((image) => image.imageUrl)
-          : post.imageUrl
-            ? [post.imageUrl]
-            : [],
-        likesCount: post.likesCount ?? 0,
-        comments: [],
-      }));
+    if (!response.ok) {
+      throw new Error(data.message || "Could not load posts.");
+    }
 
-      setPosts(mappedPosts);
+    const receivedPosts = Array.isArray(data)
+      ? data
+      : data.posts || [];
 
-      const likeStatuses = await Promise.all(
-        mappedPosts.map(async (post) => {
-          try {
-            const response = await fetch(
-              `http://localhost:5000/api/likes/${post.id}/status`,
-              {
-                headers: {
-                  Authorization: `Bearer ${token}`,
-                },
-              }
-            );
+    const mappedPosts = receivedPosts
+      .map(normalizePost)
+      .filter((post) => post.id);
 
-            if (!response.ok) return [post.id, false];
+    setPosts(mappedPosts);
 
-            const result = await response.json();
-            return [post.id, result.liked];
-          } catch {
+    const likeStatuses = await Promise.all(
+      mappedPosts.map(async (post) => {
+        try {
+          const likeResponse = await fetch(
+            `http://localhost:5000/api/likes/${post.id}/status`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+          if (!likeResponse.ok) {
             return [post.id, false];
           }
-        })
-      );
 
-      setLikedPosts(Object.fromEntries(likeStatuses));
-    } catch (error) {
-      console.error("Fetch posts error:", error);
-    }
-  };
+          const result = await likeResponse.json();
 
-  const toggleFollow = async (userId) => {
-    const token = getAuthToken();
-
-    if (!token) {
-      alert("Please log in again.");
-      return;
-    }
-
-    const user = suggestedUsers.find((u) => u.id === userId);
-
-    if (!user) return;
-
-    try {
-      setFollowLoading((prev) => ({
-        ...prev,
-        [userId]: true,
-      }));
-
-      const response = await fetch(
-        `http://localhost:5000/api/follows/${userId}`,
-        {
-          method: user.isFollowing ? "DELETE" : "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          return [post.id, Boolean(result.liked)];
+        } catch {
+          return [post.id, false];
         }
-      );
+      })
+    );
 
-      const data = await response.json();
+    setLikedPosts(Object.fromEntries(likeStatuses));
+  } catch (error) {
+    console.error("Fetch posts error:", error);
+  }
+};
 
-      if (!response.ok) {
-        throw new Error(data.message || "Could not update follow status.");
+const fetchProfileCounts = async () => {
+  const token = getAuthToken();
+
+  if (!token || !currentUserId) return;
+
+  try {
+    const response = await fetch(
+      `http://localhost:5000/api/posts/profile-counts/${currentUserId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
+    );
 
-      setSuggestedUsers((prev) =>
-        prev.map((u) =>
-          u.id === userId
-            ? { ...u, isFollowing: !u.isFollowing }
-            : u
-        )
-      );
-    } catch (error) {
-      alert(error.message);
-    } finally {
-      setFollowLoading((prev) => ({
-        ...prev,
-        [userId]: false,
-      }));
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not refresh profile counts.");
     }
-  };
+
+    setProfile((prev) => ({
+      ...prev,
+      postsCount: data.posts ?? 0,
+      followersCount: data.followers ?? 0,
+      followingCount: data.following ?? 0,
+    }));
+  } catch (error) {
+    console.error("Profile count error:", error);
+  }
+};
+
+
+const openFollowList = async (type) => {
+  const token = getAuthToken();
+
+  if (!token || !currentUserId) {
+    alert("Unable to load your followers or following.");
+    return;
+  }
+
+  try {
+    setFollowListType(type);
+    setShowFollowList(true);
+    setFollowListLoading(true);
+    setFollowListUsers([]);
+
+    const response = await fetch(
+      `http://localhost:5000/api/follows/${currentUserId}/${type}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to load users.");
+    }
+
+    const users = type === "followers"
+      ? data.followers || []
+      : data.following || [];
+
+    setFollowListUsers(
+      users.map((user) => ({
+        id: user._id || user.id,
+        name: user.fullName || "Student",
+        username: user.username || "",
+        department: user.department || user.programme || "",
+        photoUrl: user.photoUrl || "",
+      }))
+    );
+
+  } catch (error) {
+    console.error("Follow list error:", error);
+    alert(error.message);
+  } finally {
+    setFollowListLoading(false);
+  }
+};
+
+const toggleFollow = async (userId) => {
+  const token = getAuthToken();
+
+  if (!token) {
+    alert("Please log in again.");
+    return;
+  }
+
+  const user = suggestedUsers.find(
+    (u) => String(u.id) === String(userId)
+  );
+
+  if (!user) return;
+
+  try {
+    setFollowLoading((prev) => ({
+      ...prev,
+      [userId]: true,
+    }));
+
+    const response = await fetch(
+      `http://localhost:5000/api/follows/${userId}`,
+      {
+        method: user.isFollowing ? "DELETE" : "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Could not update follow status."
+      );
+    }
+
+    setSuggestedUsers((prev) =>
+      prev.map((u) =>
+        String(u.id) === String(userId)
+          ? { ...u, isFollowing: !u.isFollowing }
+          : u
+      )
+    );
+
+    // Refresh your own follower/following counts
+    await fetchProfileCounts();
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    setFollowLoading((prev) => ({
+      ...prev,
+      [userId]: false,
+    }));
+  }
+};
 
   const fetchSuggestedUsers = async () => {
     const token = getAuthToken();
@@ -903,7 +1170,7 @@ export default function HomePage() {
         name: user.fullName || "Student",
         department: user.department || user.programme || "",
         photoUrl: user.photoUrl || "",
-        isFollowing: false,
+        isFollowing: Boolean(user.isFollowing),
       }));
 
       setSuggestedUsers(users);
@@ -1042,10 +1309,20 @@ const markNotificationAsRead = async (notificationId) => {
       }
 
       setPosts((prevPosts) =>
-        prevPosts.filter((post) => post.id !== postId)
+        prevPosts.filter((post) => String(post.id) !== String(postId))
+      );
+
+      setSavedPosts((prevPosts) =>
+        prevPosts.filter((post) => String(post.id) !== String(postId))
+      );
+
+      setSavedPostIds((prev) =>
+        prev.filter((id) => String(id) !== String(postId))
       );
 
       setOpenPostMenu(null);
+
+      await fetchProfileCounts();
       alert("Post deleted successfully!");
     } catch (error) {
       alert(error.message);
@@ -1056,9 +1333,14 @@ const markNotificationAsRead = async (notificationId) => {
 
 
 const fetchSavedPosts = async () => {
-  try {
-    const token = getAuthToken();
+  const token = getAuthToken();
 
+  if (!token) {
+    console.warn("No login token found.");
+    return;
+  }
+
+  try {
     const response = await fetch(
       "http://localhost:5000/api/posts/saved",
       {
@@ -1071,33 +1353,19 @@ const fetchSavedPosts = async () => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Failed to fetch saved posts");
+      throw new Error(data.message || "Failed to fetch saved posts.");
     }
 
-    const receivedSavedPosts = data.posts || [];
+    const receivedSavedPosts = Array.isArray(data.posts)
+      ? data.posts
+      : [];
 
-    setSavedPostIds(
-      receivedSavedPosts.map((post) => post._id || post.id)
-    );
+    const mappedPosts = receivedSavedPosts
+      .map(normalizePost)
+      .filter((post) => post.id);
 
-    setSavedPosts(
-      receivedSavedPosts.map((post) => ({
-        id: post._id || post.id,
-        authorId: post.userId?._id || post.userId?.id,
-        authorName: post.userId?.fullName || "Student",
-        authorDept:
-          post.userId?.department || post.userId?.programme || "",
-        authorPhotoUrl: post.userId?.photoUrl || "",
-        caption: post.caption || "",
-        images: post.images?.length
-          ? post.images.map((image) => image.imageUrl)
-          : post.imageUrl
-            ? [post.imageUrl]
-            : [],
-        likesCount: post.likesCount ?? 0,
-        comments: [],
-      }))
-    );
+    setSavedPosts(mappedPosts);
+    setSavedPostIds(mappedPosts.map((post) => post.id));
   } catch (error) {
     console.error("Fetch saved posts error:", error);
   }
@@ -1106,19 +1374,31 @@ const fetchSavedPosts = async () => {
 useEffect(() => {
   if (showSavedPosts) {
     setActiveNav("saved");
-    fetchSavedPosts();
-  } else {
-    setActiveNav("home");
   }
+
+  fetchPosts();
+  fetchSavedPosts();
+  fetchSuggestedUsers();
+  fetchTrending();
+  fetchNotifications();
 }, []);
 
 const toggleSavePost = async (postId) => {
-  try {
-    const token = getAuthToken();
-    const isSaved = savedPostIds.includes(postId);
+  const token = getAuthToken();
 
+  if (!token) {
+    alert("Please log in again.");
+    return;
+  }
+
+  const normalizedId = String(postId);
+  const isSaved = savedPostIds.some(
+    (id) => String(id) === normalizedId
+  );
+
+  try {
     const response = await fetch(
-      `http://localhost:5000/api/posts/${postId}/save`,
+      `http://localhost:5000/api/posts/${normalizedId}/save`,
       {
         method: isSaved ? "DELETE" : "POST",
         headers: {
@@ -1130,22 +1410,24 @@ const toggleSavePost = async (postId) => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Failed to update saved post");
+      throw new Error(data.message || "Failed to update saved post.");
     }
 
-    setSavedPostIds((prev) =>
-      isSaved
-        ? prev.filter((id) => id !== postId)
-        : [...prev, postId]
-    );
     if (isSaved) {
-      setSavedPosts((prev) =>
-        prev.filter((post) => post.id !== postId)
+      setSavedPostIds((prev) =>
+        prev.filter((id) => String(id) !== normalizedId)
       );
+
+      setSavedPosts((prev) =>
+        prev.filter((post) => String(post.id) !== normalizedId)
+      );
+    } else {
+      await fetchSavedPosts();
     }
 
     setOpenPostMenu(null);
   } catch (error) {
+    console.error("Save post error:", error);
     alert(error.message);
   }
 };
@@ -1167,16 +1449,21 @@ const submitPostReport = async () => {
       setReportSubmitting(true);
 
       const response = await fetch(
-        `http://localhost:5000/api/posts/${reportPostId}/report`,
+       "http://localhost:5000/api/reports",
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ reason: reportReason }),
+          body: JSON.stringify({
+            targetType: "post",
+            targetId: reportPostId,
+            reason: reportReason,
+          }),
         }
       );
+
 
       const data = await response.json();
 
@@ -1212,16 +1499,21 @@ const submitPostReport = async () => {
       setCommentReportSubmitting(true);
 
       const response = await fetch(
-        `http://localhost:5000/api/posts/comments/${reportCommentId}/report`,
+        "http://localhost:5000/api/reports",
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ reason: commentReportReason }),
-        }
-      );
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          targetType: "comment",
+          targetId: reportCommentId,
+          reason: commentReportReason,
+        }),
+      }
+    );
+
 
       const data = await response.json();
 
@@ -1264,13 +1556,15 @@ const submitPostReport = async () => {
         throw new Error(data.message || "Failed to load comments");
       }
 
-      setPosts((prevPosts) =>
-        prevPosts.map((post) =>
-          post.id === postId
+      const updateComments = (previousPosts) =>
+        previousPosts.map((post) =>
+          String(post.id) === String(postId)
             ? { ...post, comments: data.comments || [] }
             : post
-        )
       );
+
+  setPosts(updateComments);
+  setSavedPosts(updateComments);
     } catch (error) {
       alert(error.message);
     } finally {
@@ -1321,75 +1615,76 @@ const submitPostReport = async () => {
     }
   };
 
-  useEffect(() => {
-    fetchPosts();
-    fetchSavedPosts();
-    fetchSuggestedUsers();
-    fetchTrending();
-    fetchNotifications();
-  }, []);
 
   const handlePostSubmit = async () => {
-    if (!canPost || isPosting) return;
+  if (!canPost || isPosting) return;
 
-    const token = getAuthToken();
+  const token = getAuthToken();
 
-    if (!token) {
-      alert("Please log in first. No authentication token was found.");
-      return;
-    }
+  if (!token) {
+    alert("Please log in first.");
+    return;
+  }
 
-    const imageFiles = Array.from(fileInputRef.current?.files || []);
+  const imageFiles = attachedPhoto || [];
 
-    if (imageFiles.length > 10) {
-      alert("You can upload a maximum of 10 images.");
-      return;
-    }
+  if (imageFiles.length > 10) {
+    alert("You can upload a maximum of 10 images.");
+    return;
+  }
 
-    try {
-      setIsPosting(true);
+  try {
+    setIsPosting(true);
 
-      const formData = new FormData();
-      formData.append("caption", composerText.trim());
+    const formData = new FormData();
 
-      imageFiles.forEach((file) => {
-        formData.append("images", file);
-      });
+    formData.append("caption", composerText.trim());
+    formData.append("postType", "home");
 
-      formData.append("postType", "home");
+    imageFiles.forEach((file) => {
+      formData.append("images", file);
+    });
 
-      const response = await fetch("http://localhost:5000/api/posts/create", {
+    const response = await fetch(
+      "http://localhost:5000/api/posts/create",
+      {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
         },
         body: formData,
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || data.error || "Post could not be created.");
       }
+    );
 
-      setComposerText("");
-      setAttachedPhoto(null);
-      setFeelingSelected(false);
-      setComposerOpen(false);
+    const data = await response.json();
 
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-
-      await fetchPosts();
-      alert("Your post has been published!");
-    } catch (error) {
-      console.error("Create post error:", error);
-      alert(error.message || "Something went wrong while posting.");
-    } finally {
-      setIsPosting(false);
+    if (!response.ok) {
+      throw new Error(
+        data.message || data.error || "Post could not be created."
+      );
     }
-  };
+
+    setComposerText("");
+    setAttachedPhoto(null);
+    setFeelingSelected(false);
+    setComposerOpen(false);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+
+    await fetchPosts();
+    await fetchProfileCounts();
+
+    alert("Your post has been published!");
+  } catch (error) {
+    console.error("Create post error:", error);
+    alert(error.message || "Something went wrong while posting.");
+  } finally {
+    setIsPosting(false);
+  }
+};
+
   const [suggestedUsers, setSuggestedUsers] = useState([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [followLoading, setFollowLoading] = useState({});
@@ -1430,9 +1725,9 @@ const submitPostReport = async () => {
         [id]: !isLiked,
       }));
 
-      setPosts((prev) =>
-        prev.map((post) =>
-          post.id === id
+      const updateLikes = (previousPosts) =>
+        previousPosts.map((post) =>
+          String(post.id) === String(id)
             ? {
                 ...post,
                 likesCount: Math.max(
@@ -1440,9 +1735,11 @@ const submitPostReport = async () => {
                   post.likesCount + (isLiked ? -1 : 1)
                 ),
               }
-            : post
-        )
+          : post
       );
+
+  setPosts(updateLikes);
+  setSavedPosts(updateLikes);
     } catch (error) {
       console.error("Like error:", error);
       alert(error.message);
@@ -1616,20 +1913,34 @@ const submitPostReport = async () => {
               {profile.bio || "Your bio will appear here."}
             </p>
 
-            <div className="profile-stats">
-              <div className="stat">
-                <b>{profile.postsCount ?? "—"}</b>
-                <span>Posts</span>
-              </div>
-              <div className="stat">
-                <b>{profile.followersCount ?? "—"}</b>
-                <span>Followers</span>
-              </div>
-              <div className="stat">
-                <b>{profile.followingCount ?? "—"}</b>
-                <span>Following</span>
-              </div>
-            </div>
+          
+            <div className="profile-stats"> 
+
+            <div className="stat">
+              <b>{profile.postsCount ?? "—"}</b>
+              <span>Posts</span>
+             </div>
+
+            <button
+              type="button"
+              className="stat follow-stat"
+              onClick={() => openFollowList("followers")}
+            >
+              <b>{profile.followersCount ?? "—"}</b>
+              <span>Followers</span>
+            </button>
+
+            <button
+              type="button"
+              className="stat follow-stat"
+              onClick={() => openFollowList("following")}
+            >
+              <b>{profile.followingCount ?? "—"}</b>
+              <span>Following</span>
+            </button>
+
+          </div>
+
 
             <button
               className="view-profile-btn"
@@ -1747,14 +2058,40 @@ const submitPostReport = async () => {
               (showSavedPosts ? savedPosts : posts).map((post) => (
                 <article key={post.id} className="post-card">
                   <div className="post-head">
-                    <div
-                      className="post-avatar"
-                      style={post.authorPhotoUrl ? { background: `url(${post.authorPhotoUrl}) center/cover` } : undefined}
+                    <button
+                      type="button"
+                      className="post-avatar clickable-profile"
+                      title={`View ${post.authorName}'s profile`}
+                      onClick={() => {
+                        if (post.authorId) {
+                          navigate(`/student/${post.authorId}`);
+                        }
+                      }}
+                      disabled={!post.authorId}
+                      style={
+                        post.authorPhotoUrl
+                          ? { background: `url(${post.authorPhotoUrl}) center/cover` }
+                          : undefined
+                      }
                     >
-                      {!post.authorPhotoUrl && post.authorName ? post.authorName.charAt(0).toUpperCase() : ""}
-                    </div>
+                      {!post.authorPhotoUrl && post.authorName
+                        ? post.authorName.charAt(0).toUpperCase()
+                        : ""}
+                    </button>
                     <div className="post-meta">
-                      <div className="post-name">{post.authorName}</div>
+                      <button
+                        type="button"
+                        className="post-name clickable-profile"
+                        onClick={() => {
+                          if (post.authorId) {
+                            navigate(`/student/${post.authorId}`);
+                          }
+                        }}
+                        disabled={!post.authorId}
+                      >
+                        {post.authorName}
+                      </button>
+
                       <div className="post-dept">{post.authorDept}</div>
                     </div>
                     <div className="post-menu-wrap">
@@ -1780,7 +2117,7 @@ const submitPostReport = async () => {
                               : "Save post"}
                           </button>
 
-                          {post.authorId !== currentUserId && (
+                          {String(post.authorId) !== String(currentUserId) && (
                             <button
                               type="button"
                               onClick={() => {
@@ -1793,7 +2130,7 @@ const submitPostReport = async () => {
                             </button>
                           )}
 
-                          {post.authorId === currentUserId && (
+                          {String(post.authorId) === String(currentUserId) && (
                             <button
                               type="button"
                               onClick={() => deletePost(post.id)}
@@ -1955,37 +2292,53 @@ const submitPostReport = async () => {
             ) : (
               suggestedUsers.map((u) => (
                 <div className="suggest-row" key={u.id}>
-                  <div
-                    className="s-avatar"
-                    style={
-                      u.photoUrl
-                        ? { background: `url(${u.photoUrl}) center/cover` }
-                        : undefined
-                    }
-                  >
-                    {!u.photoUrl && u.name
-                      ? u.name.charAt(0).toUpperCase()
-                      : ""}
-                  </div>
 
-                  <div className="s-meta">
-                    <div className="s-name">{u.name}</div>
-                    <div className="s-sub">{u.department}</div>
-                  </div>
+                {/* Student profile photo */}
+                <button
+                  type="button"
+                  className="s-avatar clickable-profile"
+                  onClick={() => navigate(`/student/${u.id}`)}
+                  style={
+                    u.photoUrl
+                      ? { background: `url(${u.photoUrl}) center/cover` }
+                      : undefined
+                  }
+                >
+                  {!u.photoUrl && u.name
+                    ? u.name.charAt(0).toUpperCase()
+                    : ""}
+                </button>
+
+                {/* Student name and department */}
+                <div className="s-meta">
 
                   <button
-                    className={`follow-btn${u.isFollowing ? " following" : ""}`}
-                    disabled={followLoading[u.id]}
-                    onClick={() => toggleFollow(u.id)}
+                    type="button"
+                    className="s-name clickable-profile"
+                    onClick={() => navigate(`/student/${u.id}`)}
                   >
-                    {followLoading[u.id]
-                      ? "Please wait..."
-                      : u.isFollowing
-                        ? "Following"
-                        : "Follow"}
+                    {u.name}
                   </button>
+
+                  <div className="s-sub">{u.department}</div>
+
                 </div>
-              ))
+
+                {/* Follow button */}
+                <button
+                  className={`follow-btn${u.isFollowing ? " following" : ""}`}
+                  onClick={() => toggleFollow(u.id)}
+                  disabled={followLoading[u.id]}
+                >
+                  {followLoading[u.id]
+                    ? "Please wait..."
+                    : u.isFollowing
+                      ? "Following"
+                      : "Follow"}
+                </button>
+
+              </div>
+            ))
             )}
           </div>
 
@@ -2019,6 +2372,70 @@ const submitPostReport = async () => {
 
 
         </div>
+
+
+        {showFollowList && (
+          <div className="follow-list-overlay">
+            <div className="follow-list-modal">
+
+              <div className="follow-list-header">
+                <h3>
+                  {followListType === "followers"
+                    ? "Followers"
+                    : "Following"}
+                </h3>
+
+                <button
+                  type="button"
+                  onClick={() => setShowFollowList(false)}
+                >
+                  ×
+                </button>
+              </div>
+
+              {followListLoading ? (
+                <p>Loading students...</p>
+              ) : followListUsers.length === 0 ? (
+                <p>No students found.</p>
+              ) : (
+                followListUsers.map((student) => (
+                  <div className="follow-list-row" key={student.id}>
+
+                    <button
+                      type="button"
+                      className="follow-list-person"
+                      onClick={() => {
+                        setShowFollowList(false);
+                        navigate(`/student/${student.id}`);
+                      }}
+                    >
+                      <div
+                        className="follow-list-avatar"
+                        style={
+                          student.photoUrl
+                            ? {
+                                backgroundImage: `url(${student.photoUrl})`,
+                              } 
+                            : undefined
+                          }
+                         >
+                          {!student.photoUrl &&
+                            student.name.charAt(0).toUpperCase()}
+                      </div>
+
+                      <div>
+                        <strong>{student.name}</strong>
+                        <small>{student.department}</small>
+                      </div>
+                    </button>     
+                  </div>
+                ))
+              )}
+
+            </div>
+          </div>
+        )}
+
 
         {selectedImage && (
           <div

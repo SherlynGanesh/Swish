@@ -21,6 +21,7 @@ import commentRoutes from "./routes/commentRoute.js";
 import likeRoutes from "./routes/likeRoute.js";
 import followRoutes from "./routes/followRoute.js";
 import notificationRoutes from "./routes/notificationRoute.js";
+import reportRoutes from "./routes/reportRoutes.js";
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use("/api/comments", commentRoutes);
 app.use("/api/likes", likeRoutes);
 app.use("/api/follows", followRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/reports", reportRoutes);
 
 app.get("/", (req, res) => {
   res.send("Swish Backend is running!");

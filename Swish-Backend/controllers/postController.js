@@ -17,55 +17,86 @@ import { getFollowCounts } from "../models/followModel.js";
 import { SavedPost } from "../models/savedPostModel.js";
 import { Report } from "../models/reportModel.js";
 
+
 // Upload image buffer to Cloudinary
 const uploadToCloudinary = (buffer) => {
   return new Promise((resolve, reject) => {
+    if (!buffer || !Buffer.isBuffer(buffer)) {
+      return reject(new Error("Invalid image buffer."));
+    }
+
     const stream = cloudinary.uploader.upload_stream(
-      { folder: "swish/posts" },
+      {
+        folder: "swish/posts",
+        resource_type: "image",
+      },
       (error, result) => {
-        if (error) reject(error);
-        else resolve(result);
+        if (error) {
+          return reject(error);
+        }
+
+        if (!result || !result.secure_url) {
+          return reject(new Error("Cloudinary did not return an image URL."));
+        }
+
+        resolve(result);
       }
     );
 
+    stream.on("error", reject);
     stream.end(buffer);
   });
 };
 
 // Create a new post
-
 const createPost = async (req, res) => {
+  const uploadedImages = [];
+
   try {
     const userId = req.user.id;
     const caption = req.body.caption || "";
     const postType = req.body.postType || "home";
     const files = req.files || [];
 
+    // Validate caption
     if (!caption.trim()) {
-      return res.status(400).json({ message: "Please enter a caption" });
+      return res.status(400).json({
+        message: "Please enter a caption.",
+      });
     }
 
+    // Validate post type
     if (!["home", "club"].includes(postType)) {
-      return res.status(400).json({ message: "Invalid post type" });
+      return res.status(400).json({
+        message: "Invalid post type.",
+      });
     }
 
+    // Validate number of images
     if (files.length > 10) {
-      return res.status(400).json({ message: "You can upload a maximum of 10 images" });
+      return res.status(400).json({
+        message: "You can upload a maximum of 10 images.",
+      });
     }
 
-    const uploadedImages = await Promise.all(
-      files.map(async (file) => {
-        const result = await uploadToCloudinary(file.buffer);
+    // Upload images to Cloudinary one by one
+    for (const file of files) {
+      if (!file.buffer || !Buffer.isBuffer(file.buffer)) {
+        throw new Error("Image file is missing or invalid.");
+      }
 
-        return {
-          imageUrl: result.secure_url,
-          imagePublicId: result.public_id,
-        };
-      })
-    );
+      const result = await uploadToCloudinary(file.buffer);
 
+      uploadedImages.push({
+        imageUrl: result.secure_url,
+        imagePublicId: result.public_id,
+      });
+    }
+
+    // Extract hashtags
     const hashtags = caption.match(/#[a-zA-Z0-9_]+/g) || [];
 
+    // Prepare post data
     const postData = {
       userId,
       imageUrl: null,
@@ -76,22 +107,49 @@ const createPost = async (req, res) => {
       postType,
     };
 
+    // Save post in MongoDB
     const newPost = await addPost(postData);
 
-    res.status(201).json({
-      message: "Post created successfully",
+    return res.status(201).json({
+      message: "Post created successfully.",
       post: newPost,
     });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("CREATE POST ERROR:", {
+      message: error.message,
+      http_code: error.http_code,
+      name: error.name,
+      error: error.error,
+    });
+
+    // Remove uploaded images if post creation fails
+    if (uploadedImages.length > 0) {
+      try {
+        await Promise.all(
+          uploadedImages.map((image) =>
+            cloudinary.uploader.destroy(image.imagePublicId)
+          )
+        );
+      } catch (cleanupError) {
+        console.error(
+          "CLOUDINARY CLEANUP ERROR:",
+          cleanupError.message
+        );
+      }
+    }
+
+    return res.status(500).json({
+      message: error.message || "Failed to create post.",
+    });
   }
 };
-
 
 // Display Home feed
 const getHomeFeed = async (req, res) => {
   try {
     const posts = await getAllPosts();
+
     res.status(200).json({ posts });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -105,7 +163,9 @@ const removePost = async (req, res) => {
     const userId = req.user.id;
 
     if (!mongoose.Types.ObjectId.isValid(postId)) {
-      return res.status(400).json({ message: "Invalid post ID" });
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
     }
 
     const post = await Post.findOne({ _id: postId, userId });
@@ -123,25 +183,31 @@ const removePost = async (req, res) => {
       Comment.deleteMany({ postId }),
     ]);
 
-    // Delete all images from new multiple-image posts
+    // Delete multiple images from Cloudinary
     if (post.images?.length) {
-        await Promise.all(
-            post.images.map((image) =>
-            image.imagePublicId
-                ? cloudinary.uploader.destroy(image.imagePublicId)
-                : Promise.resolve()
-            )
-        );
+      await Promise.all(
+        post.images.map((image) =>
+          image.imagePublicId
+            ? cloudinary.uploader.destroy(image.imagePublicId)
+            : Promise.resolve()
+        )
+      );
     }
 
     // Support older single-image posts
     if (post.imagePublicId) {
-        await cloudinary.uploader.destroy(post.imagePublicId);
+      await cloudinary.uploader.destroy(post.imagePublicId);
     }
 
-    res.status(200).json({ message: "Post deleted successfully" });
+    res.status(200).json({
+      message: "Post deleted successfully",
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("DELETE POST ERROR:", error);
+
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
@@ -151,7 +217,9 @@ const getHomeProfileCounts = async (req, res) => {
     const { userId } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
+      return res.status(400).json({
+        message: "Invalid user ID",
+      });
     }
 
     const posts = await getPostCount(userId);
@@ -163,7 +231,9 @@ const getHomeProfileCounts = async (req, res) => {
       following: followCounts.following,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
@@ -171,12 +241,14 @@ const getHomeProfileCounts = async (req, res) => {
 const showTrendingHashtags = async (req, res) => {
   try {
     const hashtags = await getTrendingHashtags();
+
     res.status(200).json({ hashtags });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
-
 
 // Save a post
 const savePost = async (req, res) => {
@@ -185,7 +257,9 @@ const savePost = async (req, res) => {
     const userId = req.user.id;
 
     if (!mongoose.Types.ObjectId.isValid(postId)) {
-      return res.status(400).json({ message: "Invalid post ID" });
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
     }
 
     const post = await Post.findOne({
@@ -194,7 +268,9 @@ const savePost = async (req, res) => {
     });
 
     if (!post) {
-      return res.status(404).json({ message: "Post not found" });
+      return res.status(404).json({
+        message: "Post not found",
+      });
     }
 
     await SavedPost.updateOne(
@@ -203,9 +279,13 @@ const savePost = async (req, res) => {
       { upsert: true }
     );
 
-    res.status(200).json({ message: "Post saved successfully" });
+    res.status(200).json({
+      message: "Post saved successfully",
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
@@ -216,14 +296,20 @@ const unsavePost = async (req, res) => {
     const userId = req.user.id;
 
     if (!mongoose.Types.ObjectId.isValid(postId)) {
-      return res.status(400).json({ message: "Invalid post ID" });
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
     }
 
     await SavedPost.deleteOne({ userId, postId });
 
-    res.status(200).json({ message: "Post removed from saved posts" });
+    res.status(200).json({
+      message: "Post removed from saved posts",
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
@@ -244,32 +330,55 @@ const getSavedPosts = async (req, res) => {
       .sort({ createdAt: -1 });
 
     const posts = savedPosts
-      .filter((saved) => saved.postId)
-      .map((saved) => ({
-        ...saved.postId.toObject(),
-        savedAt: saved.createdAt,
-      }));
+      .filter((saved) => saved.postId && saved.postId.userId)
+      .map((saved) => {
+        const post = saved.postId.toObject();
 
-    res.status(200).json({ posts });
+        return {
+          ...post,
+          savedAt: saved.createdAt,
+          images: (post.images || [])
+            .map((image) => ({
+              imageUrl:
+                typeof image === "string"
+                  ? image
+                  : image?.imageUrl || image?.url || image?.secure_url || "",
+              imagePublicId:
+                typeof image === "object"
+                  ? image.imagePublicId || image.public_id || null
+                  : null,
+            }))
+            .filter((image) => image.imageUrl),
+        };
+      });
+
+    return res.status(200).json({
+      success: true,
+      posts,
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("GET SAVED POSTS ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Unable to fetch saved posts.",
+    });
   }
 };
 
+// Report a post
 const reportPost = async (req, res) => {
   try {
     const { postId } = req.params;
     const { reason } = req.body;
     const reporterId = req.user.id;
 
-    // Validate post ID
     if (!mongoose.Types.ObjectId.isValid(postId)) {
       return res.status(400).json({
         message: "Invalid post ID.",
       });
     }
 
-    // Validate report reason
     if (!reason || !reason.trim()) {
       return res.status(400).json({
         message: "Please provide a reason for reporting.",
@@ -282,7 +391,6 @@ const reportPost = async (req, res) => {
       });
     }
 
-    // Fetch the post and its creator
     const post = await Post.findOne({
       _id: postId,
       postType: "home",
@@ -301,7 +409,7 @@ const reportPost = async (req, res) => {
       });
     }
 
-    // Prevent duplicate reports from the same user
+    // Prevent duplicate reports
     const existingReport = await Report.findOne({
       reportedBy: reporterId,
       targetType: "post",
@@ -314,7 +422,6 @@ const reportPost = async (req, res) => {
       });
     }
 
-    // Save the report under the post creator's college
     await Report.create({
       reportedBy: reporterId,
       reportedUser: post.userId._id,
@@ -327,9 +434,8 @@ const reportPost = async (req, res) => {
     res.status(201).json({
       message: "Post reported successfully.",
     });
-
   } catch (error) {
-    console.error("Report post error:", error);
+    console.error("REPORT POST ERROR:", error);
 
     res.status(500).json({
       message: "Unable to submit report.",
@@ -337,14 +443,17 @@ const reportPost = async (req, res) => {
   }
 };
 
-export const reportComment = async (req, res) => {
+// Report a comment
+const reportComment = async (req, res) => {
   try {
     const { commentId } = req.params;
     const { reason } = req.body;
     const reporterId = req.user.id;
 
     if (!mongoose.Types.ObjectId.isValid(commentId)) {
-      return res.status(400).json({ message: "Invalid comment ID" });
+      return res.status(400).json({
+        message: "Invalid comment ID",
+      });
     }
 
     if (!reason || !reason.trim() || reason.trim().length > 500) {
@@ -357,21 +466,27 @@ export const reportComment = async (req, res) => {
       .populate("userId", "college role");
 
     if (!comment || !comment.userId) {
-      return res.status(404).json({ message: "Comment not found" });
+      return res.status(404).json({
+        message: "Comment not found",
+      });
     }
 
     const post = await Post.findById(comment.postId);
 
     if (!post) {
-      return res.status(404).json({ message: "Post not found" });
+      return res.status(404).json({
+        message: "Post not found",
+      });
     }
 
+    // Prevent reporting your own comment
     if (comment.userId._id.toString() === reporterId.toString()) {
       return res.status(400).json({
         message: "You cannot report your own comment.",
       });
     }
 
+    // Prevent duplicate reports
     const existingReport = await Report.findOne({
       reportedBy: reporterId,
       targetType: "comment",
@@ -398,10 +513,15 @@ export const reportComment = async (req, res) => {
       message: "Comment reported successfully.",
     });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    console.error("REPORT COMMENT ERROR:", error);
+
+    return res.status(500).json({
+      message: error.message || "Unable to submit comment report.",
+    });
   }
 };
 
+// Export all controller functions
 export {
   createPost,
   getHomeFeed,
@@ -412,4 +532,5 @@ export {
   unsavePost,
   getSavedPosts,
   reportPost,
+  reportComment,
 };
