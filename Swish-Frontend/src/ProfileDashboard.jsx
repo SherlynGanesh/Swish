@@ -257,6 +257,15 @@ export default function ProfileSettingsDashboard() {
   const navigate = useNavigate();
   const photoInputRef = useRef(null);
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+
+    navigate("/login", { replace: true });
+  };
+
   const [activeTab, setActiveTab] = useState("profile");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1936,6 +1945,41 @@ export default function ProfileSettingsDashboard() {
                     {deactivating
                       ? "Deactivating..."
                       : "Deactivate my account"}
+                  </button>
+                </div>
+                                <div
+                  className="mt-7 pt-5"
+                  style={{ borderTop: `1px solid ${hairline}` }}
+                >
+                  <div
+                    className="text-[15px] mb-1"
+                    style={{
+                      color: inkText,
+                      fontFamily: "Inter, sans-serif",
+                    }}
+                  >
+                    Logout
+                  </div>
+
+                  <p
+                    className="text-[13px] opacity-60 mb-3"
+                    style={{ color: inkText }}
+                  >
+                    Sign out of your Swish account.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="px-3 py-2 text-[14px]"
+                    style={{
+                      border: "1px solid #A33B2C",
+                      borderRadius: "3px",
+                      color: "#A33B2C",
+                      fontFamily: "Inter, sans-serif",
+                    }}
+                  >
+                    Logout
                   </button>
                 </div>
               </>

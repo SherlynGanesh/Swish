@@ -519,8 +519,10 @@ const SCOPED_CSS = `
 .swish-home .report-modal-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 10px;
   margin-top: 20px;
+  width: 100%;
 }
 
 .swish-home .report-modal-actions button {
@@ -536,9 +538,9 @@ const SCOPED_CSS = `
 }
 
 .swish-home .report-modal-actions button:last-child {
-  background: var(--clay);
+  background: #A9604B;
   color: white;
-  border: 1px solid var(--clay);
+  border: 1px solid #A9604B;
 }
 
 .swish-home .report-modal-actions button:disabled {
@@ -722,6 +724,23 @@ const SCOPED_CSS = `
   cursor: pointer;
 }
 
+.swish-home .report-modal textarea {
+  width: 100%;
+  padding: 11px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+
+.swish-home .report-modal textarea:focus {
+  border-color: #A9604B;
+}
 `;
 
 export default function HomePage() {
@@ -758,6 +777,8 @@ export default function HomePage() {
   const [deletingPostId, setDeletingPostId] = useState(null);
   const [reportPostId, setReportPostId] = useState(null);
   const [reportReason, setReportReason] = useState("");
+  const [showCustomReason, setShowCustomReason] = useState(false);
+  const [customReason, setCustomReason] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [savedPostIds, setSavedPostIds] = useState([]);
   const [savedPosts, setSavedPosts] = useState([]);
@@ -1432,8 +1453,8 @@ const toggleSavePost = async (postId) => {
   }
 };
 
-const submitPostReport = async () => {
-    if (!reportReason.trim()) {
+const submitPostReport = async (finalReason = reportReason) => {
+    if (!finalReason.trim()) {
       alert("Please select a reason for reporting.");
       return;
     }
@@ -1459,7 +1480,7 @@ const submitPostReport = async () => {
           body: JSON.stringify({
             targetType: "post",
             targetId: reportPostId,
-            reason: reportReason,
+            reason: finalReason,
           }),
         }
       );
@@ -1474,6 +1495,8 @@ const submitPostReport = async () => {
       alert("Post reported successfully.");
       setReportPostId(null);
       setReportReason("");
+      setShowCustomReason(false);
+      setCustomReason("");
       setOpenPostMenu(null);
     } catch (error) {
       alert(error.message);
@@ -2123,6 +2146,8 @@ const submitPostReport = async () => {
                               onClick={() => {
                                 setReportPostId(post.id);
                                 setReportReason("");
+                                setShowCustomReason(false);
+                                setCustomReason("");
                                 setOpenPostMenu(null);
                               }}
                             >
@@ -2489,25 +2514,53 @@ const submitPostReport = async () => {
           </div>
         )}
 
-        {/* Report Post Modal */}
+        {/* Report Post Model */}
         {reportPostId && (
           <div className="report-modal-overlay">
             <div className="report-modal">
               <h3>Report Post</h3>
               <p>Why are you reporting this post?</p>
 
-              <select
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-              >
-                <option value="">Select a reason</option>
-                <option value="Inappropriate content">Inappropriate content</option>
-                <option value="Harassment or bullying">Harassment or bullying</option>
-                <option value="Hate speech">Hate speech</option>
-                <option value="Spam or misleading content">Spam or misleading content</option>
-                <option value="False information">False information</option>
-                <option value="Other">Other</option>
-              </select>
+              {showCustomReason ? (
+                <textarea
+                  value={customReason}
+                  onChange={(e) => setCustomReason(e.target.value)}
+                  placeholder="Please specify your reason..."
+                  rows={3}
+                  autoFocus
+                />
+              ) : (
+                <select
+                  value={reportReason}
+                  onChange={(e) => {
+                    const value = e.target.value;
+
+                    if (value === "Other") {
+                      setShowCustomReason(true);
+                      setCustomReason("");
+                      setReportReason("");
+                    } else {
+                      setReportReason(value);
+                    }
+                  }}
+                >
+                  <option value="">Select a reason</option>
+                  <option value="Inappropriate content">
+                    Inappropriate content
+                  </option>
+                  <option value="Harassment or bullying">
+                    Harassment or bullying
+                  </option>
+                  <option value="Hate speech">Hate speech</option>
+                  <option value="Spam or misleading content">
+                    Spam or misleading content
+                  </option>
+                  <option value="False information">
+                    False information
+                  </option>
+                  <option value="Other">Other</option>
+                </select>
+              )}
 
               <div className="report-modal-actions">
                 <button
@@ -2515,6 +2568,8 @@ const submitPostReport = async () => {
                   onClick={() => {
                     setReportPostId(null);
                     setReportReason("");
+                    setShowCustomReason(false);
+                    setCustomReason("");
                   }}
                   disabled={reportSubmitting}
                 >
@@ -2523,8 +2578,15 @@ const submitPostReport = async () => {
 
                 <button
                   type="button"
-                  onClick={submitPostReport}
-                  disabled={!reportReason || reportSubmitting}
+                  onClick={() => {
+                    submitPostReport(
+                      showCustomReason ? customReason.trim() : reportReason
+                    );
+                  }}
+                  disabled={
+                    !(showCustomReason ? customReason.trim() : reportReason) ||
+                    reportSubmitting
+                  }
                 >
                   {reportSubmitting ? "Submitting..." : "Submit Report"}
                 </button>

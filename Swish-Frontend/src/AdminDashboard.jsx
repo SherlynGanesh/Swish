@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LayoutDashboard, Flag, Users, FileText, Building2, ScrollText } from "lucide-react";
+import { LayoutDashboard, Flag, Users, FileText, Building2, ScrollText, LogOut } from "lucide-react";
 
 import { INK, PAPER, CARD, HAIRLINE, CLAY, PEACH, SANS, SERIF, Button } from "./admin/adminUi";
 import { ADMIN, INITIAL_COLLEGE, INITIAL_USERS, INITIAL_POSTS, INITIAL_REPORTS, INITIAL_LOGS } from "./admin/adminData";
@@ -32,6 +32,14 @@ const SECTIONS = [
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+
+    navigate("/login", { replace: true });
+  };
   const [active, setActive] = useState("overview");
 
   const [overview, setOverview] = useState(null);
@@ -520,6 +528,14 @@ export default function AdminDashboard() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 md:mt-6"
+            >
+              <LogOut size={18} />
+              Logout
+            </button>
           </nav>
 
           <main className="p-5 sm:p-7 min-w-0" style={{ backgroundColor: CARD, border: `1px solid ${HAIRLINE}`, borderRadius: "4px" }}>
