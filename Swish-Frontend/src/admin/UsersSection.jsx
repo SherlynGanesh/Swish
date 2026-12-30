@@ -5,6 +5,7 @@ const ROLE_OPTIONS = [
   { value: "all", label: "All roles" },
   { value: "student", label: "Students" },
   { value: "faculty", label: "Faculty" },
+  { value: "club", label: "Club / Organization" },
 ];
 const STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
@@ -28,7 +29,25 @@ export default function UsersSection({ users, posts, reports, onBlock, onUnblock
   const [status, setStatus] = useState("all");
   const [department, setDepartment] = useState("all");
   const [viewing, setViewing] = useState(null);
+  const [detailData, setDetailData] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
   const [confirm, setConfirm] = useState(null); // { type: "block" | "remove", user }
+
+  const openUserDetails = async (user) => {
+    setViewing(user);
+    setDetailData(null);
+    setDetailsError("");
+    setDetailsLoading(true);
+    try {
+      const token = localStorage.getItem("token") || sessionStorage.getItem("token") || "";
+      const response = await fetch(`http://localhost:5000/api/admin/users/${user.id}/details`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Unable to load user details.");
+      setDetailData(data);
+    } catch (error) { setDetailsError(error.message); }
+    finally { setDetailsLoading(false); }
+  };
 
   const departmentOptions = useMemo(
     () => [{ value: "all", label: "All departments" }, ...[...new Set(users.map((u) => u.department))].sort().map((d) => ({ value: d, label: d }))],
@@ -41,7 +60,7 @@ export default function UsersSection({ users, posts, reports, onBlock, onUnblock
       (role === "all" || u.role === role) &&
       (status === "all" || u.status === status) &&
       (department === "all" || u.department === department) &&
-      (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+      (!q || (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q))
   );
 
   const runConfirmed = () => {
@@ -51,13 +70,13 @@ export default function UsersSection({ users, posts, reports, onBlock, onUnblock
     setConfirm(null);
   };
 
-  const postCount = (id) => posts.filter((p) => p.authorId === id && p.status === "live").length;
+  const postCount = (id) => users.find((user) => user.id === id)?.postsCount ?? posts.filter((p) => p.authorId === id && p.status === "live").length;
   const reportsAgainst = (id) =>
     reports.filter((r) => posts.find((p) => p.id === r.postId)?.authorId === id).length;
 
   return (
     <>
-      <SectionHeading title="Users" subtitle="Students and faculty of your college." />
+      <SectionHeading title="Users" subtitle="Students, faculty and clubs / organizations of your college." />
 
       <div className="flex flex-wrap gap-3 mb-5">
         <div className="grow min-w-[200px] sm:max-w-xs">
@@ -90,6 +109,7 @@ export default function UsersSection({ users, posts, reports, onBlock, onUnblock
                   <p className="font-medium">{u.name}</p>
                   <p className="text-[12.5px]" style={{ color: MUTED }}>
                     {u.email}
+                    {u.username ? ` · ${u.username}` : ""}
                   </p>
                 </Td>
                 <Td>
@@ -103,7 +123,7 @@ export default function UsersSection({ users, posts, reports, onBlock, onUnblock
                 <Td className="whitespace-nowrap">{formatDate(u.joined)}</Td>
                 <Td>
                   <div className="flex flex-wrap gap-2">
-                    <Button small onClick={() => setViewing(u)}>
+                    <Button small onClick={() => openUserDetails(u)}>
                       View
                     </Button>
                     {u.status === "active" && (
@@ -135,11 +155,40 @@ export default function UsersSection({ users, posts, reports, onBlock, onUnblock
             <DetailRow label="Email">{viewing.email}</DetailRow>
             <DetailRow label="Role">{viewing.role}</DetailRow>
             <DetailRow label="Department">{viewing.department}</DetailRow>
-            <DetailRow label={viewing.role === "student" ? "Year" : "Designation"}>{viewing.detail}</DetailRow>
+            <DetailRow label={viewing.role === "student" ? "Year" : viewing.role === "faculty" ? "Designation" : "Organization details"}>{viewing.detail}</DetailRow>
             <DetailRow label="Status">{viewing.status}</DetailRow>
             <DetailRow label="Joined">{formatDate(viewing.joined)}</DetailRow>
             <DetailRow label="Live posts">{postCount(viewing.id)}</DetailRow>
             <DetailRow label="Reports against their posts">{reportsAgainst(viewing.id)}</DetailRow>
+            {detailsLoading && <p className="py-3 text-sm" style={{ color: MUTED }}>Loading posts and events…</p>}
+            {detailsError && <p className="py-3 text-sm" style={{ color: "#B42318" }}>{detailsError}</p>}
+            {detailData && (
+              <>
+                <div className="mt-4">
+                  <h3 className="mb-2 text-sm font-semibold">Posts ({detailData.posts?.length || 0})</h3>
+                  {!detailData.posts?.length ? <p className="text-sm" style={{ color: MUTED }}>No posts found.</p> : detailData.posts.map((post) => (
+                    <div key={post.id} className="mb-2 rounded-lg border p-3" style={{ borderColor: "#EADBCF" }}>
+                      <div className="mb-1 flex flex-wrap justify-between gap-2 text-xs" style={{ color: MUTED }}><span>{post.type === "club" ? `Club post${post.club ? ` · ${post.club}` : ""}` : "Home post"}</span><span>{formatDate(post.createdAt)}</span></div>
+                      <p className="whitespace-pre-wrap text-sm">{post.content || "(No caption)"}</p>
+                      {post.imageUrl && <a className="mt-1 inline-block text-xs underline" href={post.imageUrl} target="_blank" rel="noreferrer">View image</a>}
+                      <p className="mt-1 text-xs" style={{ color: MUTED }}>{post.likesCount} likes · {post.commentsCount} comments</p>
+                    </div>
+                  ))}
+                </div>
+                {viewing.role === "club" && <div className="mt-4">
+                  <h3 className="mb-2 text-sm font-semibold">Club events ({detailData.events?.length || 0})</h3>
+                  {!detailData.events?.length ? <p className="text-sm" style={{ color: MUTED }}>No events found for this club.</p> : detailData.events.map((event) => (
+                    <div key={event.id} className="mb-2 rounded-lg border p-3" style={{ borderColor: "#EADBCF" }}>
+                      <div className="mb-1 flex flex-wrap justify-between gap-2"><strong className="text-sm">{event.title}</strong><span className="text-xs" style={{ color: MUTED }}>{event.status}</span></div>
+                      <p className="text-xs" style={{ color: MUTED }}>{event.category} · {event.venue} · {formatDate(event.startAt)}</p>
+                      <p className="mt-1 text-sm">{event.description}</p>
+                      {event.coverImageUrl && <a className="mt-1 inline-block text-xs underline" href={event.coverImageUrl} target="_blank" rel="noreferrer">View cover</a>}
+                      {event.rulebookUrl && <a className="ml-3 mt-1 inline-block text-xs underline" href={event.rulebookUrl} target="_blank" rel="noreferrer">View rulebook</a>}
+                    </div>
+                  ))}
+                </div>}
+              </>
+            )}
           </>
         )}
       </Modal>

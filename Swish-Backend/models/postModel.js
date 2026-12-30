@@ -31,6 +31,7 @@ const postSchema = new mongoose.Schema(
             ],
             default: [],
     },
+    documents: { type: [{ fileName: { type: String, required: true }, fileUrl: { type: String, required: true }, publicId: { type: String, default: null } }], default: [] },
     caption: {
       type: String,
       required: true,

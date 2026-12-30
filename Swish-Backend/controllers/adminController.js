@@ -9,67 +9,55 @@ import cloudinary from "../config/cloudinary.js";
 import { Like } from "../models/likeModel.js";
 import { Comment } from "../models/commentModel.js";
 import { SavedPost } from "../models/savedPostModel.js";
+import ClubPost from "../models/ClubPost.js";
+import Event from "../models/Event.js";
+import Club from "../models/Club.js";
 
 export const getOverview = async (req, res) => {
   try {
     const collegeId = req.user.college;
-
-    const livePosts = await Post.countDocuments({
-      postType: "home",
-      userId: {
-        $in: await User.find({ college: collegeId }).distinct("_id"),
-      },
-    });
-
-    const openReports = await Report.countDocuments({
-      college: collegeId,
-      status: "pending",
-    });
-
-    const latestReports = await Report.find({
-      college: collegeId,
-    })
-      .populate("reportedBy", "fullName")
-      .populate("reportedUser", "fullName")
-      .sort({ createdAt: -1 })
-      .limit(5);
-
-    // Fetch active and blocked users from this college.
     const people = await User.find({
       college: collegeId,
-      role: { $in: ["student", "faculty"] },
-      status: { $in: ["active", "blocked"] },
+      role: { $in: ["student", "faculty", "club"] },
+      status: { $ne: "removed" },
       isVerified: true,
     }).select("role status createdAt");
 
-    const students = people.filter(
-      (user) => user.role === "student"
-    ).length;
+    const userIds = people.map((user) => user._id);
+    const allCollegeUserIds = await User.find({ college: collegeId }).distinct("_id");
+    const reportScope = {
+      $or: [
+        { college: collegeId },
+        { reportedBy: { $in: allCollegeUserIds } },
+        { reportedUser: { $in: allCollegeUserIds } },
+      ],
+    };
+    const [homePosts, clubPosts, openReports, latestReports] = await Promise.all([
+      Post.countDocuments({ postType: "home", userId: { $in: userIds } }),
+      ClubPost.countDocuments({ college: collegeId }),
+      Report.countDocuments({ $and: [reportScope, { status: { $in: ["pending", "reviewed"] } }] }),
+      Report.find(reportScope)
+        .populate("reportedBy", "fullName username role")
+        .populate("reportedUser", "fullName username role")
+        .sort({ createdAt: -1 })
+        .limit(5),
+    ]);
 
-    const faculty = people.filter(
-      (user) => user.role === "faculty"
-    ).length;
+    const students = people.filter((user) => user.role === "student").length;
+    const faculty = people.filter((user) => user.role === "faculty").length;
+    const clubs = people.filter((user) => user.role === "club").length;
+    const blocked = people.filter((user) => user.status === "blocked").length;
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const newThisWeek = people.filter((user) => user.createdAt >= weekAgo).length;
 
-    const blocked = people.filter(
-      (user) => user.status === "blocked"
-    ).length;
-
-    const weekAgo = new Date(
-      Date.now() - 7 * 24 * 60 * 60 * 1000
-    );
-
-    const newThisWeek = people.filter(
-      (user) => user.createdAt >= weekAgo
-    ).length;
-
-    res.status(200).json({
-      totalUsers: people.length,
+    return res.status(200).json({
+      totalUsers: students + faculty + clubs,
       students,
       faculty,
+      clubs,
       blocked,
       newThisWeek,
-
-      livePosts,
+      livePosts: homePosts + clubPosts,
       openReports,
       latestReports: latestReports.map((report) => ({
         id: report._id,
@@ -81,13 +69,9 @@ export const getOverview = async (req, res) => {
         createdAt: report.createdAt,
       })),
     });
-
   } catch (error) {
     console.error("Admin overview error:", error);
-
-    res.status(500).json({
-      message: "Unable to load admin overview.",
-    });
+    return res.status(500).json({ message: "Unable to load admin overview." });
   }
 };
 
@@ -95,31 +79,88 @@ export const getUsers = async (req, res) => {
   try {
     const users = await User.find({
       college: req.user.college,
-      role: { $in: ["student", "faculty"] },
+      role: { $in: ["student", "faculty", "club"] },
       isVerified: true,
-    }).select(
-      "fullName email role department year designation status createdAt"
-    );
+    }).select("fullName username email role department programme year designation organizationDescription status createdAt").sort({ createdAt: -1 });
 
-    const formattedUsers = users.map((user) => ({
+    const ids = users.map((user) => user._id);
+    const [homePostCounts, clubPostCounts] = await Promise.all([
+      Post.aggregate([
+        { $match: { userId: { $in: ids }, postType: "home" } },
+        { $group: { _id: "$userId", count: { $sum: 1 } } },
+      ]),
+      ClubPost.aggregate([
+        { $match: { college: req.user.college, author: { $in: ids } } },
+        { $group: { _id: "$author", count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const counts = new Map();
+    for (const item of [...homePostCounts, ...clubPostCounts]) {
+      const key = String(item._id);
+      counts.set(key, (counts.get(key) || 0) + item.count);
+    }
+
+    return res.status(200).json(users.map((user) => ({
       id: user._id,
       name: user.fullName,
+      username: user.username || "",
       email: user.email,
       role: user.role,
-      department: user.department || "",
-      detail: user.role === "student"
-        ? user.year || ""
-        : user.designation || "",
+      department: user.department || (user.role === "club" ? "Club / Organization" : user.programme || ""),
+      detail: user.role === "student" ? user.year || "" : user.role === "faculty" ? user.designation || "" : user.organizationDescription || "",
       status: user.status,
       joined: user.createdAt,
-    }));
-
-    res.status(200).json(formattedUsers);
+      postsCount: counts.get(String(user._id)) || 0,
+    })));
   } catch (error) {
     console.error("Admin users error:", error);
-    res.status(500).json({
-      message: "Unable to fetch users.",
-    });
+    return res.status(500).json({ message: "Unable to fetch users." });
+  }
+};
+
+export const getUserDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid user ID." });
+    }
+
+    const user = await User.findOne({ _id: id, college: req.user.college, role: { $in: ["student", "faculty", "club"] } })
+      .select("fullName username email role department programme year designation organizationDescription status createdAt");
+    if (!user) return res.status(404).json({ message: "User not found." });
+
+    const managedClubs = await Club.find({ college: req.user.college, admins: user._id }).select("_id name shortName");
+    const managedClubIds = managedClubs.map((club) => club._id);
+
+    const [homePosts, authoredClubPosts, managedClubPosts, events] = await Promise.all([
+      Post.find({ userId: user._id, postType: "home" }).select("caption images imageUrl createdAt likesCount commentsCount").sort({ createdAt: -1 }),
+      ClubPost.find({ college: req.user.college, author: user._id }).populate("club", "name shortName").select("content imageUrl createdAt likes comments club").sort({ createdAt: -1 }),
+      user.role === "club" && managedClubIds.length
+        ? ClubPost.find({ college: req.user.college, club: { $in: managedClubIds } }).populate("club", "name shortName").populate("author", "fullName").select("content imageUrl createdAt likes comments club author").sort({ createdAt: -1 })
+        : Promise.resolve([]),
+      managedClubIds.length
+        ? Event.find({ college: req.user.college, club: { $in: managedClubIds } }).populate("club", "name shortName").select("title category description venue startAt endAt registrationUrl coverImageUrl rulebookUrl createdAt").sort({ startAt: -1 })
+        : Promise.resolve([]),
+    ]);
+
+    const posts = [
+      ...homePosts.map((post) => ({ id: post._id, type: "home", content: post.caption, imageUrl: post.images?.[0]?.imageUrl || post.imageUrl || "", createdAt: post.createdAt, likesCount: post.likesCount || 0, commentsCount: post.commentsCount || 0 })),
+      ...authoredClubPosts.map((post) => ({ id: post._id, type: "club", content: post.content, imageUrl: post.imageUrl || "", createdAt: post.createdAt, likesCount: post.likes?.length || 0, commentsCount: post.comments?.length || 0, club: post.club?.name || "" })),
+      ...managedClubPosts.filter((post) => !authoredClubPosts.some((own) => String(own._id) === String(post._id))).map((post) => ({ id: post._id, type: "club", content: post.content, imageUrl: post.imageUrl || "", createdAt: post.createdAt, likesCount: post.likes?.length || 0, commentsCount: post.comments?.length || 0, club: post.club?.name || "" })),
+    ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    const now = Date.now();
+    const formattedEvents = events.map((event) => ({
+      id: event._id, title: event.title, category: event.category, description: event.description, venue: event.venue,
+      startAt: event.startAt, endAt: event.endAt, coverImageUrl: event.coverImageUrl, rulebookUrl: event.rulebookUrl,
+      club: event.club?.name || "", status: new Date(event.startAt).getTime() > now ? "Upcoming" : event.endAt && new Date(event.endAt).getTime() < now ? "Past" : "Live",
+    }));
+
+    return res.status(200).json({ user, posts, events: formattedEvents, clubs: managedClubs });
+  } catch (error) {
+    console.error("Admin user details error:", error);
+    return res.status(500).json({ message: "Unable to fetch user details." });
   }
 };
 
@@ -137,7 +178,7 @@ export const updateUserStatus = async (req, res) => {
     const user = await User.findOne({
       _id: id,
       college: req.user.college,
-      role: { $in: ["student", "faculty"] },
+      role: { $in: ["student", "faculty", "club"] },
       isVerified: true,
     });
 
@@ -186,7 +227,7 @@ export const removeUser = async (req, res) => {
     const user = await User.findOne({
       _id: id,
       college: req.user.college,
-      role: { $in: ["student", "faculty"] },
+      role: { $in: ["student", "faculty", "club"] },
       isVerified: true,
     });
 
@@ -351,8 +392,13 @@ export const updateCollegeAddress = async (req, res) => {
 
 export const getReports = async (req, res) => {
   try {
+    const collegeUserIds = await User.find({ college: req.user.college }).distinct("_id");
     const reports = await Report.find({
-      college: req.user.college,
+      $or: [
+        { college: req.user.college },
+        { reportedBy: { $in: collegeUserIds } },
+        { reportedUser: { $in: collegeUserIds } },
+      ],
     })
       .populate("reportedBy", "fullName email")
       .populate("reportedUser", "fullName email")
@@ -372,30 +418,38 @@ export const getReports = async (req, res) => {
 
 export const getCollegePosts = async (req, res) => {
   try {
-    // Find all students and faculty belonging to this admin's college
     const collegeUsers = await User.find({
       college: req.user.college,
-      role: { $in: ["student", "faculty"] },
+      role: { $in: ["student", "faculty", "club"] },
     }).distinct("_id");
 
-    // Fetch their posts
-    const posts = await Post.find({
-      userId: { $in: collegeUsers },
-      postType: "home",
-    })
-      .populate(
-        "userId",
-        "fullName username email department programme photoUrl"
-      )
-      .sort({ createdAt: -1 });
+    const [homePosts, clubPosts] = await Promise.all([
+      Post.find({ userId: { $in: collegeUsers }, postType: "home" })
+        .populate("userId", "fullName username email role department programme photoUrl")
+        .sort({ createdAt: -1 }),
+      ClubPost.find({ college: req.user.college })
+        .populate("author", "fullName username email role department programme photoUrl")
+        .sort({ createdAt: -1 }),
+    ]);
 
-    return res.status(200).json(posts);
+    const formattedClubPosts = clubPosts.map((post) => ({
+      _id: post._id,
+      userId: post.author,
+      caption: post.content,
+      images: post.imageUrl ? [{ imageUrl: post.imageUrl }] : [],
+      imageUrl: post.imageUrl || null,
+      likesCount: post.likes?.length || 0,
+      commentsCount: post.comments?.length || 0,
+      createdAt: post.createdAt,
+      postType: "club",
+    }));
+
+    return res.status(200).json(
+      [...homePosts, ...formattedClubPosts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    );
   } catch (error) {
     console.error("Admin college posts error:", error);
-
-    return res.status(500).json({
-      message: "Unable to fetch college posts.",
-    });
+    return res.status(500).json({ message: "Unable to fetch college posts." });
   }
 };
 

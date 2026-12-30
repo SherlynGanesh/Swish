@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Users, GraduationCap, Briefcase, FileText, Flag, UserPlus } from "lucide-react";
+import { Users, GraduationCap, Briefcase, Building2, FileText, Flag, UserPlus } from "lucide-react";
 import { INK, CARD, HAIRLINE, PEACH, TINT, MUTED, SANS, SERIF, SectionHeading, Button, Badge, formatDate, snippet } from "./adminUi";
 
 function StatCard({ icon: Icon, label, value, onClick }) {
@@ -29,6 +29,7 @@ export default function OverviewSection({ adminName, users, posts, reports, onGo
   const totalUsers = overview?.totalUsers ?? people.length;
   const students = overview?.students ?? people.filter((u) => u.role === "student").length;
   const faculty = overview?.faculty ?? people.filter((u) => u.role === "faculty").length;
+  const clubs = overview?.clubs ?? people.filter((u) => u.role === "club").length;
   const blocked = overview?.blocked ?? people.filter((u) => u.status === "blocked").length;
   const newThisWeek = overview?.newThisWeek ?? 0;
   const livePosts = overview?.livePosts ?? posts.filter((p) => p.status === "live").length;
@@ -71,6 +72,7 @@ export default function OverviewSection({ adminName, users, posts, reports, onGo
         <StatCard icon={Users} label="Total users" value={totalUsers} onClick={() => onGo("users")} />
         <StatCard icon={GraduationCap} label="Students" value={students} onClick={() => onGo("users")} />
         <StatCard icon={Briefcase} label="Faculty" value={faculty} onClick={() => onGo("users")} />
+        <StatCard icon={Building2} label="Clubs / Organizations" value={clubs} onClick={() => onGo("users")} />
         <StatCard icon={FileText} label="Live posts" value={livePosts} onClick={() => onGo("posts")} />
         <StatCard icon={Flag} label="Open reports" value={openReportsCount} onClick={() => onGo("reports")} />
         <StatCard icon={UserPlus} label="New this week" value={newThisWeek} onClick={() => onGo("users")} />
@@ -112,6 +114,7 @@ export default function OverviewSection({ adminName, users, posts, reports, onGo
           {[
             { label: "Students", value: students },
             { label: "Faculty", value: faculty },
+            { label: "Clubs / Organizations", value: clubs },
           ].map((row) => (
             <div key={row.label} className="mb-4">
               <div className="flex justify-between text-[13.5px] mb-1.5">

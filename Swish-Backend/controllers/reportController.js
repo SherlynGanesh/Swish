@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { Report } from "../models/reportModel.js";
 import { Post } from "../models/postModel.js";
 import { Comment } from "../models/commentModel.js";
+import User from "../models/User.js";
 
 const createReport = async (req, res) => {
   try {
@@ -41,7 +42,7 @@ const createReport = async (req, res) => {
       });
     }
 
-    const reportedUser = target.userId;
+    const reportedUser = target.userId || target.author || target.user;
 
     if (!reportedUser) {
       return res.status(400).json({
@@ -55,10 +56,23 @@ const createReport = async (req, res) => {
       });
     }
 
+    const [reporter, contentOwner] = await Promise.all([
+      User.findById(reporterId).select("college role status isVerified"),
+      User.findById(reportedUser).select("college"),
+    ]);
+
+    if (!reporter || !contentOwner || !reporter.college || !contentOwner.college) {
+      return res.status(400).json({ message: "Unable to verify the reporter or content owner." });
+    }
+
+    if (String(reporter.college) !== String(contentOwner.college)) {
+      return res.status(403).json({ message: "You can only report content from your own college." });
+    }
+
     const reportData = {
       reportedBy: reporterId,
       reportedUser,
-      college: req.user.college,
+      college: contentOwner.college,
       targetType,
       postId: targetType === "post" ? targetId : target.postId,
       commentId: targetType === "comment" ? targetId : null,

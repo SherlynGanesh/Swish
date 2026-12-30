@@ -39,126 +39,55 @@ const unfollowUser = async (userId, followingId) => {
 
 const getSuggestedUsers = async (userId) => {
   const currentUserId = new mongoose.Types.ObjectId(userId);
-  const currentId = currentUserId.toString();
+  const currentUser = await User.findById(currentUserId).select("college");
+  if (!currentUser) return [];
+  const following = await Follow.find({ userId: currentUserId }).distinct("followingId");
+  const excludedIds = [currentUserId, ...following];
 
-  // Find users I follow and users who follow me
   const directConnections = await Follow.find({
-    $or: [
-      { userId: currentUserId },
-      { followingId: currentUserId },
-    ],
+    $or: [{ userId: currentUserId }, { followingId: currentUserId }],
   }).select("userId followingId");
 
   const connectedIds = new Set();
-  const followingIds = new Set();
-  const followerIds = new Set();
-
-  directConnections.forEach((follow) => {
-    const followerId = follow.userId.toString();
-    const followingId = follow.followingId.toString();
-
-    if (followerId === currentId) {
-      followingIds.add(followingId);
-      connectedIds.add(followingId);
-    }
-
-    if (followingId === currentId) {
-      followerIds.add(followerId);
-      connectedIds.add(followerId);
-    }
+  directConnections.forEach((item) => {
+    const followerId = String(item.userId);
+    const followingId = String(item.followingId);
+    if (followerId !== String(currentUserId)) connectedIds.add(followerId);
+    if (followingId !== String(currentUserId)) connectedIds.add(followingId);
   });
 
-  const connectionIds = [...connectedIds].map(
-    (id) => new mongoose.Types.ObjectId(id)
-  );
-
-  // Find connections of my connections
-  const secondDegreeFollows = connectionIds.length
-    ? await Follow.find({
-        $or: [
-          { userId: { $in: connectionIds } },
-          { followingId: { $in: connectionIds } },
-        ],
-      }).select("userId followingId")
+  const connectionIds = [...connectedIds].map((id) => new mongoose.Types.ObjectId(id));
+  const secondDegree = connectionIds.length
+    ? await Follow.find({ $or: [{ userId: { $in: connectionIds } }, { followingId: { $in: connectionIds } }] }).select("userId followingId")
     : [];
 
-  const suggestionScores = {};
-
-  secondDegreeFollows.forEach((follow) => {
-    const followerId = follow.userId.toString();
-    const followingId = follow.followingId.toString();
-
-    if (
-      connectedIds.has(followerId) &&
-      !connectedIds.has(followingId) &&
-      followingId !== currentId
-    ) {
-      suggestionScores[followingId] =
-        (suggestionScores[followingId] || 0) + 1;
-    }
-
-    if (
-      connectedIds.has(followingId) &&
-      !connectedIds.has(followerId) &&
-      followerId !== currentId
-    ) {
-      suggestionScores[followerId] =
-        (suggestionScores[followerId] || 0) + 1;
-    }
+  const scores = new Map();
+  secondDegree.forEach((item) => {
+    const a = String(item.userId);
+    const b = String(item.followingId);
+    if (connectedIds.has(a) && !connectedIds.has(b) && b !== String(currentUserId)) scores.set(b, (scores.get(b) || 0) + 1);
+    if (connectedIds.has(b) && !connectedIds.has(a) && a !== String(currentUserId)) scores.set(a, (scores.get(a) || 0) + 1);
   });
-
-  const rankedIds = Object.entries(suggestionScores)
-    .sort((a, b) => b[1] - a[1])
-    .map(([id]) => id);
-
-  // Exclude only myself and people I already follow
-  const excludedIds = [
-    currentUserId,
-    ...[...followingIds].map(
-      (id) => new mongoose.Types.ObjectId(id)
-    ),
-  ];
 
   const eligibleUsers = await User.find({
     _id: { $nin: excludedIds },
     status: "active",
     isVerified: true,
-  }).select("-password");
+    role: { $in: ["student", "faculty", "club"] },
+    college: currentUser.college,
+  }).select("fullName username photoUrl department programme year designation organizationDescription role");
 
-  const userMap = new Map(
-    eligibleUsers.map((user) => [
-      user._id.toString(),
-      user,
-    ])
-  );
-
-  // Prioritize people who follow me but I don't follow yet
-  const followBackUsers = eligibleUsers.filter(
-    (user) => followerIds.has(user._id.toString())
-  );
-
-  // Network-based recommendations
-  const recommendations = rankedIds
-    .map((id) => userMap.get(id))
+  const byId = new Map(eligibleUsers.map((user) => [String(user._id), user]));
+  const ranked = [...scores.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => byId.get(id))
     .filter(Boolean);
+  const rankedIds = new Set(ranked.map((user) => String(user._id)));
+  const remaining = eligibleUsers.filter((user) => !rankedIds.has(String(user._id)));
 
-  // Remaining eligible users
-  const remainingUsers = eligibleUsers.filter(
-    (user) =>
-      !followerIds.has(user._id.toString()) &&
-      !rankedIds.includes(user._id.toString())
-  );
-
-  return [
-    ...followBackUsers,
-    ...recommendations,
-    ...remainingUsers,
-  ].slice(0, 10).map((user) => ({
-    ...user.toObject(),
-    isFollowing: false,
-    followsYou: followerIds.has(user._id.toString()),
-  }));
+  return [...ranked, ...remaining].slice(0, 10);
 };
+
 
 const getFollowCounts = async (userId) => {
   const [followers, following] = await Promise.all([

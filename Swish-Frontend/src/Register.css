@@ -246,6 +246,7 @@
 
 .swish-role-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   background: var(--peach-tint);
   border: 1.5px solid var(--border);
@@ -254,7 +255,8 @@
 }
 
 .swish-role-btn {
-  flex: 1;
+  flex: 1 1 calc(50% - 0.5rem);
+  min-width: 0;
   border: none;
   background: transparent;
   border-radius: 9px;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LayoutDashboard, Flag, Users, FileText, Building2, ScrollText, LogOut } from "lucide-react";
+import { LayoutDashboard, Flag, Users, FileText, Building2, ScrollText } from "lucide-react";
 
 import { INK, PAPER, CARD, HAIRLINE, CLAY, PEACH, SANS, SERIF, Button } from "./admin/adminUi";
 import { ADMIN, INITIAL_COLLEGE, INITIAL_USERS, INITIAL_POSTS, INITIAL_REPORTS, INITIAL_LOGS } from "./admin/adminData";
@@ -32,14 +32,6 @@ const SECTIONS = [
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("user");
-
-    navigate("/login", { replace: true });
-  };
   const [active, setActive] = useState("overview");
 
   const [overview, setOverview] = useState(null);
@@ -172,7 +164,9 @@ export default function AdminDashboard() {
           authorId: post.userId?._id,
           authorName: post.userId?.fullName || "Unknown",
           authorDepartment:
-            post.userId?.department || post.userId?.programme || "",
+            post.userId?.role === "club"
+              ? "Club / Organization"
+              : post.userId?.department || post.userId?.programme || post.userId?.role || "",
           caption: post.caption || "",
           imageUrls: post.images?.length
             ? post.images.map((image) => image.imageUrl).filter(Boolean)
@@ -324,14 +318,19 @@ export default function AdminDashboard() {
     }
   };
 
-  const dismissReport = (reportId) => {
-    // TODO: PATCH /api/admin/reports/:reportId  { status: "resolved", resolution: "Dismissed" }
-    const report = reports.find((r) => r.id === reportId);
-    if (!report) return;
-    const post = posts.find((p) => p.id === report.postId);
-    setReports((list) => list.map((r) => (r.id === reportId ? { ...r, status: "resolved", resolution: "Dismissed" } : r)));
-    addLog("Dismissed report", `Post by ${nameOf(post?.authorId)}`, `Reason: ${report.reason}`);
-    setToast("Report dismissed");
+  const dismissReport = async (reportId) => {
+    try {
+      const token = localStorage.getItem("token") || sessionStorage.getItem("token") || "";
+      const response = await fetch(`http://localhost:5000/api/admin/reports/${reportId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status: "dismissed" }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Unable to dismiss report.");
+      setReports((list) => list.map((r) => (r.id === reportId ? { ...r, status: "resolved", resolution: "Dismissed" } : r)));
+      setToast("Report dismissed");
+    } catch (error) { setToast(error.message); }
   };
 
   const blockUser = async (id) => {
@@ -528,14 +527,6 @@ export default function AdminDashboard() {
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 md:mt-6"
-            >
-              <LogOut size={18} />
-              Logout
-            </button>
           </nav>
 
           <main className="p-5 sm:p-7 min-w-0" style={{ backgroundColor: CARD, border: `1px solid ${HAIRLINE}`, borderRadius: "4px" }}>

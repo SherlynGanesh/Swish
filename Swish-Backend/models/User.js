@@ -34,8 +34,15 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["student", "faculty", "admin"],
+      enum: ["student", "faculty", "admin", "club"],
       required: true,
+    },
+
+    organizationDescription: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: "",
     },
 
     college: {
@@ -109,10 +116,11 @@ const userSchema = new mongoose.Schema(
     // Profile details
     username: {
       type: String,
+      required: true,
       unique: true,
-      sparse: true,
       lowercase: true,
       trim: true,
+      match: /^@[a-z0-9._]{3,30}$/,
     },
 
     bio: {
@@ -222,6 +230,21 @@ const userSchema = new mongoose.Schema(
     },
   }
 );
+
+// Keep every account's public Swish ID in the required @handle format.
+// Existing accounts without a username receive a stable fallback on their next save.
+userSchema.pre("validate", function () {
+  if (this.username) {
+    const cleaned = String(this.username).trim().toLowerCase().replace(/^@+/, "");
+    this.username = `@${cleaned}`;
+  } else if (this.fullName && this._id) {
+    const base = String(this.fullName).toLowerCase()
+      .replace(/[^a-z0-9]+/g, ".")
+      .replace(/^\.+|\.+$/g, "")
+      .slice(0, 20) || "user";
+    this.username = `@${base}.${String(this._id).slice(-6)}`;
+  }
+});
 
 // Hash password before saving
 userSchema.pre("save", async function () {

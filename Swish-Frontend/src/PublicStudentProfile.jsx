@@ -172,7 +172,7 @@ function PublicStudentProfile() {
             <h2>{profile.fullName}</h2>
 
             <p style={styles.username}>
-              @{profile.username || "student"}
+              {profile.username ? (profile.username.startsWith("@") ? profile.username : `@${profile.username}`) : "@student"}
             </p>
 
             <div style={styles.details}>
