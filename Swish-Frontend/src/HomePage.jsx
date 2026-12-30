@@ -544,10 +544,20 @@ const SCOPED_CSS = `
   min-width: 100px;
 }
 
-.swish-home .report-modal-actions button:last-child {
-  background: var(--clay);
-  color: white;
-  border: 1px solid var(--clay);
+.swish-home .report-modal-actions button[type="submit"] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  background: #A9604B !important;
+  color: #FFFFFF !important;
+  border: 1px solid #A9604B;
+  min-width: 120px;
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .swish-home .report-modal-actions button:disabled {
@@ -781,6 +791,8 @@ export default function HomePage() {
   const [deletingPostId, setDeletingPostId] = useState(null);
   const [reportPostId, setReportPostId] = useState(null);
   const [reportReason, setReportReason] = useState("");
+  const [customReportReason, setCustomReportReason] = useState("");
+  const [customCommentReportReason, setCustomCommentReportReason] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [savedPostIds, setSavedPostIds] = useState([]);
   const [savedPosts, setSavedPosts] = useState([]);
@@ -1194,6 +1206,7 @@ const toggleFollow = async (userId) => {
         department: user.role === "club" ? "Club / Organization" : user.role === "faculty" ? (user.designation || user.department || "Faculty") : user.role === "admin" ? "Admin" : (user.department || user.programme || "Student"),
         photoUrl: user.photoUrl || "",
         isFollowing: Boolean(user.isFollowing),
+        followsYou: Boolean(user.followsYou),
       }));
 
       setSuggestedUsers(users);
@@ -1204,7 +1217,59 @@ const toggleFollow = async (userId) => {
     }
   };
 
+const deletePost = async (postId) => {
+  if (!window.confirm("Are you sure you want to delete this post?")) {
+    return;
+  }
 
+  const token = getAuthToken();
+
+  if (!token) {
+    alert("Please log in again.");
+    return;
+  }
+
+  try {
+    setDeletingPostId(postId);
+
+    const response = await fetch(
+      `http://localhost:5000/api/posts/${postId}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not delete post.");
+    }
+
+    setPosts((prevPosts) =>
+      prevPosts.filter((post) => String(post.id) !== String(postId))
+    );
+
+    setSavedPosts((prevPosts) =>
+      prevPosts.filter((post) => String(post.id) !== String(postId))
+    );
+
+    setSavedPostIds((prev) =>
+      prev.filter((id) => String(id) !== String(postId))
+    );
+
+    setOpenPostMenu(null);
+
+    await fetchProfileCounts();
+    alert("Post deleted successfully!");
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    setDeletingPostId(null);
+  }
+};
 
 
 const fetchSavedPosts = async () => {
@@ -1306,10 +1371,15 @@ const toggleSavePost = async (postId) => {
 };
 
 const submitPostReport = async () => {
-    if (!reportReason.trim()) {
-      alert("Please select a reason for reporting.");
-      return;
-    }
+  const finalReason =
+    reportReason === "Other"
+      ? customReportReason.trim()
+      : reportReason;
+
+  if (!finalReason.trim()) {
+    alert("Please enter or select a reason for reporting.");
+    return;
+  }
 
     const token = getAuthToken();
 
@@ -1332,7 +1402,7 @@ const submitPostReport = async () => {
           body: JSON.stringify({
             targetType: "post",
             targetId: reportPostId,
-            reason: reportReason,
+            reason: finalReason,
           }),
         }
       );
@@ -1347,6 +1417,7 @@ const submitPostReport = async () => {
       alert("Post reported successfully.");
       setReportPostId(null);
       setReportReason("");
+      setCustomReportReason("");
       setOpenPostMenu(null);
     } catch (error) {
       alert(error.message);
@@ -1397,6 +1468,7 @@ const submitPostReport = async () => {
       alert("Comment reported successfully.");
       setReportCommentId(null);
       setCommentReportReason("");
+      setCustomCommentReportReason("");
       setOpenCommentMenu(null);
     } catch (error) {
       alert(error.message);
@@ -2089,6 +2161,7 @@ const submitPostReport = async () => {
                               onClick={() => {
                                 setReportPostId(post.id);
                                 setReportReason("");
+                                setCustomReportReason("");
                                 setOpenPostMenu(null);
                               }}
                             >
@@ -2195,6 +2268,7 @@ const submitPostReport = async () => {
                                         onClick={() => {
                                           setReportCommentId(c._id);
                                           setCommentReportReason("");
+                                          setCustomCommentReportReason("");
                                           setOpenCommentMenu(null);
                                         }}
                                       >
@@ -2270,14 +2344,26 @@ const submitPostReport = async () => {
                     <button type="button" className="s-name clickable-profile" onClick={() => navigate(`/student/${u.id}`)}>
                       {u.name}
                     </button>
-                    <div className="s-sub">{u.department}{u.username ? ` · ${u.username}` : ""}</div>
+                    <div className="s-sub">
+                      {u.department}{u.username ? ` · ${u.username}` : ""}
+                    </div>
+
+                    {u.followsYou && !u.isFollowing && (
+                      <div className="s-sub">Follows you</div>
+                    )}
                   </div>
                   <button
                     className={`follow-btn${u.isFollowing ? " following" : ""}`}
                     onClick={() => toggleFollow(u.id)}
                     disabled={followLoading[u.id]}
                   >
-                    {followLoading[u.id] ? "Please wait..." : u.isFollowing ? "Following" : "Follow"}
+                    {followLoading[u.id]
+                      ? "Please wait..."
+                      : u.isFollowing
+                        ? "Following"
+                        : u.followsYou
+                          ? "Follow Back"
+                          : "Follow"}
                   </button>
                 </div>
               ))
@@ -2423,7 +2509,24 @@ const submitPostReport = async () => {
                 <option value="Spam or misleading content">Spam or misleading content</option>
                 <option value="False information">False information</option>
                 <option value="Other">Other</option>
-              </select>
+                </select>
+                {reportReason === "Other" && (
+                  <textarea
+                    placeholder="Please specify your reason"
+                    value={customReportReason}
+                    onChange={(e) => setCustomReportReason(e.target.value)}
+                    maxLength={500}
+                    rows={3}
+                    style={{
+                      width: "100%",
+                      marginTop: "10px",
+                      padding: "10px",
+                      border: "1px solid #ddd",
+                      borderRadius: "6px",
+                      resize: "vertical",
+                    }}
+                  />
+                )}
 
               <form
                 className="report-modal-actions"
@@ -2432,7 +2535,11 @@ const submitPostReport = async () => {
               >
                 <button
                   type="button"
-                  onClick={() => { setReportPostId(null); setReportReason(""); }}
+                  onClick={() => { 
+                  setReportPostId(null); 
+                  setReportReason(""); 
+                   setCustomReportReason("");
+                }}
                   disabled={reportSubmitting}
                 >Cancel</button>
                 <button
@@ -2462,8 +2569,25 @@ const submitPostReport = async () => {
                 <option value="Hate speech">Hate speech</option>
                 <option value="Spam or misleading content">Spam or misleading content</option>
                 <option value="False information">False information</option>
-                <option value="Other">Other</option>
+                <option value="Other">Other</option>                
               </select>
+              {commentReportReason === "Other" && (
+                <textarea
+                  placeholder="Please specify your reason"
+                  value={customCommentReportReason}
+                  onChange={(e) => setCustomCommentReportReason(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  style={{
+                    width: "100%",
+                    marginTop: "10px",
+                    padding: "10px",
+                    border: "1px solid #ddd",
+                    borderRadius: "6px",
+                    resize: "vertical",
+                  }}
+                />
+              )}
 
               <form
                 className="report-modal-actions"
@@ -2472,7 +2596,7 @@ const submitPostReport = async () => {
               >
                 <button
                   type="button"
-                  onClick={() => { setReportCommentId(null); setCommentReportReason(""); }}
+                  onClick={() => { setReportCommentId(null); setCommentReportReason(""); setCustomCommentReportReason(""); }}
                   disabled={commentReportSubmitting}
                 >Cancel</button>
                 <button

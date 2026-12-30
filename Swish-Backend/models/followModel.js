@@ -82,10 +82,38 @@ const getSuggestedUsers = async (userId) => {
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => byId.get(id))
     .filter(Boolean);
-  const rankedIds = new Set(ranked.map((user) => String(user._id)));
-  const remaining = eligibleUsers.filter((user) => !rankedIds.has(String(user._id)));
+    const followerIds = new Set(
+    directConnections
+      .filter(
+        (item) =>
+          String(item.followingId) === String(currentUserId)
+      )
+      .map((item) => String(item.userId))
+  );
 
-  return [...ranked, ...remaining].slice(0, 10);
+  const followersFirst = eligibleUsers.filter((user) =>
+    followerIds.has(String(user._id))
+  );
+
+
+  const rankedIds = new Set(
+    [...followersFirst, ...ranked].map((user) => String(user._id))
+  );
+
+  const remaining = eligibleUsers.filter(
+    (user) => !rankedIds.has(String(user._id))
+  );
+
+  const uniqueUsers = [
+    ...followersFirst,
+    ...ranked.filter((user) => !followerIds.has(String(user._id))),
+    ...remaining,
+  ];
+
+  return uniqueUsers.slice(0, 10).map((user) => ({
+    ...user.toObject(),
+    followsYou: followerIds.has(String(user._id)),
+  }));
 };
 
 
