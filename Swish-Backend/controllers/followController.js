@@ -178,20 +178,27 @@ const showFollowStatus = async (req, res) => {
     if (currentUserId.toString() === targetUserId.toString()) {
       return res.status(200).json({
         isFollowing: false,
+        followsYou: false,
         isOwnProfile: true,
       });
     }
 
-    const isFollowing = await Follow.exists({
-      userId: currentUserId,
-      followingId: targetUserId,
-    });
+    const [isFollowing, followsYou] = await Promise.all([
+      Follow.exists({
+        userId: currentUserId,
+        followingId: targetUserId,
+      }),
+      Follow.exists({
+        userId: targetUserId,
+        followingId: currentUserId,
+      }),
+    ]);
 
     return res.status(200).json({
       isFollowing: Boolean(isFollowing),
+      followsYou: Boolean(followsYou),
       isOwnProfile: false,
     });
-
   } catch (error) {
     console.error("Follow status error:", error);
 

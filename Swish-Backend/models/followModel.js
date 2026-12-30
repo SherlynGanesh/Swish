@@ -41,8 +41,7 @@ const getSuggestedUsers = async (userId) => {
   const currentUserId = new mongoose.Types.ObjectId(userId);
   const currentId = currentUserId.toString();
 
-  // 1. Find people connected to the current user
-  // Include both followers and following
+  // Find users I follow and users who follow me
   const directConnections = await Follow.find({
     $or: [
       { userId: currentUserId },
@@ -51,26 +50,29 @@ const getSuggestedUsers = async (userId) => {
   }).select("userId followingId");
 
   const connectedIds = new Set();
+  const followingIds = new Set();
+  const followerIds = new Set();
 
   directConnections.forEach((follow) => {
     const followerId = follow.userId.toString();
     const followingId = follow.followingId.toString();
 
-    if (followerId !== currentId) {
-      connectedIds.add(followerId);
+    if (followerId === currentId) {
+      followingIds.add(followingId);
+      connectedIds.add(followingId);
     }
 
-    if (followingId !== currentId) {
-      connectedIds.add(followingId);
+    if (followingId === currentId) {
+      followerIds.add(followerId);
+      connectedIds.add(followerId);
     }
   });
 
-  const connectionIds = [
-    ...connectedIds,
-  ].map((id) => new mongoose.Types.ObjectId(id));
+  const connectionIds = [...connectedIds].map(
+    (id) => new mongoose.Types.ObjectId(id)
+  );
 
-  // 2. Find connections of those people,
-  // considering both incoming and outgoing follows
+  // Find connections of my connections
   const secondDegreeFollows = connectionIds.length
     ? await Follow.find({
         $or: [
@@ -80,7 +82,6 @@ const getSuggestedUsers = async (userId) => {
       }).select("userId followingId")
     : [];
 
-  // 3. Count second-degree connections
   const suggestionScores = {};
 
   secondDegreeFollows.forEach((follow) => {
@@ -106,15 +107,16 @@ const getSuggestedUsers = async (userId) => {
     }
   });
 
-  // 4. Rank second-degree recommendations
   const rankedIds = Object.entries(suggestionScores)
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => id);
 
-  // 5. Fetch all eligible users, excluding direct connections
+  // Exclude only myself and people I already follow
   const excludedIds = [
     currentUserId,
-    ...connectionIds,
+    ...[...followingIds].map(
+      (id) => new mongoose.Types.ObjectId(id)
+    ),
   ];
 
   const eligibleUsers = await User.find({
@@ -123,7 +125,6 @@ const getSuggestedUsers = async (userId) => {
     isVerified: true,
   }).select("-password");
 
-  // 6. Put network recommendations first
   const userMap = new Map(
     eligibleUsers.map((user) => [
       user._id.toString(),
@@ -131,22 +132,33 @@ const getSuggestedUsers = async (userId) => {
     ])
   );
 
+  // Prioritize people who follow me but I don't follow yet
+  const followBackUsers = eligibleUsers.filter(
+    (user) => followerIds.has(user._id.toString())
+  );
+
+  // Network-based recommendations
   const recommendations = rankedIds
     .map((id) => userMap.get(id))
     .filter(Boolean);
 
-  // 7. Fill remaining slots with other eligible users
+  // Remaining eligible users
   const remainingUsers = eligibleUsers.filter(
-    (user) => !rankedIds.includes(user._id.toString())
+    (user) =>
+      !followerIds.has(user._id.toString()) &&
+      !rankedIds.includes(user._id.toString())
   );
 
   return [
+    ...followBackUsers,
     ...recommendations,
     ...remainingUsers,
-  ].slice(0, 10);
+  ].slice(0, 10).map((user) => ({
+    ...user.toObject(),
+    isFollowing: false,
+    followsYou: followerIds.has(user._id.toString()),
+  }));
 };
-
-
 
 const getFollowCounts = async (userId) => {
   const [followers, following] = await Promise.all([

@@ -209,6 +209,11 @@ const SCOPED_CSS = `
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
   margin-bottom:20px; overflow:hidden; box-shadow:var(--shadow);
 }
+.swish-home .post-card:has(.comment-menu-dropdown) {
+  overflow: visible;
+  position: relative;
+  z-index: 10;
+}
 .swish-home .post-head { display:flex; align-items:center; gap:12px; padding:15px 18px 12px; }
 .swish-home .post-avatar {
   width:42px; height:42px; border-radius:50%; flex-shrink:0;
@@ -314,43 +319,54 @@ const SCOPED_CSS = `
   color:var(--ink); font-weight:700; font-size:13.5px; font-family:'Fraunces',serif;
   background: var(--yellow);
 }
-.swish-home .s-meta { flex:1; min-width:0; }
-.swish-home .s-name { font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.swish-home .s-sub { font-size:11.5px; color:var(--ink-soft); }
-.swish-home .follow-btn {
-  padding:6px 14px; border-radius:999px; border:1.5px solid var(--coral);
-  background:#F7E4DA; color:var(--ink); font-size:12px; font-weight:700; cursor:pointer;
-  transition: all .15s ease; flex-shrink:0;
-}
-.swish-home .follow-btn:hover { background:var(--violet); border-color:var(--violet); color:#fff; }
-.swish-home .follow-btn.following { background:var(--violet); border-color:var(--violet); color:#fff; }
-.swish-home .trend-item {
-  display:flex; align-items:center; justify-content:space-between;
-  padding:9px 0; border-bottom:1px dashed var(--line); cursor:pointer;
-}
-.swish-home .trend-item:last-child { border-bottom:none; padding-bottom:0; }
-.swish-home .trend-tag { font-size:13.5px; font-weight:700; color:var(--violet-deep); }
-.swish-home .trend-count { font-size:11px; color:var(--ink-soft); }
-@media (max-width: 980px) {
-.swish-home .layout { grid-template-columns: 1fr; }
-.swish-home .col { position:static; }
-.swish-home .left-col { order:2; }
-.swish-home .feed-col { order:1; }
-.swish-home .right-col { order:3; }
-}
-@media (max-width: 640px) {
-.swish-home .navbar { padding:8px 14px; }
-.swish-home .nav-left { gap:14px; }
-.swish-home .brand-mark { height:50px; }
-.swish-home .create-btn span { display:none; }
-.swish-home .notif-dropdown { width:240px; right:-10px; }
-}
-/* Multiple image post collage */
-.swish-home .post-images {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  width: 100%;
+  .swish-home .s-meta { flex:1; min-width:0; }
+  .swish-home .s-name { font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .swish-home .s-sub {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .swish-home .follow-btn {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--coral);
+    background: #F7E4DA;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s ease;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .swish-home .follow-btn:hover { background:var(--violet); border-color:var(--violet); color:#fff; }
+  .swish-home .follow-btn.following { background:var(--violet); border-color:var(--violet); color:#fff; }
+  .swish-home .trend-item {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 0; border-bottom:1px dashed var(--line); cursor:pointer;
+  }
+  .swish-home .trend-item:last-child { border-bottom:none; padding-bottom:0; }
+  .swish-home .trend-tag { font-size:13.5px; font-weight:700; color:var(--violet-deep); }
+  .swish-home .trend-count { font-size:11px; color:var(--ink-soft); }
+  @media (max-width: 980px) {
+  .swish-home .layout { grid-template-columns: 1fr; }
+  .swish-home .col { position:static; }
+  .swish-home .left-col { order:2; }
+  .swish-home .feed-col { order:1; }
+  .swish-home .right-col { order:3; }
+  }
+  @media (max-width: 640px) {
+  .swish-home .navbar { padding:8px 14px; }
+  .swish-home .nav-left { gap:14px; }
+  .swish-home .brand-mark { height:50px; }
+  .swish-home .create-btn span { display:none; }
+  .swish-home .notif-dropdown { width:240px; right:-10px; }
+  }
+  /* Multiple image post collage */
+  .swish-home .post-images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
   overflow: hidden;
   border-radius: 10px;
 }
@@ -573,9 +589,9 @@ const SCOPED_CSS = `
 .swish-home .comment-menu-dropdown {
   position: absolute;
   right: 0;
-  top: 100%;
+  bottom: calc(100% + 5px);
   z-index: 30;
-  min-width: 140px;
+  min-width: 150px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -791,6 +807,7 @@ export default function HomePage() {
   const [openCommentMenu, setOpenCommentMenu] = useState(null);
   const [reportCommentId, setReportCommentId] = useState(null);
   const [commentReportReason, setCommentReportReason] = useState("");
+  const [customCommentReason, setCustomCommentReason] = useState("");
   const [commentReportSubmitting, setCommentReportSubmitting] = useState(false);
 
   const openComposer = () => {
@@ -1192,6 +1209,7 @@ const toggleFollow = async (userId) => {
         department: user.department || user.programme || "",
         photoUrl: user.photoUrl || "",
         isFollowing: Boolean(user.isFollowing),
+        followsYou: Boolean(user.followsYou),
       }));
 
       setSuggestedUsers(users);
@@ -1506,8 +1524,13 @@ const submitPostReport = async (finalReason = reportReason) => {
   };
 
   const submitCommentReport = async () => {
-    if (!commentReportReason.trim()) {
-      alert("Please select a reason for reporting.");
+    const finalReason =
+      commentReportReason === "Other"
+        ? customCommentReason.trim()
+        : commentReportReason;
+
+    if (!finalReason) {
+      alert("Please enter a reason for reporting.");
       return;
     }
 
@@ -1524,19 +1547,18 @@ const submitPostReport = async (finalReason = reportReason) => {
       const response = await fetch(
         "http://localhost:5000/api/reports",
         {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          targetType: "comment",
-          targetId: reportCommentId,
-          reason: commentReportReason,
-        }),
-      }
-    );
-
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            targetType: "comment",
+            targetId: reportCommentId,
+            reason: finalReason,
+          }),
+        }
+      );
 
       const data = await response.json();
 
@@ -1547,6 +1569,7 @@ const submitPostReport = async (finalReason = reportReason) => {
       alert("Comment reported successfully.");
       setReportCommentId(null);
       setCommentReportReason("");
+      setCustomCommentReason("");
       setOpenCommentMenu(null);
     } catch (error) {
       alert(error.message);
@@ -2347,6 +2370,10 @@ const submitPostReport = async (finalReason = reportReason) => {
 
                   <div className="s-sub">{u.department}</div>
 
+                  {u.followsYou && !u.isFollowing && (
+                    <div className="s-sub">Follows you</div>
+                  )}
+
                 </div>
 
                 {/* Follow button */}
@@ -2359,7 +2386,9 @@ const submitPostReport = async (finalReason = reportReason) => {
                     ? "Please wait..."
                     : u.isFollowing
                       ? "Following"
-                      : "Follow"}
+                      : u.followsYou
+                        ? "Follow back"
+                        : "Follow"}
                 </button>
 
               </div>
@@ -2595,7 +2624,7 @@ const submitPostReport = async (finalReason = reportReason) => {
           </div>
         )}
 
-        {/* Report Comment Modal */}
+        {/* Report Comment Model */}
         {reportCommentId && (
           <div className="report-modal-overlay">
             <div className="report-modal">
@@ -2604,16 +2633,41 @@ const submitPostReport = async (finalReason = reportReason) => {
 
               <select
                 value={commentReportReason}
-                onChange={(e) => setCommentReportReason(e.target.value)}
+                onChange={(e) => {
+                  setCommentReportReason(e.target.value);
+                  setCustomCommentReason("");
+                }}
               >
                 <option value="">Select a reason</option>
-                <option value="Inappropriate content">Inappropriate content</option>
-                <option value="Harassment or bullying">Harassment or bullying</option>
-                <option value="Hate speech">Hate speech</option>
-                <option value="Spam or misleading content">Spam or misleading content</option>
-                <option value="False information">False information</option>
-                <option value="Other">Other</option>
+                <option value="Inappropriate content">
+                  Inappropriate content
+                </option>
+                <option value="Harassment or bullying">
+                  Harassment or bullying
+                </option>
+                <option value="Hate speech">
+                  Hate speech
+                </option>
+                <option value="Spam or misleading content">
+                  Spam or misleading content
+                </option>
+                <option value="False information">
+                  False information
+                </option>
+                <option value="Other">
+                  Other
+                </option>
               </select>
+
+              {commentReportReason === "Other" && (
+                <textarea
+                  placeholder="Please specify your reason..."
+                  value={customCommentReason}
+                  onChange={(e) =>
+                    setCustomCommentReason(e.target.value)
+                  }
+                />
+              )}
 
               <div className="report-modal-actions">
                 <button
@@ -2621,6 +2675,7 @@ const submitPostReport = async (finalReason = reportReason) => {
                   onClick={() => {
                     setReportCommentId(null);
                     setCommentReportReason("");
+                    setCustomCommentReason("");
                   }}
                   disabled={commentReportSubmitting}
                 >
@@ -2630,9 +2685,17 @@ const submitPostReport = async (finalReason = reportReason) => {
                 <button
                   type="button"
                   onClick={submitCommentReport}
-                  disabled={!commentReportReason || commentReportSubmitting}
+                  disabled={
+                    !(
+                      commentReportReason === "Other"
+                        ? customCommentReason.trim()
+                        : commentReportReason
+                    ) || commentReportSubmitting
+                  }
                 >
-                  {commentReportSubmitting ? "Submitting..." : "Submit Report"}
+                  {commentReportSubmitting
+                    ? "Submitting..."
+                    : "Submit Report"}
                 </button>
               </div>
             </div>
