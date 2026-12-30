@@ -2,6 +2,7 @@ import express from "express";
 import {
   getOverview,
   getUsers,
+  getUserDetails,
   updateUserStatus,
   removeUser,
   getActivityLogs,
@@ -24,6 +25,9 @@ router.get("/overview", protect, authorizeRoles("admin"), getOverview);
 
 // Fetch college students and faculty
 router.get("/users", protect, authorizeRoles("admin"), getUsers);
+
+// Fetch a user's posts and, for club accounts, all club events and posts
+router.get("/users/:id/details", protect, authorizeRoles("admin"), getUserDetails);
 
 // Block or unblock a user
 router.patch(

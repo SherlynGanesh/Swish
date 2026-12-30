@@ -642,20 +642,20 @@ export const getPublicProfile = async (req, res) => {
           })
         );
 
-    // 5. Allow authenticated users from the same college
-    if (
-      !isOwnProfile &&
-      user.college.toString() !== req.user.college.toString()
-    ) {
-      return res.status(403).json({
-        message: "You can only view profiles from your college.",
-      });
-    }
-
-    // Respect private profiles
+    // 5. Respect profile visibility
     if (!isOwnProfile && user.visibility === "private") {
       return res.status(403).json({
         message: "This student's profile is private.",
+      });
+    }
+
+    if (
+      !isOwnProfile &&
+      user.visibility === "followers" &&
+      !isFollowing
+    ) {
+      return res.status(403).json({
+        message: "Follow this student to view their profile.",
       });
     }
 

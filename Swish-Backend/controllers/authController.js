@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import College from "../models/College.js";
+import Club from "../models/Club.js";
 import OTP from "../models/OTP.js";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
@@ -26,6 +27,7 @@ export const registerUser = async (req, res) => {
     const {
       title,
       fullName,
+      username,
       email,
       password,
       role,
@@ -43,6 +45,7 @@ export const registerUser = async (req, res) => {
       state,
       pincode,
       country,
+      organizationDescription,
     } = req.body;
 
     // Validate common fields
@@ -52,10 +55,15 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    if (!["student", "faculty", "admin"].includes(role)) {
+    if (!["student", "faculty", "admin", "club"].includes(role)) {
       return res.status(400).json({
         message: "Invalid registration role.",
       });
+    }
+
+    const normalizedUsername = String(username || "").trim().toLowerCase();
+    if (!/^@[a-z0-9._]{3,30}$/.test(normalizedUsername)) {
+      return res.status(400).json({ message: "Username is required and must start with @ (3-30 letters, numbers, dots or underscores after @)." });
     }
 
     if (password.length < 8) {
@@ -92,6 +100,12 @@ export const registerUser = async (req, res) => {
       ) {
         return res.status(400).json({
           message: "Please provide all required college details.",
+        });
+      }
+    } else if (role === "club") {
+      if (!collegeName || !fullName.trim()) {
+        return res.status(400).json({
+          message: "Organization name and college name are required.",
         });
       }
     } else {
@@ -193,9 +207,11 @@ export const registerUser = async (req, res) => {
       [{
         title: title || "",
         fullName: fullName.trim(),
+        username: normalizedUsername,
         email: normalizedEmail,
         password,
         role,
+        organizationDescription: role === "club" ? String(organizationDescription || "").trim() : "",
         studentId: role === "student" ? studentId : undefined,
         phone: role === "student" ? phone : undefined,
         programme: role === "student" ? programme : undefined,
@@ -256,8 +272,11 @@ export const registerUser = async (req, res) => {
     }
 
     if (error.code === 11000) {
+      const duplicateField = Object.keys(error.keyPattern || {})[0];
       return res.status(409).json({
-        message: "This email, college domain, or college code is already registered.",
+        message: duplicateField === "username"
+          ? "This Swish username is already taken. Please choose another."
+          : "This email, college domain, or college code is already registered.",
       });
     }
 
@@ -275,88 +294,107 @@ export const registerUser = async (req, res) => {
 
 
 export const verifyEmailOTP = async (req, res) => {
+  let session;
   try {
     const { email, otp } = req.body;
-
     if (!email || !otp) {
-      return res.status(400).json({
-        message: "Email and OTP are required.",
-      });
+      return res.status(400).json({ message: "Email and OTP are required." });
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+    session = await mongoose.startSession();
+    session.startTransaction();
 
     const otpRecord = await OTP.findOne({
       email: normalizedEmail,
       purpose: "email-verification",
-    });
+    }).session(session);
 
     if (!otpRecord) {
-      return res.status(400).json({
-        message: "OTP not found. Please request a new one.",
-      });
+      await session.abortTransaction();
+      return res.status(400).json({ message: "OTP not found. Please request a new one." });
     }
 
     if (otpRecord.expiresAt < new Date()) {
-      await otpRecord.deleteOne();
-
-      return res.status(400).json({
-        message: "OTP has expired.",
-      });
+      await OTP.deleteOne({ _id: otpRecord._id }).session(session);
+      await session.commitTransaction();
+      return res.status(400).json({ message: "OTP has expired." });
     }
 
     const isValid = await verifyOTP(otp, otpRecord.otpHash);
-
     if (!isValid) {
-      return res.status(400).json({
-        message: "Invalid OTP.",
-      });
+      await session.abortTransaction();
+      return res.status(400).json({ message: "Invalid OTP." });
     }
 
-    const user = await User.findOneAndUpdate(
-      { email: normalizedEmail },
-      { isVerified: true },
-      { returnDocument: "after" }
-    );
-
+    const user = await User.findOne({ email: normalizedEmail }).session(session);
     if (!user) {
-      return res.status(404).json({
-        message: "User not found.",
-      });
+      await session.abortTransaction();
+      return res.status(404).json({ message: "User not found." });
     }
 
-    await otpRecord.deleteOne();
+    if (user.role === "club") {
+      const existingClub = await Club.findOne({
+        college: user.college,
+        name: user.fullName.trim(),
+      }).session(session);
 
-    // Generate JWT after successful verification
+      if (!existingClub) {
+        const shortName = user.fullName
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join("")
+          .toUpperCase()
+          .slice(0, 8);
+
+        await Club.create([{
+          college: user.college,
+          name: user.fullName.trim(),
+          shortName,
+          description: user.organizationDescription || "",
+          admins: [user._id],
+          members: [user._id],
+        }], { session });
+      }
+    }
+
+    user.isVerified = true;
+    await user.save({ session });
+    await OTP.deleteOne({ _id: otpRecord._id }).session(session);
+    await session.commitTransaction();
+
     const token = generateToken(user);
-
     const safeUser = {
-    _id: user._id,
-    fullName: user.fullName,
-    email: user.email,
-    role: user.role,
-    college: user.college,
-    department: user.department,
-    programme: user.programme,
-    year: user.year,
-    designation: user.designation,
-    photoUrl: user.photoUrl,
-    isVerified: user.isVerified,
-    status: user.status,
+      _id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      role: user.role,
+      college: user.college,
+      department: user.department,
+      programme: user.programme,
+      year: user.year,
+      designation: user.designation,
+      photoUrl: user.photoUrl,
+      isVerified: user.isVerified,
+      status: user.status,
     };
 
     return res.status(200).json({
-    message: "Registration and email verification successful!",
-    token,
-    user: safeUser,
+      message: "Registration and email verification successful!",
+      token,
+      user: safeUser,
     });
-
   } catch (error) {
+    if (session?.inTransaction()) await session.abortTransaction();
     console.error("OTP verification error:", error);
-
-    res.status(500).json({
-      message: "Email verification failed.",
-    });
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "A club with this organization name already exists in your college." });
+    }
+    return res.status(500).json({ message: "Email verification failed." });
+  } finally {
+    if (session) await session.endSession();
   }
 };
 
@@ -515,6 +553,9 @@ export const loginUser = async (req, res) => {
 
 export const getMe = async (req, res) => {
   try {
+    if (!/^@[a-z0-9._]{3,30}$/i.test(req.user.username || "")) {
+      await req.user.save();
+    }
     res.status(200).json({
       message: "User details fetched successfully.",
       user: req.user,
@@ -546,7 +587,11 @@ export const updateMe = async (req, res) => {
     if (year !== undefined) user.year = year.trim();
     if (bio !== undefined) user.bio = bio.trim();
     if (username !== undefined) {
-      user.username = username.trim().toLowerCase();
+      const normalizedUsername = String(username).trim().toLowerCase();
+      if (!/^@[a-z0-9._]{3,30}$/.test(normalizedUsername)) {
+        return res.status(400).json({ message: "Username must start with @ and contain 3-30 letters, numbers, dots or underscores after it." });
+      }
+      user.username = normalizedUsername;
     }
 
     await user.save();

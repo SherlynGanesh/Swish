@@ -14,12 +14,12 @@ import {
 } from "../controllers/postController.js";
 import protect from "../middleware/authMiddleware.js";
 
-import upload from "../middleware/uploadMiddleware.js";
+import upload from "../middleware/postUploadMiddleware.js";
 
 const router = express.Router();
 
 // Create a new post with an image
-router.post("/create", protect, upload.array("images", 10), createPost);
+router.post("/create", protect, upload, createPost);
 
 // Get all posts for Home feed
 router.get("/feed", protect, getHomeFeed);

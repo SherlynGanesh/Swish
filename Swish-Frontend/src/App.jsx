@@ -29,7 +29,7 @@ function RegisterPage() {
     <Register
       onGoToLogin={() => navigate("/login")}
       onRegistrationSuccess={(role) =>
-        navigate(role === "admin" ? "/admin" : "/profile")
+        navigate(role === "admin" ? "/admin" : role === "club" ? "/home" : "/profile")
       }
     />
   );

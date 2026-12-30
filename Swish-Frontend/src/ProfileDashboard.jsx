@@ -257,15 +257,6 @@ export default function ProfileSettingsDashboard() {
   const navigate = useNavigate();
   const photoInputRef = useRef(null);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("user");
-
-    navigate("/login", { replace: true });
-  };
-
   const [activeTab, setActiveTab] = useState("profile");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -816,12 +807,12 @@ export default function ProfileSettingsDashboard() {
       } else if (activeTab === "account") {
         const username = account.username.trim();
 
-        if (!username) {
-          throw new Error("Username cannot be empty.");
+        if (!/^@[a-z0-9._]{3,30}$/i.test(username)) {
+          throw new Error("Username must start with @ and contain 3-30 letters, numbers, dots or underscores after it.");
         }
 
         const data = await sendPatch(`${API}/auth/me`, {
-          username,
+          username: username.toLowerCase(),
         });
 
         const oldUser = JSON.parse(
@@ -1358,15 +1349,17 @@ export default function ProfileSettingsDashboard() {
                   <TextInput value={account.email} readOnly />
                 </Field>
 
-                <Field label="Username">
+                <Field label="Username" hint="Your Swish ID must begin with @.">
                   <TextInput
                     value={account.username}
-                    onChange={(e) =>
+                    placeholder="@yourname"
+                    onChange={(e) => {
+                      const value = e.target.value.toLowerCase();
                       setAccount({
                         ...account,
-                        username: e.target.value,
-                      })
-                    }
+                        username: value && !value.startsWith("@") ? `@${value.replace(/^@+/, "")}` : value,
+                      });
+                    }}
                   />
                 </Field>
 
@@ -1805,7 +1798,7 @@ export default function ProfileSettingsDashboard() {
                             className="text-[12px] opacity-60"
                             style={{ color: inkText }}
                           >
-                            @{b.username}
+                            {b.username?.startsWith("@") ? b.username : `@${b.username}`}
                           </div>
                         )}
                       </div>
@@ -1945,41 +1938,6 @@ export default function ProfileSettingsDashboard() {
                     {deactivating
                       ? "Deactivating..."
                       : "Deactivate my account"}
-                  </button>
-                </div>
-                                <div
-                  className="mt-7 pt-5"
-                  style={{ borderTop: `1px solid ${hairline}` }}
-                >
-                  <div
-                    className="text-[15px] mb-1"
-                    style={{
-                      color: inkText,
-                      fontFamily: "Inter, sans-serif",
-                    }}
-                  >
-                    Logout
-                  </div>
-
-                  <p
-                    className="text-[13px] opacity-60 mb-3"
-                    style={{ color: inkText }}
-                  >
-                    Sign out of your Swish account.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="px-3 py-2 text-[14px]"
-                    style={{
-                      border: "1px solid #A33B2C",
-                      borderRadius: "3px",
-                      color: "#A33B2C",
-                      fontFamily: "Inter, sans-serif",
-                    }}
-                  >
-                    Logout
                   </button>
                 </div>
               </>

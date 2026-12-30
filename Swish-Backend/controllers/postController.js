@@ -49,14 +49,29 @@ const uploadToCloudinary = (buffer) => {
 };
 
 // Create a new post
+const uploadDocumentToCloudinary = (buffer, fileName) => new Promise((resolve, reject) => {
+  const safeName = String(fileName || "document").replace(/[^a-zA-Z0-9._-]/g, "-");
+  const publicId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+  try {
+    const stream = cloudinary.uploader.upload_stream({ folder: "swish/posts/documents", public_id: publicId, resource_type: "raw", overwrite: false }, (error, result) => {
+      if (error) return reject(error);
+      if (!result?.secure_url) return reject(new Error("Cloudinary did not return a document URL."));
+      resolve(result);
+    });
+    stream.end(buffer);
+  } catch (error) { reject(error); }
+});
+
 const createPost = async (req, res) => {
   const uploadedImages = [];
+  const uploadedDocuments = [];
 
   try {
     const userId = req.user.id;
     const caption = req.body.caption || "";
     const postType = req.body.postType || "home";
-    const files = req.files || [];
+    const files = req.files?.images || [];
+    const documentFiles = req.files?.documents || [];
 
     // Validate caption
     if (!caption.trim()) {
@@ -79,6 +94,8 @@ const createPost = async (req, res) => {
       });
     }
 
+    if (documentFiles.length > 5) return res.status(400).json({ message: "You can upload a maximum of 5 documents." });
+
     // Upload images to Cloudinary one by one
     for (const file of files) {
       if (!file.buffer || !Buffer.isBuffer(file.buffer)) {
@@ -93,6 +110,12 @@ const createPost = async (req, res) => {
       });
     }
 
+    for (const file of documentFiles) {
+      if (!["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.mimetype)) throw new Error("Only PDF, DOC and DOCX documents are supported.");
+      const result = await uploadDocumentToCloudinary(file.buffer, file.originalname);
+      uploadedDocuments.push({ fileName: file.originalname, fileUrl: result.secure_url, publicId: result.public_id });
+    }
+
     // Extract hashtags
     const hashtags = caption.match(/#[a-zA-Z0-9_]+/g) || [];
 
@@ -102,6 +125,7 @@ const createPost = async (req, res) => {
       imageUrl: null,
       imagePublicId: null,
       images: uploadedImages,
+      documents: uploadedDocuments,
       caption: caption.trim(),
       hashtags: [...new Set(hashtags.map((tag) => tag.toLowerCase()))],
       postType,
@@ -123,12 +147,17 @@ const createPost = async (req, res) => {
       error: error.error,
     });
 
+    // Remove uploaded documents if post creation fails
+    if (uploadedDocuments.length > 0) {
+      await Promise.all(uploadedDocuments.map((document) => document.publicId ? cloudinary.uploader.destroy(document.publicId, { resource_type: "raw" }) : Promise.resolve()));
+    }
+
     // Remove uploaded images if post creation fails
     if (uploadedImages.length > 0) {
       try {
         await Promise.all(
           uploadedImages.map((image) =>
-            cloudinary.uploader.destroy(image.imagePublicId)
+            cloudinary.uploader.destroy(image.imagePublicId, { resource_type: "image" })
           )
         );
       } catch (cleanupError) {
@@ -188,10 +217,14 @@ const removePost = async (req, res) => {
       await Promise.all(
         post.images.map((image) =>
           image.imagePublicId
-            ? cloudinary.uploader.destroy(image.imagePublicId)
+            ? cloudinary.uploader.destroy(image.imagePublicId, { resource_type: "image" })
             : Promise.resolve()
         )
       );
+    }
+
+    if (post.documents?.length) {
+      await Promise.all(post.documents.map((document) => document.publicId ? cloudinary.uploader.destroy(document.publicId, { resource_type: "raw" }) : Promise.resolve()));
     }
 
     // Support older single-image posts

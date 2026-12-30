@@ -48,6 +48,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INITIAL_VALUES = {
   title: '',
   fullName: '',
+  username: '',
   email: '',
   password: '',
   confirmPassword: '',
@@ -67,12 +68,15 @@ const INITIAL_VALUES = {
   state: '',
   pincode: '',
   country: 'India',
+  organizationDescription: '',
 };
 
 function validate(values, role) {
   const errors = {};
 
-  if (!values.fullName.trim()) errors.fullName = 'Please enter your full name';
+  if (!values.fullName.trim()) errors.fullName = role === 'club' ? 'Please enter your club / organization name' : 'Please enter your full name';
+
+  if (!/^@[a-z0-9._]{3,30}$/i.test(values.username.trim())) errors.username = 'Username must start with @ (3-30 letters, numbers, dots or underscores after @)';
 
   if (!values.email.trim()) errors.email = 'Please enter your college email';
   else if (!EMAIL_RE.test(values.email)) errors.email = 'Enter a valid email address';
@@ -106,6 +110,10 @@ function validate(values, role) {
       errors.designationOther = 'Please enter your designation';
   }
 
+  if (role === 'club') {
+    if (!values.collegeName.trim()) errors.collegeName = 'Please enter your college name';
+  }
+
   if (role === 'admin') {
     if (!values.collegeName.trim()) errors.collegeName = 'Please enter your college name';
     if (!values.collegeCode.trim()) errors.collegeCode = 'Please enter your college code';
@@ -137,6 +145,7 @@ export default function Register({ onGoToLogin, onRegistrationSuccess }) {
     let value = e.target.value;
 
     if (name === 'collegeCode') value = value.toUpperCase();
+    if (name === 'username') { value = value.toLowerCase(); if (value && !value.startsWith('@')) value = `@${value.replace(/^@+/, '')}`; }
     if (name === 'phone') value = value.replace(/\D/g, '').slice(0, 10);
     if (name === 'pincode') value = value.replace(/\D/g, '').slice(0, 6);
 
@@ -157,7 +166,7 @@ export default function Register({ onGoToLogin, onRegistrationSuccess }) {
     setTouched((t) => ({ ...t, [name]: true }));
   };
 
-  const COMMON_FIELDS = ['fullName', 'email', 'password', 'confirmPassword'];
+  const COMMON_FIELDS = ['fullName', 'username', 'email', 'password', 'confirmPassword'];
 
   const handleRoleChange = (nextRole) => {
     setRole(nextRole);
@@ -194,6 +203,7 @@ const handleSubmit = async (e) => {
 
   const payload = {
     fullName: values.fullName.trim(),
+    username: values.username.trim().toLowerCase(),
     email: values.email.trim(),
     password: values.password,
     role,
@@ -241,6 +251,14 @@ const handleSubmit = async (e) => {
       state: values.state.trim(),
       pincode: values.pincode,
       country: values.country.trim(),
+    });
+  }
+
+  // Club / organization account: fullName is the public organization name.
+  if (role === 'club') {
+    Object.assign(payload, {
+      collegeName: values.collegeName.trim(),
+      organizationDescription: values.organizationDescription.trim(),
     });
   }
 
@@ -325,17 +343,29 @@ const handleSubmit = async (e) => {
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                 <FormInput
-                  label="Full name"
+                  label={role === "club" ? "Club / Organization name" : "Full name"}
                   name="fullName"
                   value={values.fullName}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  placeholder="Enter your full name"
+                  placeholder={role === "club" ? "Enter your club or organization name" : "Enter your full name"}
                   error={errors.fullName}
                   touched={touched.fullName}
                 />
                 </div>
               </div>
+
+              <FormInput
+                label="Username"
+                name="username"
+                value={values.username}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                placeholder="@yourname"
+                helper="Required. Your Swish ID must begin with @."
+                error={errors.username}
+                touched={touched.username}
+              />
 
               <FormInput
                 label="College email"
@@ -353,14 +383,14 @@ const handleSubmit = async (e) => {
               <div className="swish-field">
                 <label>Role</label>
                 <div className="swish-role-group">
-                  {['student', 'faculty', 'admin'].map((r) => (
+                  {['student', 'faculty', 'admin', 'club'].map((r) => (
                     <button
                       type="button"
                       key={r}
                       className={`swish-role-btn${role === r ? ' active' : ''}`}
                       onClick={() => handleRoleChange(r)}
                     >
-                      {r[0].toUpperCase() + r.slice(1)}
+                      {r === 'club' ? 'Club / Organization' : r[0].toUpperCase() + r.slice(1)}
                     </button>
                   ))}
                 </div>
@@ -530,6 +560,33 @@ const handleSubmit = async (e) => {
                       touched={touched.designationOther}
                     />
                   )}
+                </div>
+              )}
+
+              {role === 'club' && (
+                <div className="swish-role-fields" key="club">
+                  <p className="swish-section-label">Club / organization details</p>
+                  <FormInput
+                    label="College name"
+                    name="collegeName"
+                    value={values.collegeName}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="Enter the college this organization belongs to"
+                    error={errors.collegeName}
+                    touched={touched.collegeName}
+                  />
+                  <FormInput
+                    label="About the organization (optional)"
+                    name="organizationDescription"
+                    value={values.organizationDescription}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder="Briefly describe your club or organization"
+                  />
+                  <p className="swish-field-helper">
+                    Use an official college email address. Your account will manage this organization's Explore events.
+                  </p>
                 </div>
               )}
 
