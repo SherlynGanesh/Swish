@@ -103,6 +103,42 @@ const SCOPED_CSS = `
   display:flex; align-items:center; justify-content:center;
   cursor:pointer;
 }
+.swish-home .profile-hover-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.swish-home .profile-hover-card {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 160px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  white-space: nowrap;
+}
+
+.swish-home .profile-hover-card strong,
+.swish-home .profile-hover-card span {
+  display: block;
+  font-size: 13px;
+}
+
+.swish-home .profile-hover-card span {
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+
+.swish-home .profile-hover-wrapper:hover .profile-hover-card {
+  display: block;
+}
 /* ---------- LAYOUT ---------- */
 .swish-home .layout {
   width: 100%;
@@ -749,18 +785,393 @@ const SCOPED_CSS = `
 .swish-home .composer-event-form textarea { grid-column:1/-1; min-height:76px; resize:vertical; }
 .swish-home .composer-event-form label { display:flex; align-items:center; gap:7px; color:var(--ink-soft); font-size:11px; }
 
+.swish-home .memories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
 
+.swish-home .memories-title {
+  margin: 0 0 24px;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.swish-home .memories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.swish-home .memory-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.swish-home .memory-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.swish-home .memory-caption {
+  padding: 14px 16px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+  .swish-home .memories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .swish-home .memories-view {
+    width: calc(100% - 48px);
+    padding: 24px 0;
+  }
+}
+
+@media (max-width: 550px) {
+  .swish-home .memories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .swish-home .memories-view {
+    width: calc(100% - 32px);
+    padding: 16px 0;
+  }
+}
+
+.swish-home .memories-view {
+  width: 90% !important;
+  max-width: 1050px !important;
+  margin: 0 auto !important;
+  padding: 30px 0 !important;
+  box-sizing: border-box !important;
+}
+
+.swish-home .memories-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+  align-items: start !important;
+}
+
+.swish-home .memory-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+.swish-home .memory-image {
+  width: 100% !important;
+  aspect-ratio: 16 / 10 !important;
+  object-fit: cover !important;
+}
+
+@media (max-width: 850px) {
+  .swish-home .memories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 550px) {
+  .swish-home .memories-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+  .swish-home .memory-image-wrapper {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.swish-home .memory-more-images {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.swish-home .memory-date {
+  padding: 0 16px 14px;
+  font-size: 12px;
+  color: #88756b;
+}
+.swish-home .memory-documents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+.swish-home .memory-documents a {
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.swish-home .memory-card {
+  position: relative;
+}
+
+.swish-home .memory-menu {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+.swish-home .memory-menu-button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.swish-home .memory-menu-dropdown {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  min-width: 120px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.swish-home .memory-menu-dropdown button {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #c0392b;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swish-home .memory-menu-dropdown button:hover {
+  background: var(--paper);
+}
+
+.swish-home .memory-menu-dropdown .memory-edit-button {
+  color: var(--ink);
+}
+
+.swish-home .memory-edit-area {
+  padding: 14px 16px;
+}
+
+.swish-home .memory-edit-area textarea {
+  width: 100%;
+  min-height: 75px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.swish-home .memory-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.swish-home .memory-edit-actions button {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.swish-home .memory-edit-actions button:first-child {
+  background: #a9604b;
+  color: white;
+  border-color: #a9604b;
+}
+
+.swish-home .activity-layout {
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+
+.swish-home .activity-layout .right-col {
+  display: none;
+}
+
+.swish-home .activity-panel {
+  background: #fffdfb;
+  border: 1px solid #eadbcf;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.swish-home .activity-panel h2 {
+  margin: 0 0 20px;
+  font-size: 24px;
+  color: #3b2a24;
+}
+
+.swish-home .activity-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.swish-home .activity-filters button {
+  border: 1px solid #eadbcf;
+  background: transparent;
+  color: #5a463d;
+  border-radius: 20px;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+
+.swish-home .activity-filters button.active {
+  background: #a9604b;
+  border-color: #a9604b;
+  color: white;
+}
+
+.swish-home .activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.swish-home .activity-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border: 1px solid #eadbcf;
+  border-radius: 12px;
+}
+
+.swish-home .activity-card p {
+  margin: 5px 0 0;
+  color: #75625a;
+  font-size: 13px;
+}
+
+.swish-home .activity-card .activity-comment-text {
+  font-size: 14px;
+  color: #5a463d;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.swish-home .activity-card span {
+  font-size: 24px;
+  color: #a9604b;
+}
+
+@media (max-width: 980px) {
+  .swish-home .activity-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.swish-home .activity-post-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.swish-home .activity-post-modal {
+  position: relative;
+  width: min(100%, 480px);
+  max-height: 80vh;
+  overflow-y: auto;
+  background: #fffdfb;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.swish-home .activity-post-close {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  border: none;
+  background: transparent;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.swish-home .activity-post-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.swish-home .activity-post-author img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.swish-home .activity-post-image {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-top: 12px;
+}
 
 `;
 
 export default function HomePage() {
   const navigate = useNavigate();
   /* ---- nav ---- */
-  const [activeNav, setActiveNav] = useState("home");
+  const [activeNav, setActiveNav] = useState(() => {
+    const savedView = localStorage.getItem("swishActiveView");
+
+    return ["home", "memories", "saved", "activity"].includes(savedView)
+      ? savedView
+      : "home";
+  });
 
   /* ---- current user / profile (fill in from your auth/session + API later) ---- */
   const [profile, setProfile] = useState({
     name: "",
+    username: "",
     department: "",
     bio: "",
     photoUrl: "",
@@ -788,6 +1199,8 @@ export default function HomePage() {
   const [followListUsers, setFollowListUsers] = useState([]);
   const [followListLoading, setFollowListLoading] = useState(false);
   const [openPostMenu, setOpenPostMenu] = useState(null);
+  const [editingPostId, setEditingPostId] = useState(null);
+  const [editingCaption, setEditingCaption] = useState("");
   const [deletingPostId, setDeletingPostId] = useState(null);
   const [reportPostId, setReportPostId] = useState(null);
   const [reportReason, setReportReason] = useState("");
@@ -806,8 +1219,21 @@ export default function HomePage() {
   const [reportCommentId, setReportCommentId] = useState(null);
   const [commentReportReason, setCommentReportReason] = useState("");
   const [commentReportSubmitting, setCommentReportSubmitting] = useState(false);
+  const [activities, setActivities] = useState([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [activityFilter, setActivityFilter] = useState("all");
+  const [activityError, setActivityError] = useState("");
+  const [activityPost, setActivityPost] = useState(null);
+  const [activityPostLoading, setActivityPostLoading] = useState(false);
+  const [activityPostError, setActivityPostError] = useState("");
+  const [showActivityPost, setShowActivityPost] = useState(false);
+  
 
   const openComposer = () => {
+    setShowSavedPosts(false);
+    setActiveNav("home");
+    localStorage.setItem("swishActiveView", "home");
+
     setComposerOpen(true);
     setTimeout(() => textareaRef.current?.focus(), 0);
   };
@@ -867,36 +1293,44 @@ export default function HomePage() {
     })
     .filter((url) => url && typeof url === "string");
 
-  if (images.length === 0 && post.imageUrl) {
-    images.push(post.imageUrl);
-  }
+    if (images.length === 0 && post.imageUrl) {
+      images.push(post.imageUrl);
+    }
 
-  const author = post.userId || {};
+    const author = post.userId || {};
 
-  return {
-    id: String(post._id || post.id || ""),
+    return {
+      id: String(post._id || post.id || ""),
 
-    authorId: String(
-      author._id || author.id || ""
-    ),
+      authorId: String(
+        author._id || author.id || ""
+      ),
 
-    authorName: author.fullName || "Student",
+      authorName: author.fullName || "Student",
 
-    authorDept:
-      author.department || author.programme || "",
+      authorDept: [
+      author.college?.name,
+      author.department,
+      author.role?.toLowerCase() === "faculty"
+        ? author.designation
+        : author.programme,
+    ].filter(Boolean).join(" | "),
 
-    authorPhotoUrl: author.photoUrl || "",
+      authorPhotoUrl: author.photoUrl || "",
 
-    caption: post.caption || "",
+      caption: post.caption || "",
 
-    images,
-    documents: Array.isArray(post.documents) ? post.documents : [],
+      images,
+      documents: Array.isArray(post.documents) ? post.documents : [],
 
-    likesCount: post.likesCount ?? 0,
+      createdAt: post.createdAt,
+      editedAt: post.editedAt,
 
-    comments: [],
+      likesCount: post.likesCount ?? 0,
+
+      comments: [],
+    };
   };
-};
   // Use the same localStorage key that your teammate's login code writes.
   // The keys below are common possibilities; confirm the exact key with your teammate.
   useEffect(() => {
@@ -927,6 +1361,7 @@ export default function HomePage() {
         setProfile((prev) => ({
           ...prev,
           name: user.fullName || "",
+          username: user.username || "",
           role: user.role || "",
           department: user.department || user.programme || "",
           bio: user.bio || "",
@@ -1216,6 +1651,61 @@ const toggleFollow = async (userId) => {
       setLoadingSuggestions(false);
     }
   };
+const saveEditedPost = async (postId) => {
+  if (!editingCaption.trim()) {
+    alert("Please enter a caption.");
+    return;
+  }
+
+  const token = getAuthToken();
+
+  if (!token) {
+    alert("Please log in again.");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `http://localhost:5000/api/posts/${postId}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          caption: editingCaption,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Could not update post."
+      );
+    }
+
+    const updateCaption = (post) =>
+      String(post.id) === String(postId)
+        ? {
+            ...post,
+            caption: data.post.caption,
+            editedAt: data.post.editedAt,
+          }
+        : post;
+
+    setPosts((prev) => prev.map(updateCaption));
+    setSavedPosts((prev) => prev.map(updateCaption));
+
+    setEditingPostId(null);
+    setEditingCaption("");
+    setOpenPostMenu(null);
+  } catch (error) {
+    alert(error.message);
+  }
+};
 
 const deletePost = async (postId) => {
   if (!window.confirm("Are you sure you want to delete this post?")) {
@@ -1271,6 +1761,110 @@ const deletePost = async (postId) => {
   }
 };
 
+const openActivityPost = async (postId) => {
+  setShowActivityPost(true);
+  setActivityPost(null);
+  setActivityPostError("");
+  setActivityPostLoading(true);
+
+  try {
+    const token =
+      localStorage.getItem("token") ||
+      sessionStorage.getItem("token");
+
+    const response = await fetch(
+      `http://localhost:5000/api/posts/${postId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Post unavailable.");
+    }
+
+    setActivityPost(data.post);
+  } catch (error) {
+    setActivityPostError(error.message);
+  } finally {
+    setActivityPostLoading(false);
+  }
+};
+
+const fetchActivities = async () => {
+  const token = getAuthToken();
+
+  if (!token) return;
+
+  try {
+    setActivityLoading(true);
+    setActivityError("");
+
+    const response = await fetch(
+      "http://localhost:5000/api/activities",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to fetch activities.");
+    }
+
+    setActivities(Array.isArray(data.activities) ? data.activities : []);
+  } catch (error) {
+    setActivityError(error.message);
+  } finally {
+    setActivityLoading(false);
+  }
+};
+
+useEffect(() => {
+  if (activeNav === "activity") {
+    fetchActivities();
+  }
+}, [activeNav]);
+
+const activityGroups = {
+  all: [],
+  posts: ["CREATE_POST", "EDIT_POST", "DELETE_POST"],
+  likes: ["LIKE_POST", "UNLIKE_POST"],
+  comments: ["ADD_COMMENT", "DELETE_COMMENT"],
+  saved: ["SAVE_POST", "UNSAVE_POST"],
+  follows: ["FOLLOW_USER", "UNFOLLOW_USER"],
+  reports: ["REPORT_POST", "REPORT_COMMENT"],
+};
+
+const activityLabels = {
+  CREATE_POST: "You created a post",
+  EDIT_POST: "You edited a post",
+  DELETE_POST: "You deleted a post",
+  LIKE_POST: "You liked a post",
+  UNLIKE_POST: "You unliked a post",
+  ADD_COMMENT: "You added a comment",
+  DELETE_COMMENT: "You deleted a comment",
+  SAVE_POST: "You saved a post",
+  UNSAVE_POST: "You unsaved a post",
+  FOLLOW_USER: "You followed",
+  UNFOLLOW_USER: "You unfollowed",
+  REPORT_POST: "You reported a post",
+  REPORT_COMMENT: "You reported a comment",
+};
+
+const filteredActivities =
+  activityFilter === "all"
+    ? activities
+    : activities.filter((activity) =>
+        (activityGroups[activityFilter] || []).includes(activity.action)
+      );
 
 const fetchSavedPosts = async () => {
   const token = getAuthToken();
@@ -1830,6 +2424,16 @@ const submitPostReport = async () => {
             >
               Home
             </button>
+             <button
+              className={`nav-link${activeNav === "memories" ? " active" : ""}`}
+              onClick={() => {
+                setShowSavedPosts(false);
+                setActiveNav("memories");
+                localStorage.setItem("swishActiveView", "memories");
+              }}
+            >
+              My Memories
+            </button>
           </div>
         </div>
 
@@ -1917,17 +2521,234 @@ const submitPostReport = async () => {
             )}
           </div>
 
-          <div
-            className="avatar"
-            title="Your profile"
-            style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover` } : undefined}
-          >
-            {!profile.photoUrl && userInitial}
+          <div className="profile-hover-wrapper">
+            <div
+              className="avatar"
+              style={
+                profile.photoUrl
+                  ? { background: `url(${profile.photoUrl}) center/cover` }
+                  : undefined
+              }
+            >
+              {!profile.photoUrl && userInitial}
+            </div>
+
+            <div className="profile-hover-card">
+              <strong>{profile.name || "Your name"}</strong>
+              <span>
+                {profile.username
+                  ? `@${profile.username.replace(/^@+/, "")}`
+                  : "Username not set"}
+              </span>
+            </div>
           </div>
         </div>
       </nav>
 
-      <div className="layout">
+      {selectedImage && (
+          <div
+            className="image-preview-overlay"
+            onClick={() => setSelectedImage(null)}
+          >
+            <button
+              className="image-preview-close"
+              onClick={() => setSelectedImage(null)}
+              aria-label="Close image preview"
+            >
+              ×
+            </button>
+
+            {selectedImage.index > 0 && (
+              <button
+                className="image-preview-nav prev"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedImage((prev) => ({
+                    ...prev,
+                    index: prev.index - 1,
+                  }));
+                }}
+              >
+                ‹
+              </button>
+            )}
+
+            <img
+              src={selectedImage.images[selectedImage.index]}
+              alt={`Post image ${selectedImage.index + 1}`}
+              className="image-preview-full"
+              onClick={(e) => e.stopPropagation()}
+            />
+
+            {selectedImage.index < selectedImage.images.length - 1 && (
+              <button
+                className="image-preview-nav next"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedImage((prev) => ({
+                    ...prev,
+                    index: prev.index + 1,
+                  }));
+                }}
+              >
+                ›
+              </button>
+            )}
+          </div>
+      )}
+
+
+      {activeNav === "memories" && (
+        <div className="memories-view">
+          <h2 className="memories-title">My Memories</h2>
+
+          {posts.filter(
+            (post) => String(post.authorId) === String(currentUserId)
+          ).length === 0 ? (
+            <div className="empty-state">
+              <p className="empty-title">No memories yet</p>
+              <p className="empty-sub">
+                Your own posts will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="memories-grid">
+              {posts
+                .filter(
+                  (post) => String(post.authorId) === String(currentUserId)
+                )
+                .map((post) => (
+                  <div className="memory-card" key={post.id}>
+                    {post.images.length > 0 && (
+                      <div
+                        className="memory-image-wrapper"
+                        onClick={() =>
+                          setSelectedImage({
+                            images: post.images,
+                            index: 0,
+                          })
+                        }
+                      >
+                        <img
+                          className="memory-image"
+                          src={post.images[0]}
+                          alt="My memory"
+                        />
+
+                        {post.images.length > 1 && (
+                          <div className="memory-more-images">
+                            +{post.images.length - 1}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div className="memory-menu">
+                      <button
+                        className="memory-menu-button"
+                        aria-label="Post options"
+                        onClick={() =>
+                          setOpenPostMenu(
+                            openPostMenu === post.id ? null : post.id
+                          )
+                        }
+                      >
+                        ⋯
+                      </button>
+
+                      {openPostMenu === post.id && (                        
+                        <div className="memory-menu-dropdown">
+                          <button
+                            className="memory-edit-button"
+                            onClick={() => {
+                              setEditingPostId(post.id);
+                              setEditingCaption(post.caption || "");
+                              setOpenPostMenu(null);
+                            }}
+                          >
+                            Edit post
+                          </button>
+                          <button
+                            disabled={deletingPostId === post.id}
+                            onClick={() => deletePost(post.id)}
+                          >
+                            {deletingPostId === post.id
+                              ? "Deleting..."
+                              : "Delete post"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {editingPostId === post.id ? (
+                      <div className="memory-edit-area">
+                        <textarea
+                          value={editingCaption}
+                          onChange={(e) => setEditingCaption(e.target.value)}
+                          placeholder="Write your caption..."
+                        />
+
+                        <div className="memory-edit-actions">
+                          <button onClick={() => saveEditedPost(post.id)}>
+                            Save
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setEditingPostId(null);
+                              setEditingCaption("");
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="memory-caption">
+                        {post.caption || "Untitled post"}
+                      </div>
+                    )}
+
+                    {post.documents?.length > 0 && (
+                      <div className="memory-documents">
+                        {post.documents.map((doc, docIndex) => (
+                          <a
+                            key={`${post.id}-doc-${docIndex}`}
+                            href={doc.fileUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            📄 {doc.fileName || "Open PDF"}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
+                    {post.createdAt && (
+                      <div className="memory-date">
+                        {new Date(post.createdAt).toLocaleString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          hour: "numeric",
+                          minute: "2-digit",
+                          hour12: true,
+                          timeZone: "Asia/Kolkata",
+                        })}
+                        {post.editedAt && " (edited)"}
+                      </div>
+                    )}
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div
+        className={`layout${activeNav === "activity" ? " activity-layout" : ""}`}
+        style={{
+          display: activeNav === "memories" ? "none" : undefined,
+        }}
+      >
         {/* ============ LEFT SIDEBAR: PROFILE ============ */}
         <div className="col left-col">
           <div className="profile-card">
@@ -2001,14 +2822,160 @@ const submitPostReport = async () => {
               >
                 Saved Posts
               </a>
-                            <a href="#">Your Activity</a>
-              <a href="#">Settings</a>
+                            <a
+                              href="#"
+                              className={activeNav === "activity" ? "active" : ""}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setShowSavedPosts(false);
+                                setComposerOpen(false);
+                                setActiveNav("activity");
+                                setActivityFilter("all");
+                                localStorage.setItem("swishActiveView", "activity");
+                                fetchActivities();
+                              }}
+                            >
+                              Your Activity
+                            </a>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(profile.role === "admin" ? "/admin" : "/profile");
+                }}
+              >
+                Settings
+              </a>
             </div>
           </div>
         </div>
 
         {/* ============ CENTER: CREATE POST + FEED ============ */}
         <div className="col feed-col">
+          {activeNav === "activity" ? (
+            <div className="activity-panel">
+              <h2>Your Activity</h2>
+
+              <div className="activity-filters">
+                {Object.keys(activityGroups).map((group) => (
+                  <button
+                    type="button"
+                    key={group}
+                    className={activityFilter === group ? "active" : ""}
+                    onClick={() => setActivityFilter(group)}
+                  >
+                    {group.charAt(0).toUpperCase() + group.slice(1)}
+                  </button>
+                ))}
+              </div>
+
+              {activityLoading ? (
+                <p>Loading activity...</p>
+              ) : activityError ? (
+                <p>{activityError}</p>
+              ) : filteredActivities.length === 0 ? (
+                <p>No activity found.</p>
+              ) : (
+                  <>
+                    {showActivityPost && (
+                      <div
+                        className="activity-post-overlay"
+                        onClick={() => setShowActivityPost(false)}
+                      >
+                        <div
+                          className="activity-post-modal"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            className="activity-post-close"
+                            onClick={() => setShowActivityPost(false)}
+                          >
+                            ×
+                          </button>
+
+                          {activityPostLoading ? (
+                            <p>Loading post...</p>
+                          ) : activityPostError ? (
+                            <p>{activityPostError}</p>
+                          ) : activityPost ? (
+                            <>
+                              <div className="activity-post-author">
+                                {activityPost.userId?.photoUrl && (
+                                  <img
+                                    src={activityPost.userId.photoUrl}
+                                    alt="Profile"
+                                  />
+                                )}
+
+                                <strong>
+                                  {activityPost.userId?.fullName ||
+                                    activityPost.userId?.username ||
+                                    "Unknown user"}
+                                </strong>
+                              </div>
+
+                              <p>{activityPost.caption}</p>
+
+                              {activityPost.images?.length > 0 ? (
+                                <img
+                                  className="activity-post-image"
+                                  src={activityPost.images[0].imageUrl}
+                                  alt="Post"
+                                />
+                              ) : activityPost.imageUrl ? (
+                                <img
+                                  className="activity-post-image"
+                                  src={activityPost.imageUrl}
+                                  alt="Post"
+                                />
+                              ) : null}
+                            </>
+                          ) : null}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="activity-list">
+                      {filteredActivities.map((activity) => (
+                      <div
+                        className="activity-card"
+                        key={activity._id}
+                        style={{
+                          cursor: activity.targetType === "post" ? "pointer" : "default",
+                        }}
+                        onClick={() => {
+                          if (activity.targetType === "post" && activity.targetId) {
+                            openActivityPost(activity.targetId);
+                          }
+                        }}
+                      >
+                      <div>
+                        <strong>
+                          {activityLabels[activity.action] || activity.action}
+                          {activity.targetType === "user" &&
+                            activity.targetName &&
+                            ` ${activity.targetName}`}
+                        </strong>
+
+                          {activity.targetType === "comment" && activity.details && (
+                            <p className="activity-comment-text">
+                              “{activity.details}”
+                            </p>
+                          )}
+
+                          <p>
+                            {new Date(activity.createdAt).toLocaleString("en-IN")}
+                          </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <>        
           {/* CREATE POST: composer stays hidden until explicitly opened */}
           {composerOpen && (
           <div className="composer">
@@ -2314,6 +3281,9 @@ const submitPostReport = async () => {
               ))
             )}
           </div>
+          </>
+        )}
+
         </div>
 
         {/* ============ RIGHT SIDEBAR ============ */}
@@ -2439,58 +3409,7 @@ const submitPostReport = async () => {
         )}
 
 
-        {selectedImage && (
-          <div
-            className="image-preview-overlay"
-            onClick={() => setSelectedImage(null)}
-          >
-            <button
-              className="image-preview-close"
-              onClick={() => setSelectedImage(null)}
-              aria-label="Close image preview"
-            >
-              ×
-            </button>
-
-            {selectedImage.index > 0 && (
-              <button
-                className="image-preview-nav prev"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedImage((prev) => ({
-                    ...prev,
-                    index: prev.index - 1,
-                  }));
-                }}
-              >
-                ‹
-              </button>
-            )}
-
-            <img
-              src={selectedImage.images[selectedImage.index]}
-              alt={`Post image ${selectedImage.index + 1}`}
-              className="image-preview-full"
-              onClick={(e) => e.stopPropagation()}
-            />
-
-            {selectedImage.index < selectedImage.images.length - 1 && (
-              <button
-                className="image-preview-nav next"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedImage((prev) => ({
-                    ...prev,
-                    index: prev.index + 1,
-                  }));
-                }}
-              >
-                ›
-              </button>
-            )}
-          </div>
-        )}
-
+        
         {/* Report Post Modal */}
         {reportPostId && (
           <div className="report-modal-overlay">

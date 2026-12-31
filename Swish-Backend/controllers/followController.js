@@ -9,6 +9,7 @@ import {
 import { addNotification } from "../models/notificationModel.js";
 import User from "../models/User.js";
 import { Follow } from "../models/followModel.js";
+import logUserActivity from "../utils/logUserActivity.js";
 
 const addFollow = async (req, res) => {
   try {
@@ -32,6 +33,14 @@ const addFollow = async (req, res) => {
     }
 
     const result = await followUser(userId, followingId);
+    if (result.upsertedCount > 0) {
+      await logUserActivity({
+        userId,
+        action: "FOLLOW_USER",
+          targetId: followingId,
+        targetType: "user",
+      });
+    }
 
     if (result.upsertedCount > 0) {
       const follower = await User.findById(userId).select("fullName");
@@ -60,6 +69,14 @@ const removeFollow = async (req, res) => {
     }
 
     const result = await unfollowUser(userId, followingId);
+    if (result.deletedCount > 0) {
+      await logUserActivity({
+        userId,
+        action: "UNFOLLOW_USER",
+        targetId: followingId,
+        targetType: "user",
+      });
+    }
 
     res.status(200).json({
       message:

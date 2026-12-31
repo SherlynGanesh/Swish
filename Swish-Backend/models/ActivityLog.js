@@ -21,7 +21,9 @@ const activityLogSchema = new mongoose.Schema(
       required: true,
       enum: [
         "Removed post",
+        "Removed comment",
         "Dismissed report",
+        "Resolved report",
         "Blocked user",
         "Unblocked user",
         "Removed user",

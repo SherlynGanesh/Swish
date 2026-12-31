@@ -169,46 +169,74 @@ function PublicStudentProfile() {
               )}
             </div>
 
-            <h2>{profile.fullName}</h2>
+            <h2 style={styles.profileName}>{profile.fullName}</h2>  
 
             <p style={styles.username}>
-              {profile.username ? (profile.username.startsWith("@") ? profile.username : `@${profile.username}`) : "@student"}
+              {profile.username
+                ? profile.username.startsWith("@")
+                  ? profile.username
+                  : `@${profile.username}`
+                : profile.role === "club"
+                  ? "Username not added"
+                  : "@student"}
             </p>
 
             <div style={styles.details}>
-                <p>
+              <p>
+                <strong>College:</strong>{" "}
+                {profile.collegeName || "Not added"}
+              </p>
+
+              {profile.role === "club" ? (
+                <p>Club / Organization</p>
+              ) : (
+                <>
+                  <p>
                     <strong>Department:</strong>{" "}
                     {profile.department || "Not added"}
-                </p>
+                  </p>
 
-                <p>
-                    <strong>Programme:</strong>{" "}
-                    {profile.programme || "Not added"}
-                </p>
+                  {profile.role === "faculty" ? (
+                    <p>
+                      <strong>Designation:</strong>{" "}
+                      {profile.designation || "Not added"}
+                    </p>
+                  ) : (
+                    <>
+                      <p>
+                        <strong>Programme:</strong>{" "}
+                        {profile.programme || "Not added"}
+                      </p>
 
-                <p>
-                    <strong>Year:</strong>{" "}
-                    {profile.year || "Not added"}
-                </p>
+                      <p>
+                        <strong>Year:</strong>{" "}
+                        {profile.year || "Not added"}
+                      </p>
+                    </>
+                  )}
+                </>
+              )}
             </div>
 
             <p style={styles.bio}>
-              {profile.bio || "No bio added yet."}
+              {profile.role === "club"
+                ? profile.organizationDescription || profile.bio || "No description added yet."
+                : profile.bio || "No bio added yet."}
             </p>
 
             <div style={styles.stats}>
 
-              <div>
+              <div style={styles.statItem}>
                 <strong>{stats.postsCount}</strong>
                 <span>Posts</span>
               </div>
 
-              <div>
+              <div style={styles.statItem}>
                 <strong>{stats.followersCount}</strong>
                 <span>Followers</span>
               </div>
 
-              <div>
+              <div style={styles.statItem}>
                 <strong>{stats.followingCount}</strong>
                 <span>Following</span>
               </div>
@@ -233,7 +261,13 @@ function PublicStudentProfile() {
           </div>
         </div>
 
-        <h3 style={styles.postsHeading}>Student Posts</h3>
+        <h3 style={styles.postsHeading}>
+          {profile.role === "club"
+            ? "Club Posts"
+            : profile.role === "faculty"
+              ? "Faculty Posts"
+              : "Student Posts"}
+        </h3>
 
         {posts.length === 0 ? (
           <div style={styles.empty}>
@@ -345,13 +379,24 @@ const styles = {
     height: "100%",
     objectFit: "cover",
   },
+  profileName: {
+    margin: "0 0 6px",
+    fontSize: "20px",
+    lineHeight: 1.4,
+  },
+
   username: {
     color: "#75625A",
-    marginTop: "-10px",
+    margin: "0 0 16px",
+    lineHeight: 1.5,
   },
   details: {
     color: "#75625A",
     fontSize: "13px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    alignItems: "center",
   },
   bio: {
     maxWidth: "550px",
@@ -412,6 +457,13 @@ const styles = {
   caption: {
     padding: "12px",
     fontSize: "14px",
+  },
+  statItem: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "5px",
+    flex: 1,
   },
 };
 

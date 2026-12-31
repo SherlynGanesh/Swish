@@ -87,6 +87,7 @@ export default function Login({
         localStorage.removeItem("user");
       }
 
+      localStorage.removeItem("swishActiveView");
       onLoginSuccess?.(data.user);
 
     } catch (error) {

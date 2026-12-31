@@ -71,8 +71,13 @@ export default function UsersSection({ users, posts, reports, onBlock, onUnblock
   };
 
   const postCount = (id) => users.find((user) => user.id === id)?.postsCount ?? posts.filter((p) => p.authorId === id && p.status === "live").length;
-  const reportsAgainst = (id) =>
-    reports.filter((r) => posts.find((p) => p.id === r.postId)?.authorId === id).length;
+  const reportsAgainst = (id) => {
+    return reports.filter(
+      (r) =>
+        r.targetType === "post" &&
+        String(r.reportedUserId) === String(id)
+    ).length;
+  };
 
   return (
     <>

@@ -4,6 +4,7 @@ import { Report } from "../models/reportModel.js";
 import { Post } from "../models/postModel.js";
 import { Comment } from "../models/commentModel.js";
 import User from "../models/User.js";
+import logUserActivity from "../utils/logUserActivity.js";
 
 const createReport = async (req, res) => {
   try {
@@ -80,6 +81,13 @@ const createReport = async (req, res) => {
     };
 
     await Report.create(reportData);
+    await logUserActivity({
+    userId: reporterId,
+    action: targetType === "comment" ? "REPORT_COMMENT" : "REPORT_POST",
+    targetId,
+    targetType,
+    details: targetType === "comment" ? target.text : "",
+  });
 
     return res.status(201).json({
       message: "Report submitted successfully.",

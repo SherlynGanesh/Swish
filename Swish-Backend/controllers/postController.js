@@ -16,6 +16,7 @@ import { Like } from "../models/likeModel.js";
 import { getFollowCounts } from "../models/followModel.js";
 import { SavedPost } from "../models/savedPostModel.js";
 import { Report } from "../models/reportModel.js";
+import logUserActivity from "../utils/logUserActivity.js";
 
 
 // Upload image buffer to Cloudinary
@@ -133,6 +134,12 @@ const createPost = async (req, res) => {
 
     // Save post in MongoDB
     const newPost = await addPost(postData);
+    await logUserActivity({
+      userId,
+      action: "CREATE_POST",
+      targetId: newPost._id,
+      targetType: "post",
+    });
 
     return res.status(201).json({
       message: "Post created successfully.",
@@ -174,6 +181,43 @@ const createPost = async (req, res) => {
   }
 };
 
+// Get a single post for Your Activity
+const getPostById = async (req, res) => {
+  try {
+    const { postId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return res.status(400).json({
+        message: "Invalid post ID.",
+      });
+    }
+
+    const post = await Post.findOne({
+      _id: postId,
+      postType: "home",
+    }).populate({
+        path: "userId",
+        select: "fullName email role college department designation programme photoUrl username",
+        populate: {
+          path: "college",
+          select: "name",
+        },
+      });
+
+    if (!post || !post.userId) {
+      return res.status(404).json({
+        message: "This post is no longer available.",
+      });
+    }
+
+    return res.status(200).json({ post });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 // Display Home feed
 const getHomeFeed = async (req, res) => {
   try {
@@ -182,6 +226,67 @@ const getHomeFeed = async (req, res) => {
     res.status(200).json({ posts });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+// Edit own post caption
+const updatePost = async (req, res) => {
+  try {
+    const { postId } = req.params;
+    const userId = req.user.id;
+    const caption = req.body?.caption;
+
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
+    }
+
+    if (typeof caption !== "string" || !caption.trim()) {
+      return res.status(400).json({
+        message: "Please enter a caption.",
+      });
+    }
+
+    const hashtags =
+      caption.match(/#[a-zA-Z0-9_]+/g) || [];
+
+    const post = await Post.findOneAndUpdate(
+      { _id: postId, userId },
+      {
+        $set: {
+          caption: caption.trim(),
+          hashtags: [
+            ...new Set(
+              hashtags.map((tag) => tag.toLowerCase())
+            ),
+          ],
+          editedAt: new Date(),
+        },
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!post) {
+      return res.status(404).json({
+        message: "Post not found or you cannot edit it.",
+      });
+    }
+
+    await logUserActivity({
+      userId,
+      action: "EDIT_POST",
+      targetId: post._id,
+      targetType: "post",
+    });
+    return res.status(200).json({
+      message: "Post updated successfully.",
+      post,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
@@ -206,6 +311,12 @@ const removePost = async (req, res) => {
     }
 
     await deletePost(postId, userId);
+    await logUserActivity({
+      userId,
+      action: "DELETE_POST",
+      targetId: postId,
+      targetType: "post",
+    });
 
     await Promise.all([
       Like.deleteMany({ postId }),
@@ -306,12 +417,20 @@ const savePost = async (req, res) => {
       });
     }
 
-    await SavedPost.updateOne(
+    const result = await SavedPost.updateOne(
       { userId, postId },
       { $setOnInsert: { userId, postId } },
       { upsert: true }
     );
 
+    if (result.upsertedCount > 0) {
+      await logUserActivity({
+        userId,
+        action: "SAVE_POST",
+        targetId: postId,
+        targetType: "post",
+      });
+    }
     res.status(200).json({
       message: "Post saved successfully",
     });
@@ -334,7 +453,16 @@ const unsavePost = async (req, res) => {
       });
     }
 
-    await SavedPost.deleteOne({ userId, postId });
+    const result = await SavedPost.deleteOne({ userId, postId });
+
+    if (result.deletedCount > 0) {
+      await logUserActivity({
+        userId,
+        action: "UNSAVE_POST",
+        targetId: postId,
+        targetType: "post",
+      });
+    }
 
     res.status(200).json({
       message: "Post removed from saved posts",
@@ -357,7 +485,11 @@ const getSavedPosts = async (req, res) => {
         match: { postType: "home" },
         populate: {
           path: "userId",
-          select: "fullName email department programme photoUrl username",
+          select: "fullName email role college department designation programme photoUrl username",
+          populate: {
+            path: "college",
+            select: "name",
+          },
         },
       })
       .sort({ createdAt: -1 });
@@ -464,6 +596,12 @@ const reportPost = async (req, res) => {
       reason: reason.trim(),
     });
 
+    await logUserActivity({
+      userId: reporterId,
+      action: "REPORT_POST",
+      targetId: postId,
+      targetType: "post",
+    });
     res.status(201).json({
       message: "Post reported successfully.",
     });
@@ -541,7 +679,13 @@ const reportComment = async (req, res) => {
       commentId,
       reason: reason.trim(),
     });
-
+    await logUserActivity({
+      userId: reporterId,
+      action: "REPORT_COMMENT",
+      targetId: commentId,
+      targetType: "comment",
+      details: comment.text,
+    });
     return res.status(201).json({
       message: "Comment reported successfully.",
     });
@@ -558,7 +702,9 @@ const reportComment = async (req, res) => {
 export {
   createPost,
   getHomeFeed,
+  getPostById,
   removePost,
+  updatePost,
   getHomeProfileCounts,
   showTrendingHashtags,
   savePost,

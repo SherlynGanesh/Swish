@@ -617,8 +617,9 @@ export const getPublicProfile = async (req, res) => {
       status: "active",
       isVerified: true,
     }).select(
-      "fullName username department programme year bio photoUrl visibility college"
-    );
+      "fullName username role department designation programme year bio organizationDescription photoUrl visibility college"
+    )
+    .populate("college", "name");
 
     if (!user) {
       return res.status(404).json({
@@ -697,10 +698,14 @@ export const getPublicProfile = async (req, res) => {
         id: user._id,
         fullName: user.fullName,
         username: user.username,
+        role: user.role,
+        collegeName: user.college?.name,
         department: user.department,
+        designation: user.designation,
         programme: user.programme,
         year: user.year,
         bio: user.bio,
+        organizationDescription: user.organizationDescription,
         photoUrl: user.photoUrl,
       },
 

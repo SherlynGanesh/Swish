@@ -9,6 +9,7 @@ import {
 
 import { addNotification } from "../models/notificationModel.js";
 import { Post } from "../models/postModel.js";
+import logUserActivity from "../utils/logUserActivity.js";
 
 const addLike = async (req, res) => {
   try {
@@ -26,6 +27,14 @@ const addLike = async (req, res) => {
     }
 
     const result = await likePost(postId, userId);
+    if (result.upsertedCount > 0) {
+      await logUserActivity({
+        userId,
+        action: "LIKE_POST",
+        targetId: postId,
+        targetType: "post",
+      });
+    }
 
     if (
       result.upsertedCount > 0 &&
@@ -55,7 +64,16 @@ const removeLike = async (req, res) => {
       return res.status(400).json({ message: "Invalid post ID" });
     }
 
-    await unlikePost(postId, userId);
+    const result = await unlikePost(postId, userId);
+
+    if (result.deletedCount > 0) {
+      await logUserActivity({
+        userId,
+        action: "UNLIKE_POST",
+        targetId: postId,
+        targetType: "post",
+      });
+    }
 
     res.status(200).json({ message: "Post unliked successfully" });
   } catch (error) {

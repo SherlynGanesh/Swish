@@ -14,6 +14,7 @@ import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import userActivityRoutes from "./routes/userActivityRoutes.js";
 
 // Home Page routes
 import postRoutes from "./routes/postRoute.js";
@@ -42,6 +43,7 @@ app.use("/api/follows", followRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/explore", exploreRoutes);
+app.use("/api/activities", userActivityRoutes);
 
 app.get("/", (req, res) => {
   res.send("Swish Backend is running!");

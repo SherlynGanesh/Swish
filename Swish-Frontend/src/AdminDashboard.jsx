@@ -133,7 +133,10 @@ export default function AdminDashboard() {
           postId: report.postId?._id,
           commentId: report.commentId?._id,
           commentText: report.commentId?.text || "",
-          reportedUserId: report.reportedUser?._id,
+          reportedUserId:
+            report.reportedUser?._id ||
+            report.reportedUser?.id ||
+            report.reportedUser,
           reporterId: report.reportedBy?._id,
           reason: report.reason,
           date: report.createdAt,
@@ -427,6 +430,21 @@ export default function AdminDashboard() {
 
       setUserStatus(id, "removed");
       setToast(data.message);
+
+      // Refresh activity logs after removing the user
+      const logsResponse = await fetch(
+        "http://localhost:5000/api/admin/activity-logs",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (logsResponse.ok) {
+        const logsData = await logsResponse.json();
+        setLogs(logsData);
+      }
 
     } catch (error) {
       setToast(error.message || "Unable to remove user.");

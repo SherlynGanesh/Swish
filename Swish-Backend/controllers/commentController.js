@@ -9,6 +9,7 @@ import {
 
 import { addNotification } from "../models/notificationModel.js";
 import { Post } from "../models/postModel.js";
+import logUserActivity from "../utils/logUserActivity.js";
 
 // Add a comment
 const createComment = async (req, res) => {
@@ -36,6 +37,14 @@ const createComment = async (req, res) => {
       userId,
       text: text.trim(),
     });
+
+    await logUserActivity({
+    userId,
+    action: "ADD_COMMENT",
+    targetId: comment._id,
+    targetType: "comment",
+    details: comment.text,
+  });
 
     // Notify post owner
     if (post.userId.toString() !== userId.toString()) {
@@ -92,6 +101,14 @@ const removeComment = async (req, res) => {
         message: "Comment not found or you cannot delete it",
       });
     }
+
+    await logUserActivity({
+    userId,
+    action: "DELETE_COMMENT",
+    targetId: commentId,
+    targetType: "comment",
+    details: comment.text,
+  });
 
     res.status(200).json({
       message: "Comment deleted successfully",

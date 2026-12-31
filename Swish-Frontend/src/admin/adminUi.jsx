@@ -149,7 +149,7 @@ export function Modal({ open, title, onClose, children }) {
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 py-4"
       style={{ backgroundColor: "rgba(59,42,36,0.45)" }}
       onClick={onClose}
     >
@@ -157,7 +157,7 @@ export function Modal({ open, title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-md p-6"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto p-6"
         style={{ backgroundColor: CARD, border: `1px solid ${HAIRLINE}`, borderRadius: "4px" }}
         onClick={(e) => e.stopPropagation()}
       >

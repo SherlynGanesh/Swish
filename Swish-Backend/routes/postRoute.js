@@ -3,7 +3,9 @@ import express from "express";
 import {
     createPost,
     getHomeFeed,
+    getPostById,
     removePost,
+    updatePost,
     getHomeProfileCounts,
     showTrendingHashtags,
     savePost,
@@ -27,6 +29,9 @@ router.get("/feed", protect, getHomeFeed);
 // Delete your own post
 router.delete("/:postId", protect, removePost);
 
+// Edit your own post caption
+router.patch("/:postId", protect, updatePost);
+
 // Get profile post, followers and following counts
 router.get("/profile-counts/:userId", protect, getHomeProfileCounts);
 
@@ -47,5 +52,7 @@ router.post("/:postId/report", protect, reportPost);
 
 // Report a comment
 router.post("/comments/:commentId/report", protect, reportComment);
+
+router.get("/:postId", protect, getPostById);
 
 export default router;

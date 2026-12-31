@@ -37,6 +37,10 @@ const postSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    editedAt: {
+      type: Date,
+      default: null,
+    },
     hashtags: {
       type: [String],
       default: [],
@@ -68,7 +72,14 @@ const getAllPosts = async () => {
   return await Post.find({
     postType: "home",
   })
-    .populate("userId", "fullName email department programme photoUrl username")
+    .populate({
+      path: "userId",
+      select: "fullName email role college department designation programme photoUrl username",
+      populate: {
+        path: "college",
+        select: "name",
+      },
+    })
     .sort({ createdAt: -1 });
 };
 
