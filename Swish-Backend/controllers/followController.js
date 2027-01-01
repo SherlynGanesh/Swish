@@ -59,22 +59,38 @@ const addFollow = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+
 const removeFollow = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id || req.user.id;
     const followingId = req.params.userId;
 
     if (!mongoose.Types.ObjectId.isValid(followingId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
+      return res.status(400).json({
+        message: "Invalid user ID",
+      });
     }
 
     const result = await unfollowUser(userId, followingId);
+
     if (result.deletedCount > 0) {
       await logUserActivity({
         userId,
         action: "UNFOLLOW_USER",
         targetId: followingId,
         targetType: "user",
+      });
+
+      // Get the name of the person who unfollowed
+      const user = await User.findById(userId).select("fullName");
+
+      // Notify the person who was unfollowed
+      await addNotification({
+        senderId: userId,
+        receiverId: followingId,
+        type: "unfollow",
+        message: `${user?.fullName || "A user"} unfollowed you`,
       });
     }
 
@@ -84,8 +100,13 @@ const removeFollow = async (req, res) => {
           ? "User unfollowed successfully"
           : "You are not following this user",
     });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Unfollow error:", error);
+
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 

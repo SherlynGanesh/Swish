@@ -9,59 +9,81 @@ import {
 
 import { addNotification } from "../models/notificationModel.js";
 import { Post } from "../models/postModel.js";
+import User from "../models/User.js";
 import logUserActivity from "../utils/logUserActivity.js";
 
+// Like a post
 const addLike = async (req, res) => {
   try {
     const postId = req.params.postId;
-    const userId = req.user.id;
+    const userId = req.user._id || req.user.id;
 
     if (!mongoose.Types.ObjectId.isValid(postId)) {
-      return res.status(400).json({ message: "Invalid post ID" });
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
     }
 
     const post = await Post.findById(postId);
 
     if (!post) {
-      return res.status(404).json({ message: "Post not found" });
+      return res.status(404).json({
+        message: "Post not found",
+      });
     }
 
     const result = await likePost(postId, userId);
+
     if (result.upsertedCount > 0) {
+
+      // Record like activity
       await logUserActivity({
         userId,
         action: "LIKE_POST",
         targetId: postId,
         targetType: "post",
       });
+
+      // Do not notify users about their own posts
+      if (post.userId.toString() !== userId.toString()) {
+
+        // Get the name of the person who liked the post
+        const user = await User.findById(userId).select("fullName");
+
+        // Create notification
+        await addNotification({
+          senderId: userId,
+          receiverId: post.userId,
+          postId,
+          type: "like",
+          message: `${user?.fullName || "A user"} liked your post`,
+        });
+      }
     }
 
-    if (
-      result.upsertedCount > 0 &&
-      post.userId.toString() !== userId.toString()
-    ) {
-      await addNotification({
-        senderId: userId,
-        receiverId: post.userId,
-        postId,
-        type: "like",
-        message: "Someone liked your post",
-      });
-    }
+    res.status(200).json({
+      message: "Post liked successfully",
+    });
 
-    res.status(200).json({ message: "Post liked successfully" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Like post error:", error);
+
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
+// Unlike a post
 const removeLike = async (req, res) => {
   try {
     const postId = req.params.postId;
-    const userId = req.user.id;
+    const userId = req.user._id || req.user.id;
 
     if (!mongoose.Types.ObjectId.isValid(postId)) {
-      return res.status(400).json({ message: "Invalid post ID" });
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
     }
 
     const result = await unlikePost(postId, userId);
@@ -75,27 +97,46 @@ const removeLike = async (req, res) => {
       });
     }
 
-    res.status(200).json({ message: "Post unliked successfully" });
+    res.status(200).json({
+      message: "Post unliked successfully",
+    });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Unlike post error:", error);
+
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
+// Check whether user liked a post
 const checkPostLike = async (req, res) => {
   try {
     const postId = req.params.postId;
-    const userId = req.user.id;
+    const userId = req.user._id || req.user.id;
 
     if (!mongoose.Types.ObjectId.isValid(postId)) {
-      return res.status(400).json({ message: "Invalid post ID" });
+      return res.status(400).json({
+        message: "Invalid post ID",
+      });
     }
 
     const liked = await checkLike(postId, userId);
 
-    res.status(200).json({ liked: Boolean(liked) });
+    res.status(200).json({
+      liked: Boolean(liked),
+    });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
-export { addLike, removeLike, checkPostLike };
+export {
+  addLike,
+  removeLike,
+  checkPostLike,
+};
