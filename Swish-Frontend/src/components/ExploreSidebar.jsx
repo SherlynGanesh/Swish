@@ -9,6 +9,7 @@ import "./explore-sidebar.css";
 
 const API = "http://localhost:5000/api/explore";
 const CATEGORIES = ["All", "Hackathons", "Events", "Workshops"];
+
 const categoryToApi = {
   Hackathons: "Hackathon",
   Events: "Event",
@@ -470,6 +471,24 @@ export default function ExploreSidebar() {
     }
   };
 
+  // Hide completed events from the Campus Activities sidebar.
+  // Upcoming and ongoing events remain visible.
+  // If endAt is missing, the event is considered 2 hours long.
+  // Invalid dates are kept to avoid hiding events accidentally.
+  const visibleEvents = events.filter((event) => {
+    const start = new Date(event.startAt).getTime();
+
+    if (!Number.isFinite(start)) return true;
+
+    const end = event.endAt
+      ? new Date(event.endAt).getTime()
+      : start + 2 * 60 * 60 * 1000;
+
+    if (!Number.isFinite(end)) return true;
+
+    return end > clockNow;
+  });
+
   return (
     <aside className="swish-explore" id="swish-explore-sidebar">
       <div className="swish-explore-heading">
@@ -512,14 +531,14 @@ export default function ExploreSidebar() {
           {error}
           <button onClick={fetchExplore}>Try again</button>
         </div>
-      ) : events.length === 0 ? (
+      ) : visibleEvents.length === 0 ? (
         <div className="swish-explore-state">
           <span>📅</span>
           <strong>No upcoming activities</strong>
           <small>New campus events will appear here.</small>
         </div>
       ) : (
-        events.map((event) => (
+        visibleEvents.map((event) => (
           <article className="swish-event-card" key={event._id}>
             <button
               type="button"

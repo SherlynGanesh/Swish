@@ -282,6 +282,76 @@ export const getExploreEvents = async (req, res) => {
   }
 };
 
+
+// GET EVENTS CREATED BY CLUBS MANAGED BY LOGGED-IN USER
+export const getMyClubEvents = async (req, res) => {
+  try {
+    const managedClubs = await Club.find({
+      college: req.user.college,
+      admins: userId(req),
+      isActive: true,
+    }).select("_id name shortName logoUrl");
+
+    if (!managedClubs.length) {
+      return res.status(200).json({
+        eventCount: 0,
+        clubs: [],
+        events: [],
+      });
+    }
+
+    const clubIds = managedClubs.map((club) => club._id);
+
+    const events = await Event.find({
+      college: req.user.college,
+      club: { $in: clubIds },
+    })
+      .populate("club", "name shortName logoUrl")
+      .sort({ startAt: 1 });
+
+    const now = Date.now();
+
+    const getStatusRank = (event) => {
+      const start = new Date(event.startAt).getTime();
+      const end = event.endAt
+        ? new Date(event.endAt).getTime()
+        : start;
+
+      if (start > now) return 0; // Upcoming
+      if (end >= now) return 1;  // Ongoing
+      return 2;                  // Completed
+    };
+
+    const sortedEvents = events.sort((a, b) => {
+      const rankA = getStatusRank(a);
+      const rankB = getStatusRank(b);
+
+      if (rankA !== rankB) return rankA - rankB;
+
+      if (rankA === 2) {
+        return new Date(b.startAt) - new Date(a.startAt);
+      }
+
+      return new Date(a.startAt) - new Date(b.startAt);
+    });
+
+    return res.status(200).json({
+      eventCount: sortedEvents.length,
+      clubs: managedClubs,
+      events: sortedEvents,
+    });
+
+  } catch (error) {
+    console.error("Get my club events error:", error);
+
+    return res.status(500).json({
+      message: "Unable to fetch club events.",
+    });
+  }
+};
+
+
+
 // CREATE EVENT
 export const createEvent = async (req, res) => {
   let uploaded;

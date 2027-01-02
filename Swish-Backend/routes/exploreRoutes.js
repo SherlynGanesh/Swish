@@ -6,7 +6,7 @@ import eventUpload from "../middleware/eventUploadMiddleware.js";
 import requireClubAdmin from "../middleware/clubAdminMiddleware.js";
 import {
   getExploreClubs, createClub, manageClubMember,
-  getExploreEvents, createEvent, updateEvent, deleteEvent,
+  getExploreEvents, getMyClubEvents, createEvent, updateEvent, deleteEvent,
   toggleEventLike, addEventComment,
   getClubPosts, createClubPost, updateClubPost, deleteClubPost,
   toggleClubPostLike, addClubPostComment,
@@ -21,6 +21,7 @@ router.post("/clubs/:clubId/members", requireClubAdmin, manageClubMember);
 router.delete("/clubs/:clubId/members", requireClubAdmin, manageClubMember);
 
 router.get("/events", getExploreEvents);
+router.get("/my-events", getMyClubEvents);
 router.post("/events", eventUpload, requireClubAdmin, createEvent);
 router.patch("/events/:eventId", eventUpload, updateEvent);
 router.delete("/events/:eventId", deleteEvent);

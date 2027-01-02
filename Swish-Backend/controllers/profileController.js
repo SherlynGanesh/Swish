@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import User from "../models/User.js";
 import { Post } from "../models/postModel.js";
 import { Follow, getFollowCounts } from "../models/followModel.js";
-
+import Club from "../models/Club.js";
 // Upload or replace the logged-in user's profile photo
 export const uploadProfilePhoto = async (req, res) => {
   try {
@@ -505,15 +505,30 @@ export const updateSecuritySettings = async (req, res) => {
 
 
 // Get logged-in user's profile details for the Home page
+// Get logged-in user's home profile card
 export const getHomeProfileCard = async (req, res) => {
   try {
     const user = req.user;
 
+    // Check whether this account manages any active club
+    const managedClubs = await Club.find({
+      college: user.college,
+      admins: user._id,
+      isActive: true,
+    }).select("_id name shortName logoUrl");
+
+    const isClubAccount =
+      user.role === "club" || managedClubs.length > 0;
+
     return res.status(200).json({
       message: "Home profile card fetched successfully.",
+
       profile: {
         id: user._id,
         role: user.role,
+        isClubAccount,
+        managedClubs,
+
         fullName: user.fullName,
         username: user.username,
         department: user.department,

@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ExploreSidebar from "./components/ExploreSidebar";
 
-
 const SCOPED_CSS = `
 .swish-home {
   --ink:#3B2A24;
@@ -68,15 +67,15 @@ const SCOPED_CSS = `
 .swish-home .icon-btn {
   width:40px; height:40px; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
-  background:var(--card); border:1px solid var(--line); cursor:pointer;
-  position:relative; transition: transform .15s ease, border-color .15s ease;
+  background:#F7E4DA; border:1px solid var(--line); color:var(--violet); cursor:pointer;
+  position:relative; transition: transform .15s ease, border-color .15s ease, background .15s ease;
   font-size:16px;
 }
-.swish-home .icon-btn:hover { transform: translateY(-1px); border-color:var(--violet); }
+.swish-home .icon-btn:hover { transform: translateY(-1px); border-color:var(--violet); background:#F1D5C6; }
 .swish-home .icon-btn .badge {
-  position:absolute; top:-3px; right:-3px;
-  width:16px; height:16px; border-radius:50%;
-  background:var(--coral); color:#fff; font-size:10px; font-weight:700;
+  position:absolute; top:-4px; right:-4px;
+  min-width:18px; height:18px; padding:0 4px; border-radius:999px;
+  background:var(--violet); color:#fff; font-size:10.5px; font-weight:700;
   display:flex; align-items:center; justify-content:center;
   border:2px solid var(--paper);
 }
@@ -169,11 +168,69 @@ const SCOPED_CSS = `
 .swish-home .profile-name { font-size:17px; font-weight:600; margin:0; }
 .swish-home .profile-dept { font-size:13px; margin:3px 0 8px; }
 .swish-home .profile-bio { font-size:12.5px; line-height:1.5; margin:0 0 14px; }
-.swish-home .profile-stats {
-  display:flex; justify-content:space-between;
-  padding:12px 4px; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
-  margin-bottom:14px;
+;.swish-home .profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px 2px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+  align-items: center;
 }
+
+.swish-home .stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.swish-home .stat b {
+  font-size: 15px;
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+
+.swish-home .stat span {
+  display: block;
+  font-size: 10px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.swish-home .profile-stats .stat span { font-size:10px; letter-spacing:.02em; }
+.swish-home .club-events-panel { min-width:0; }
+.swish-home .club-events-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 18px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+.swish-home .club-events-eyebrow { margin:0 0 5px; color:var(--violet); font-size:10px; font-weight:800; letter-spacing:.1em; }
+.swish-home .club-events-heading h2 { margin:0; font-size:25px; }
+.swish-home .club-events-heading p:last-child { margin:4px 0 0; color:var(--ink-faint); font-size:12px; }
+.swish-home .club-events-count { flex-shrink:0; border:1px solid var(--line); border-radius:999px; padding:7px 11px; font-size:11px; font-weight:700; }
+.swish-home .club-events-list { display:grid; gap:14px; }
+.swish-home .club-event-card { display:grid; grid-template-columns: minmax(145px, 34%) minmax(0,1fr); overflow:hidden; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); }
+.swish-home .club-event-cover { width:100%; height:100%; min-height:190px; max-height:250px; object-fit:cover; background:#E8B9A5; }
+.swish-home .club-event-cover-placeholder { display:flex; align-items:center; justify-content:center; padding:16px; color:#fff; font-size:15px; font-weight:800; letter-spacing:.08em; text-align:center; }
+.swish-home .club-event-content { padding:16px 18px; min-width:0; }
+.swish-home .club-event-topline { display:flex; align-items:center; gap:8px; margin-bottom:9px; }
+.swish-home .club-event-status,.swish-home .club-event-category { border-radius:999px; padding:4px 8px; font-size:10px; font-weight:750; }
+.swish-home .club-event-status.upcoming { color:#276447; background:#E5F2E9; }
+.swish-home .club-event-status.completed { color:#75625A; background:#F1E9E3; }
+.swish-home .club-event-status.ongoing { color:#805018; background:#FFF0D6; }
+.swish-home .club-event-category { color:var(--ink-soft); background:#F7EDE6; }
+.swish-home .club-event-content h3 { margin:0 0 8px; font-size:19px; }
+.swish-home .club-event-date,.swish-home .club-event-venue { margin:5px 0; color:var(--ink-soft); font-size:12px; }
+.swish-home .club-event-description { margin:10px 0; color:var(--ink-faint); font-size:12px; line-height:1.55; white-space:pre-wrap; }
+.swish-home .club-event-owner { display:block; margin-top:10px; color:var(--ink-faint); font-size:10px; font-weight:650; }
+.swish-home .club-event-highlights { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
+.swish-home .club-event-highlights span { padding:4px 7px; border:1px solid var(--line); border-radius:999px; background:#F7EDE6; color:var(--ink-soft); font-size:10px; }
+.swish-home .club-event-link { display:inline-block; margin:8px 8px 0 0; color:var(--violet); font-size:11px; font-weight:750; }
+.swish-home .club-event-register { display:inline-flex; justify-content:center; margin-top:8px; padding:8px 12px; border-radius:8px; background:var(--violet); color:#fff; font-size:11px; font-weight:750; }
+@media (max-width:650px) { .swish-home .club-event-card { grid-template-columns:1fr; } .swish-home .club-event-cover { height:170px; min-height:170px; } }
 .swish-home .stat { display:flex; flex-direction:column; gap:2px; }
 .swish-home .stat b { font-size:15px; color:var(--ink-faint); font-weight:600; }
 .swish-home .stat span { font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; }
@@ -340,7 +397,7 @@ const SCOPED_CSS = `
 .swish-home .empty-state.small {
   padding:30px 14px; border-radius:10px;
 }
-.swish-home .empty-icon { font-size:30px; margin-bottom:12px; opacity:.55; }
+.swish-home .empty-icon { font-size:30px; margin-bottom:12px; opacity:.55; color:var(--violet); }
 .swish-home .empty-state.small .empty-icon { font-size:22px; margin-bottom:8px; }
 .swish-home .empty-title { font-size:15px; font-weight:700; margin:0 0 4px; color:var(--ink-soft); }
 .swish-home .empty-sub { font-size:12.5px; margin:0; color:var(--ink-faint); }
@@ -449,7 +506,7 @@ const SCOPED_CSS = `
   color: white;
   font-size: 30px;
   font-weight: 600;
-} 
+}
 
 /* Full-screen image preview */
 .swish-home .image-preview-overlay {
@@ -1154,8 +1211,21 @@ const SCOPED_CSS = `
   border-radius: 10px;
   margin-top: 12px;
 }
-
 `;
+
+function BellIcon({ className = "h-5 w-5", style }) {
+  return (
+    <svg
+      className={className}
+      style={{ width: 18, height: 18, display: "block", ...style }}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12 2.75a6.25 6.25 0 0 0-6.25 6.25v2.45c0 .7-.22 1.38-.63 1.95l-1.26 1.76A1.25 1.25 0 0 0 4.87 17.2h14.26a1.25 1.25 0 0 0 1.01-2.04l-1.26-1.76a3.35 3.35 0 0 1-.63-1.95V9A6.25 6.25 0 0 0 12 2.75Zm0 18.5a2.75 2.75 0 0 0 2.6-1.85H9.4A2.75 2.75 0 0 0 12 21.25Z" />
+    </svg>
+  );
+}
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -1163,7 +1233,7 @@ export default function HomePage() {
   const [activeNav, setActiveNav] = useState(() => {
     const savedView = localStorage.getItem("swishActiveView");
 
-    return ["home", "memories", "saved", "activity"].includes(savedView)
+    return ["home", "memories", "saved", "activity", "events"].includes(savedView)
       ? savedView
       : "home";
   });
@@ -1178,6 +1248,7 @@ export default function HomePage() {
     postsCount: null,
     followersCount: null,
     followingCount: null,
+    eventsCount: 0,
   });
 
   /* ---- composer ---- */
@@ -1187,6 +1258,9 @@ export default function HomePage() {
   const [attachedDocuments, setAttachedDocuments] = useState([]);
   const [composerMode, setComposerMode] = useState("post");
   const [adminClubs, setAdminClubs] = useState([]);
+  const [clubEvents, setClubEvents] = useState([]);
+  const [clubEventsLoading, setClubEventsLoading] = useState(false);
+  const [clubEventsError, setClubEventsError] = useState("");
   const [eventDraft, setEventDraft] = useState({ title: "", category: "Event", description: "", venue: "", startAt: "", endAt: "", registrationUrl: "", registrationLabel: "Register now", capacity: "", highlights: "", cover: null, rulebook: null });
   const [eventPublishing, setEventPublishing] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
@@ -1227,7 +1301,6 @@ export default function HomePage() {
   const [activityPostLoading, setActivityPostLoading] = useState(false);
   const [activityPostError, setActivityPostError] = useState("");
   const [showActivityPost, setShowActivityPost] = useState(false);
-  
 
   const openComposer = () => {
     setShowSavedPosts(false);
@@ -1238,7 +1311,6 @@ export default function HomePage() {
     setTimeout(() => textareaRef.current?.focus(), 0);
   };
   const closeComposer = () => setComposerOpen(false);
-  // Caption is required. Images are optional.
   const canPost = composerText.trim().length > 0;
 
   const handleAttachmentChange = (e) => {
@@ -1258,40 +1330,18 @@ export default function HomePage() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const handleDocumentChange = (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.some((file) => !["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type))) { alert("Add PDF, DOC or DOCX documents only."); e.target.value = ""; return; }
-    if (files.some((file) => file.size > 10 * 1024 * 1024)) { alert("Each PDF must be 10 MB or smaller."); e.target.value = ""; return; }
-    if (files.length > 5) { alert("You can upload a maximum of 5 PDF documents."); e.target.value = ""; return; }
-    setAttachedDocuments(files);
-  };
-
   const getAuthToken = () => {
     return (
       localStorage.getItem("token") ||
       sessionStorage.getItem("token")
     );
   };
-  
+
   const normalizePost = (post) => {
-    const rawImages = Array.isArray(post.images)
-      ? post.images
-      : [];
-
+    const rawImages = Array.isArray(post.images) ? post.images : [];
     const images = rawImages
-      .map((image) => {
-        if (typeof image === "string") {
-          return image;
-      }
-
-      return (
-        image?.imageUrl ||
-        image?.url ||
-        image?.secure_url ||
-        ""
-      );
-    })
-    .filter((url) => url && typeof url === "string");
+      .map((image) => (typeof image === "string" ? image : image?.imageUrl || image?.url || image?.secure_url || ""))
+      .filter((url) => url && typeof url === "string");
 
     if (images.length === 0 && post.imageUrl) {
       images.push(post.imageUrl);
@@ -1301,63 +1351,38 @@ export default function HomePage() {
 
     return {
       id: String(post._id || post.id || ""),
-
-      authorId: String(
-        author._id || author.id || ""
-      ),
-
+      authorId: String(author._id || author.id || ""),
       authorName: author.fullName || "Student",
-
       authorDept: [
-      author.college?.name,
-      author.department,
-      author.role?.toLowerCase() === "faculty"
-        ? author.designation
-        : author.programme,
-    ].filter(Boolean).join(" | "),
-
+        author.college?.name,
+        author.department,
+        author.role?.toLowerCase() === "faculty" ? author.designation : author.programme,
+      ].filter(Boolean).join(" | "),
       authorPhotoUrl: author.photoUrl || "",
-
       caption: post.caption || "",
-
       images,
       documents: Array.isArray(post.documents) ? post.documents : [],
-
       createdAt: post.createdAt,
       editedAt: post.editedAt,
-
       likesCount: post.likesCount ?? 0,
-
       comments: [],
     };
   };
-  // Use the same localStorage key that your teammate's login code writes.
-  // The keys below are common possibilities; confirm the exact key with your teammate.
+
   useEffect(() => {
     const fetchProfile = async () => {
       const token = getAuthToken();
-
       if (!token) return;
 
       try {
-        const response = await fetch(
-          "http://localhost:5000/api/profile/home-card",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
+        const response = await fetch("http://localhost:5000/api/profile/home-card", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Could not load profile.");
-        }
+        if (!response.ok) throw new Error(data.message || "Could not load profile.");
 
         const user = data.profile || data.user || data;
         setCurrentUserId(user._id || user.id || "");
-
         setProfile((prev) => ({
           ...prev,
           name: user.fullName || "",
@@ -1367,23 +1392,13 @@ export default function HomePage() {
           bio: user.bio || "",
           photoUrl: user.photoUrl || "",
         }));
-        // Fetch profile counts
+
         const userId = user._id || user.id;
-
-        const countsResponse = await fetch(
-          `http://localhost:5000/api/posts/profile-counts/${userId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
+        const countsResponse = await fetch(`http://localhost:5000/api/posts/profile-counts/${userId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const countsData = await countsResponse.json();
-
-        if (!countsResponse.ok) {
-          throw new Error(countsData.message || "Could not load profile counts.");
-        }
+        if (!countsResponse.ok) throw new Error(countsData.message || "Could not load profile counts.");
 
         setProfile((prev) => ({
           ...prev,
@@ -1391,6 +1406,18 @@ export default function HomePage() {
           followersCount: countsData.followers ?? 0,
           followingCount: countsData.following ?? 0,
         }));
+
+        if (user.role === "club") {
+          const eventsResponse = await fetch("http://localhost:5000/api/explore/my-events", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const eventsData = await eventsResponse.json();
+          if (!eventsResponse.ok) {
+            throw new Error(eventsData.message || "Could not load club events.");
+          }
+          setClubEvents(Array.isArray(eventsData.events) ? eventsData.events : []);
+          setProfile((prev) => ({ ...prev, eventsCount: eventsData.eventCount ?? 0 }));
+        }
       } catch (error) {
         console.error("Fetch profile error:", error);
       }
@@ -1399,614 +1426,394 @@ export default function HomePage() {
     fetchProfile();
   }, []);
 
-  /* ---- feed / suggestions / trending / notifications ---- */
+  const fetchClubEvents = async () => {
+    const token = getAuthToken();
+    if (!token || profile.role !== "club") return;
+
+    try {
+      setClubEventsLoading(true);
+      setClubEventsError("");
+      const response = await fetch("http://localhost:5000/api/explore/my-events", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not load club events.");
+      setClubEvents(Array.isArray(data.events) ? data.events : []);
+      setProfile((prev) => ({ ...prev, eventsCount: data.eventCount ?? 0 }));
+    } catch (error) {
+      setClubEventsError(error.message || "Unable to load events.");
+    } finally {
+      setClubEventsLoading(false);
+    }
+  };
+
+  const openClubEvents = () => {
+    setShowSavedPosts(false);
+    setComposerOpen(false);
+    setActiveNav("events");
+    localStorage.setItem("swishActiveView", "events");
+    fetchClubEvents();
+  };
+
   const [posts, setPosts] = useState([]);
 
   const fetchPosts = async () => {
-  const token = getAuthToken();
+    const token = getAuthToken();
+    if (!token) return;
 
-  if (!token) {
-    console.warn("No login token found.");
-    return;
-  }
+    try {
+      const response = await fetch("http://localhost:5000/api/posts/feed", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not load posts.");
 
-  try {
-    const response = await fetch(
-      "http://localhost:5000/api/posts/feed",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+      const receivedPosts = Array.isArray(data) ? data : data.posts || [];
+      const mappedPosts = receivedPosts.map(normalizePost).filter((post) => post.id);
+      setPosts(mappedPosts);
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Could not load posts.");
-    }
-
-    const receivedPosts = Array.isArray(data)
-      ? data
-      : data.posts || [];
-
-    const mappedPosts = receivedPosts
-      .map(normalizePost)
-      .filter((post) => post.id);
-
-    setPosts(mappedPosts);
-
-    const likeStatuses = await Promise.all(
-      mappedPosts.map(async (post) => {
-        try {
-          const likeResponse = await fetch(
-            `http://localhost:5000/api/likes/${post.id}/status`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          );
-
-          if (!likeResponse.ok) {
+      const likeStatuses = await Promise.all(
+        mappedPosts.map(async (post) => {
+          try {
+            const likeResponse = await fetch(`http://localhost:5000/api/likes/${post.id}/status`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (!likeResponse.ok) return [post.id, false];
+            const result = await likeResponse.json();
+            return [post.id, Boolean(result.liked)];
+          } catch {
             return [post.id, false];
           }
-
-          const result = await likeResponse.json();
-
-          return [post.id, Boolean(result.liked)];
-        } catch {
-          return [post.id, false];
-        }
-      })
-    );
-
-    setLikedPosts(Object.fromEntries(likeStatuses));
-  } catch (error) {
-    console.error("Fetch posts error:", error);
-  }
-};
-
-const fetchProfileCounts = async () => {
-  const token = getAuthToken();
-
-  if (!token || !currentUserId) return;
-
-  try {
-    const response = await fetch(
-      `http://localhost:5000/api/posts/profile-counts/${currentUserId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Could not refresh profile counts.");
-    }
-
-    setProfile((prev) => ({
-      ...prev,
-      postsCount: data.posts ?? 0,
-      followersCount: data.followers ?? 0,
-      followingCount: data.following ?? 0,
-    }));
-  } catch (error) {
-    console.error("Profile count error:", error);
-  }
-};
-
-
-const openFollowList = async (type) => {
-  const token = getAuthToken();
-
-  if (!token || !currentUserId) {
-    alert("Unable to load your followers or following.");
-    return;
-  }
-
-  try {
-    setFollowListType(type);
-    setShowFollowList(true);
-    setFollowListLoading(true);
-    setFollowListUsers([]);
-
-    const response = await fetch(
-      `http://localhost:5000/api/follows/${currentUserId}/${type}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Unable to load users.");
-    }
-
-    const users = type === "followers"
-      ? data.followers || []
-      : data.following || [];
-
-    setFollowListUsers(
-      users.map((user) => ({
-        id: user._id || user.id,
-        name: user.fullName || "Student",
-        username: user.username || "",
-        department: user.department || user.programme || "",
-        photoUrl: user.photoUrl || "",
-      }))
-    );
-
-  } catch (error) {
-    console.error("Follow list error:", error);
-    alert(error.message);
-  } finally {
-    setFollowListLoading(false);
-  }
-};
-
-const toggleFollow = async (userId) => {
-  const token = getAuthToken();
-
-  if (!token) {
-    alert("Please log in again.");
-    return;
-  }
-
-  const user = suggestedUsers.find(
-    (u) => String(u.id) === String(userId)
-  );
-
-  if (!user) return;
-
-  try {
-    setFollowLoading((prev) => ({
-      ...prev,
-      [userId]: true,
-    }));
-
-    const response = await fetch(
-      `http://localhost:5000/api/follows/${userId}`,
-      {
-        method: user.isFollowing ? "DELETE" : "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || "Could not update follow status."
+        })
       );
+
+      setLikedPosts(Object.fromEntries(likeStatuses));
+    } catch (error) {
+      console.error("Fetch posts error:", error);
+    }
+  };
+
+  const fetchProfileCounts = async () => {
+    const token = getAuthToken();
+    if (!token || !currentUserId) return;
+
+    try {
+      const response = await fetch(`http://localhost:5000/api/posts/profile-counts/${currentUserId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not refresh profile counts.");
+
+      setProfile((prev) => ({
+        ...prev,
+        postsCount: data.posts ?? 0,
+        followersCount: data.followers ?? 0,
+        followingCount: data.following ?? 0,
+      }));
+    } catch (error) {
+      console.error("Profile count error:", error);
+    }
+  };
+
+  const openFollowList = async (type) => {
+    const token = getAuthToken();
+    if (!token || !currentUserId) {
+      alert("Unable to load your followers or following.");
+      return;
     }
 
-    setSuggestedUsers((prev) =>
-      prev.map((u) =>
-        String(u.id) === String(userId)
-          ? { ...u, isFollowing: !u.isFollowing }
-          : u
-      )
-    );
+    try {
+      setFollowListType(type);
+      setShowFollowList(true);
+      setFollowListLoading(true);
+      setFollowListUsers([]);
 
-    // Refresh your own follower/following counts
-    await fetchProfileCounts();
+      const response = await fetch(`http://localhost:5000/api/follows/${currentUserId}/${type}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to load users.");
 
-  } catch (error) {
-    alert(error.message);
-  } finally {
-    setFollowLoading((prev) => ({
-      ...prev,
-      [userId]: false,
-    }));
-  }
-};
+      const users = type === "followers" ? data.followers || [] : data.following || [];
+      setFollowListUsers(
+        users.map((user) => ({
+          id: user._id || user.id,
+          name: user.fullName || "Student",
+          username: user.username || "",
+          department: user.department || user.programme || "",
+          photoUrl: user.photoUrl || "",
+        }))
+      );
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setFollowListLoading(false);
+    }
+  };
+
+  const toggleFollow = async (userId) => {
+    const token = getAuthToken();
+    if (!token) return alert("Please log in again.");
+
+    const user = suggestedUsers.find((u) => String(u.id) === String(userId));
+    if (!user) return;
+
+    try {
+      setFollowLoading((prev) => ({ ...prev, [userId]: true }));
+      const response = await fetch(`http://localhost:5000/api/follows/${userId}`, {
+        method: user.isFollowing ? "DELETE" : "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not update follow status.");
+
+      setSuggestedUsers((prev) =>
+        prev.map((u) => (String(u.id) === String(userId) ? { ...u, isFollowing: !u.isFollowing } : u))
+      );
+      await fetchProfileCounts();
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setFollowLoading((prev) => ({ ...prev, [userId]: false }));
+    }
+  };
 
   const fetchSuggestedUsers = async () => {
     const token = getAuthToken();
-
     if (!token) return;
 
     try {
       setLoadingSuggestions(true);
-
-      const response = await fetch(
-        "http://localhost:5000/api/follows/suggested/users",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
+      const response = await fetch("http://localhost:5000/api/follows/suggested/users", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not load suggestions.");
 
-      if (!response.ok) {
-        throw new Error(data.message || "Could not load suggestions.");
-      }
-
-      const users = (data.users || []).map((user) => ({
-        id: user._id || user.id,
-        name: user.fullName || user.username || "Swish user",
-        username: user.username || "",
-        role: user.role || "student",
-        department: user.role === "club" ? "Club / Organization" : user.role === "faculty" ? (user.designation || user.department || "Faculty") : user.role === "admin" ? "Admin" : (user.department || user.programme || "Student"),
-        photoUrl: user.photoUrl || "",
-        isFollowing: Boolean(user.isFollowing),
-        followsYou: Boolean(user.followsYou),
-      }));
-
-      setSuggestedUsers(users);
+      setSuggestedUsers(
+        (data.users || []).map((user) => ({
+          id: user._id || user.id,
+          name: user.fullName || user.username || "Swish user",
+          username: user.username || "",
+          role: user.role || "student",
+          department:
+            user.role === "club"
+              ? "Club / Organization"
+              : user.role === "faculty"
+                ? user.designation || user.department || "Faculty"
+                : user.role === "admin"
+                  ? "Admin"
+                  : user.department || user.programme || "Student",
+          photoUrl: user.photoUrl || "",
+          isFollowing: Boolean(user.isFollowing),
+          followsYou: Boolean(user.followsYou),
+        }))
+      );
     } catch (error) {
       console.error("Fetch suggestions error:", error);
     } finally {
       setLoadingSuggestions(false);
     }
   };
-const saveEditedPost = async (postId) => {
-  if (!editingCaption.trim()) {
-    alert("Please enter a caption.");
-    return;
-  }
 
-  const token = getAuthToken();
-
-  if (!token) {
-    alert("Please log in again.");
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `http://localhost:5000/api/posts/${postId}`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          caption: editingCaption,
-        }),
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || "Could not update post."
-      );
-    }
-
-    const updateCaption = (post) =>
-      String(post.id) === String(postId)
-        ? {
-            ...post,
-            caption: data.post.caption,
-            editedAt: data.post.editedAt,
-          }
-        : post;
-
-    setPosts((prev) => prev.map(updateCaption));
-    setSavedPosts((prev) => prev.map(updateCaption));
-
-    setEditingPostId(null);
-    setEditingCaption("");
-    setOpenPostMenu(null);
-  } catch (error) {
-    alert(error.message);
-  }
-};
-
-const deletePost = async (postId) => {
-  if (!window.confirm("Are you sure you want to delete this post?")) {
-    return;
-  }
-
-  const token = getAuthToken();
-
-  if (!token) {
-    alert("Please log in again.");
-    return;
-  }
-
-  try {
-    setDeletingPostId(postId);
-
-    const response = await fetch(
-      `http://localhost:5000/api/posts/${postId}`,
-      {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Could not delete post.");
-    }
-
-    setPosts((prevPosts) =>
-      prevPosts.filter((post) => String(post.id) !== String(postId))
-    );
-
-    setSavedPosts((prevPosts) =>
-      prevPosts.filter((post) => String(post.id) !== String(postId))
-    );
-
-    setSavedPostIds((prev) =>
-      prev.filter((id) => String(id) !== String(postId))
-    );
-
-    setOpenPostMenu(null);
-
-    await fetchProfileCounts();
-    alert("Post deleted successfully!");
-  } catch (error) {
-    alert(error.message);
-  } finally {
-    setDeletingPostId(null);
-  }
-};
-
-const openActivityPost = async (postId) => {
-  setShowActivityPost(true);
-  setActivityPost(null);
-  setActivityPostError("");
-  setActivityPostLoading(true);
-
-  try {
-    const token =
-      localStorage.getItem("token") ||
-      sessionStorage.getItem("token");
-
-    const response = await fetch(
-      `http://localhost:5000/api/posts/${postId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Post unavailable.");
-    }
-
-    setActivityPost(data.post);
-  } catch (error) {
-    setActivityPostError(error.message);
-  } finally {
-    setActivityPostLoading(false);
-  }
-};
-
-const fetchActivities = async () => {
-  const token = getAuthToken();
-
-  if (!token) return;
-
-  try {
-    setActivityLoading(true);
-    setActivityError("");
-
-    const response = await fetch(
-      "http://localhost:5000/api/activities",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to fetch activities.");
-    }
-
-    setActivities(Array.isArray(data.activities) ? data.activities : []);
-  } catch (error) {
-    setActivityError(error.message);
-  } finally {
-    setActivityLoading(false);
-  }
-};
-
-useEffect(() => {
-  if (activeNav === "activity") {
-    fetchActivities();
-  }
-}, [activeNav]);
-
-const activityGroups = {
-  all: [],
-  posts: ["CREATE_POST", "EDIT_POST", "DELETE_POST"],
-  likes: ["LIKE_POST", "UNLIKE_POST"],
-  comments: ["ADD_COMMENT", "DELETE_COMMENT"],
-  saved: ["SAVE_POST", "UNSAVE_POST"],
-  follows: ["FOLLOW_USER", "UNFOLLOW_USER"],
-  reports: ["REPORT_POST", "REPORT_COMMENT"],
-};
-
-const activityLabels = {
-  CREATE_POST: "You created a post",
-  EDIT_POST: "You edited a post",
-  DELETE_POST: "You deleted a post",
-  LIKE_POST: "You liked a post",
-  UNLIKE_POST: "You unliked a post",
-  ADD_COMMENT: "You added a comment",
-  DELETE_COMMENT: "You deleted a comment",
-  SAVE_POST: "You saved a post",
-  UNSAVE_POST: "You unsaved a post",
-  FOLLOW_USER: "You followed",
-  UNFOLLOW_USER: "You unfollowed",
-  REPORT_POST: "You reported a post",
-  REPORT_COMMENT: "You reported a comment",
-};
-
-const filteredActivities =
-  activityFilter === "all"
-    ? activities
-    : activities.filter((activity) =>
-        (activityGroups[activityFilter] || []).includes(activity.action)
-      );
-
-const fetchSavedPosts = async () => {
-  const token = getAuthToken();
-
-  if (!token) {
-    console.warn("No login token found.");
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      "http://localhost:5000/api/posts/saved",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to fetch saved posts.");
-    }
-
-    const receivedSavedPosts = Array.isArray(data.posts)
-      ? data.posts
-      : [];
-
-    const mappedPosts = receivedSavedPosts
-      .map(normalizePost)
-      .filter((post) => post.id);
-
-    setSavedPosts(mappedPosts);
-    setSavedPostIds(mappedPosts.map((post) => post.id));
-  } catch (error) {
-    console.error("Fetch saved posts error:", error);
-  }
-};
-
-useEffect(() => {
-  if (showSavedPosts) {
-    setActiveNav("saved");
-  }
-
-  fetchPosts();
-  fetchSavedPosts();
-  fetchSuggestedUsers();
-}, []);
-
-const toggleSavePost = async (postId) => {
-  const token = getAuthToken();
-
-  if (!token) {
-    alert("Please log in again.");
-    return;
-  }
-
-  const normalizedId = String(postId);
-  const isSaved = savedPostIds.some(
-    (id) => String(id) === normalizedId
-  );
-
-  try {
-    const response = await fetch(
-      `http://localhost:5000/api/posts/${normalizedId}/save`,
-      {
-        method: isSaved ? "DELETE" : "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to update saved post.");
-    }
-
-    if (isSaved) {
-      setSavedPostIds((prev) =>
-        prev.filter((id) => String(id) !== normalizedId)
-      );
-
-      setSavedPosts((prev) =>
-        prev.filter((post) => String(post.id) !== normalizedId)
-      );
-    } else {
-      await fetchSavedPosts();
-    }
-
-    setOpenPostMenu(null);
-  } catch (error) {
-    console.error("Save post error:", error);
-    alert(error.message);
-  }
-};
-
-const submitPostReport = async () => {
-  const finalReason =
-    reportReason === "Other"
-      ? customReportReason.trim()
-      : reportReason;
-
-  if (!finalReason.trim()) {
-    alert("Please enter or select a reason for reporting.");
-    return;
-  }
-
+  const saveEditedPost = async (postId) => {
+    if (!editingCaption.trim()) return alert("Please enter a caption.");
     const token = getAuthToken();
+    if (!token) return alert("Please log in again.");
 
-    if (!token) {
-      alert("Please log in again.");
-      return;
+    try {
+      const response = await fetch(`http://localhost:5000/api/posts/${postId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ caption: editingCaption }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not update post.");
+
+      const updateCaption = (post) =>
+        String(post.id) === String(postId) ? { ...post, caption: data.post.caption, editedAt: data.post.editedAt } : post;
+
+      setPosts((prev) => prev.map(updateCaption));
+      setSavedPosts((prev) => prev.map(updateCaption));
+      setEditingPostId(null);
+      setEditingCaption("");
+      setOpenPostMenu(null);
+    } catch (error) {
+      alert(error.message);
     }
+  };
+
+  const deletePost = async (postId) => {
+    if (!window.confirm("Are you sure you want to delete this post?")) return;
+    const token = getAuthToken();
+    if (!token) return alert("Please log in again.");
+
+    try {
+      setDeletingPostId(postId);
+      const response = await fetch(`http://localhost:5000/api/posts/${postId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not delete post.");
+
+      setPosts((prev) => prev.filter((post) => String(post.id) !== String(postId)));
+      setSavedPosts((prev) => prev.filter((post) => String(post.id) !== String(postId)));
+      setSavedPostIds((prev) => prev.filter((id) => String(id) !== String(postId)));
+      setOpenPostMenu(null);
+      await fetchProfileCounts();
+      alert("Post deleted successfully!");
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setDeletingPostId(null);
+    }
+  };
+
+  const openActivityPost = async (postId) => {
+    setShowActivityPost(true);
+    setActivityPost(null);
+    setActivityPostError("");
+    setActivityPostLoading(true);
+
+    try {
+      const token = getAuthToken();
+      const response = await fetch(`http://localhost:5000/api/posts/${postId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Post unavailable.");
+      setActivityPost(data.post);
+    } catch (error) {
+      setActivityPostError(error.message);
+    } finally {
+      setActivityPostLoading(false);
+    }
+  };
+
+  const fetchActivities = async () => {
+    const token = getAuthToken();
+    if (!token) return;
+
+    try {
+      setActivityLoading(true);
+      setActivityError("");
+      const response = await fetch("http://localhost:5000/api/activities", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Failed to fetch activities.");
+      setActivities(Array.isArray(data.activities) ? data.activities : []);
+    } catch (error) {
+      setActivityError(error.message);
+    } finally {
+      setActivityLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeNav === "activity") fetchActivities();
+  }, [activeNav]);
+
+  const activityGroups = {
+    all: [],
+    posts: ["CREATE_POST", "EDIT_POST", "DELETE_POST"],
+    likes: ["LIKE_POST", "UNLIKE_POST"],
+    comments: ["ADD_COMMENT", "DELETE_COMMENT"],
+    saved: ["SAVE_POST", "UNSAVE_POST"],
+    follows: ["FOLLOW_USER", "UNFOLLOW_USER"],
+    reports: ["REPORT_POST", "REPORT_COMMENT"],
+  };
+
+  const activityLabels = {
+    CREATE_POST: "You created a post",
+    EDIT_POST: "You edited a post",
+    DELETE_POST: "You deleted a post",
+    LIKE_POST: "You liked a post",
+    UNLIKE_POST: "You unliked a post",
+    ADD_COMMENT: "You added a comment",
+    DELETE_COMMENT: "You deleted a comment",
+    SAVE_POST: "You saved a post",
+    UNSAVE_POST: "You unsaved a post",
+    FOLLOW_USER: "You followed",
+    UNFOLLOW_USER: "You unfollowed",
+    REPORT_POST: "You reported a post",
+    REPORT_COMMENT: "You reported a comment",
+  };
+
+  const filteredActivities =
+    activityFilter === "all"
+      ? activities
+      : activities.filter((activity) => (activityGroups[activityFilter] || []).includes(activity.action));
+
+  const fetchSavedPosts = async () => {
+    const token = getAuthToken();
+    if (!token) return;
+
+    try {
+      const response = await fetch("http://localhost:5000/api/posts/saved", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Failed to fetch saved posts.");
+
+      const mappedPosts = (Array.isArray(data.posts) ? data.posts : []).map(normalizePost).filter((post) => post.id);
+      setSavedPosts(mappedPosts);
+      setSavedPostIds(mappedPosts.map((post) => post.id));
+    } catch (error) {
+      console.error("Fetch saved posts error:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (showSavedPosts) setActiveNav("saved");
+    fetchPosts();
+    fetchSavedPosts();
+    fetchSuggestedUsers();
+  }, []);
+
+  const toggleSavePost = async (postId) => {
+    const token = getAuthToken();
+    if (!token) return alert("Please log in again.");
+
+    const normalizedId = String(postId);
+    const isSaved = savedPostIds.some((id) => String(id) === normalizedId);
+
+    try {
+      const response = await fetch(`http://localhost:5000/api/posts/${normalizedId}/save`, {
+        method: isSaved ? "DELETE" : "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Failed to update saved post.");
+
+      if (isSaved) {
+        setSavedPostIds((prev) => prev.filter((id) => String(id) !== normalizedId));
+        setSavedPosts((prev) => prev.filter((post) => String(post.id) !== normalizedId));
+      } else {
+        await fetchSavedPosts();
+      }
+      setOpenPostMenu(null);
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
+  const submitPostReport = async () => {
+    const finalReason = reportReason === "Other" ? customReportReason.trim() : reportReason;
+    if (!finalReason.trim()) return alert("Please enter or select a reason for reporting.");
+    const token = getAuthToken();
+    if (!token) return alert("Please log in again.");
 
     try {
       setReportSubmitting(true);
-
-      const response = await fetch(
-       "http://localhost:5000/api/reports",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            targetType: "post",
-            targetId: reportPostId,
-            reason: finalReason,
-          }),
-        }
-      );
-
-
+      const response = await fetch("http://localhost:5000/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ targetType: "post", targetId: reportPostId, reason: finalReason }),
+      });
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to report post.");
-      }
+      if (!response.ok) throw new Error(data.message || "Unable to report post.");
 
       alert("Post reported successfully.");
       setReportPostId(null);
@@ -2021,43 +1828,19 @@ const submitPostReport = async () => {
   };
 
   const submitCommentReport = async () => {
-    if (!commentReportReason.trim()) {
-      alert("Please select a reason for reporting.");
-      return;
-    }
-
+    if (!commentReportReason.trim()) return alert("Please select a reason for reporting.");
     const token = getAuthToken();
-
-    if (!token) {
-      alert("Please log in again.");
-      return;
-    }
+    if (!token) return alert("Please log in again.");
 
     try {
       setCommentReportSubmitting(true);
-
-      const response = await fetch(
-        "http://localhost:5000/api/reports",
-        {
+      const response = await fetch("http://localhost:5000/api/reports", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          targetType: "comment",
-          targetId: reportCommentId,
-          reason: commentReportReason,
-        }),
-      }
-    );
-
-
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ targetType: "comment", targetId: reportCommentId, reason: commentReportReason }),
+      });
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to report comment.");
-      }
+      if (!response.ok) throw new Error(data.message || "Unable to report comment.");
 
       alert("Comment reported successfully.");
       setReportCommentId(null);
@@ -2071,39 +1854,23 @@ const submitPostReport = async () => {
     }
   };
 
-
   const fetchComments = async (postId) => {
     const token = getAuthToken();
-
     if (!token) return;
 
     try {
       setLoadingComments((prev) => ({ ...prev, [postId]: true }));
-
-      const response = await fetch(
-        `http://localhost:5000/api/comments/${postId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
+      const response = await fetch(`http://localhost:5000/api/comments/${postId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to load comments");
-      }
+      if (!response.ok) throw new Error(data.message || "Failed to load comments");
 
       const updateComments = (previousPosts) =>
-        previousPosts.map((post) =>
-          String(post.id) === String(postId)
-            ? { ...post, comments: data.comments || [] }
-            : post
-      );
+        previousPosts.map((post) => (String(post.id) === String(postId) ? { ...post, comments: data.comments || [] } : post));
 
-  setPosts(updateComments);
-  setSavedPosts(updateComments);
+      setPosts(updateComments);
+      setSavedPosts(updateComments);
     } catch (error) {
       alert(error.message);
     } finally {
@@ -2113,39 +1880,21 @@ const submitPostReport = async () => {
 
   const submitComment = async (postId) => {
     const text = (commentInputs[postId] || "").trim();
-
     if (!text) return;
-
     const token = getAuthToken();
-
-    if (!token) {
-      alert("Please log in again.");
-      return;
-    }
+    if (!token) return alert("Please log in again.");
 
     try {
       setSubmittingComments((prev) => ({ ...prev, [postId]: true }));
-
-      const response = await fetch(
-        `http://localhost:5000/api/comments/${postId}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ text }),
-        }
-      );
-
+      const response = await fetch(`http://localhost:5000/api/comments/${postId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ text }),
+      });
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to post comment.");
-      }
+      if (!response.ok) throw new Error(data.message || "Failed to post comment.");
 
       setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
-
       await fetchComments(postId);
     } catch (error) {
       alert(error.message);
@@ -2154,73 +1903,46 @@ const submitPostReport = async () => {
     }
   };
 
-
   const handlePostSubmit = async () => {
-  if (!canPost || isPosting) return;
+    if (!canPost || isPosting) return;
+    const token = getAuthToken();
+    if (!token) return alert("Please log in first.");
 
-  const token = getAuthToken();
+    const imageFiles = attachedPhoto || [];
+    if (imageFiles.length > 10) return alert("You can upload a maximum of 10 images.");
 
-  if (!token) {
-    alert("Please log in first.");
-    return;
-  }
+    try {
+      setIsPosting(true);
+      const formData = new FormData();
+      formData.append("caption", composerText.trim());
+      formData.append("postType", "home");
+      imageFiles.forEach((file) => formData.append("images", file));
+      attachedDocuments.forEach((file) => formData.append("documents", file));
 
-  const imageFiles = attachedPhoto || [];
-
-  if (imageFiles.length > 10) {
-    alert("You can upload a maximum of 10 images.");
-    return;
-  }
-
-  try {
-    setIsPosting(true);
-
-    const formData = new FormData();
-
-    formData.append("caption", composerText.trim());
-    formData.append("postType", "home");
-
-    imageFiles.forEach((file) => { formData.append("images", file); });
-    attachedDocuments.forEach((file) => { formData.append("documents", file); });
-
-    const response = await fetch(
-      "http://localhost:5000/api/posts/create",
-      {
+      const response = await fetch("http://localhost:5000/api/posts/create", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
         body: formData,
-      }
-    );
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || data.error || "Post could not be created.");
 
-    const data = await response.json();
+      setComposerText("");
+      setAttachedPhoto(null);
+      setAttachedDocuments([]);
+      setComposerMode("post");
+      setComposerOpen(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
 
-    if (!response.ok) {
-      throw new Error(
-        data.message || data.error || "Post could not be created."
-      );
+      await fetchPosts();
+      await fetchProfileCounts();
+      alert("Your post has been published!");
+    } catch (error) {
+      alert(error.message || "Something went wrong while posting.");
+    } finally {
+      setIsPosting(false);
     }
-
-    setComposerText("");
-    setAttachedPhoto(null);
-    setAttachedDocuments([]);
-    setComposerMode("post");
-    setComposerOpen(false);
-
-    if (fileInputRef.current) fileInputRef.current.value = "";
-
-    await fetchPosts();
-    await fetchProfileCounts();
-
-    alert("Your post has been published!");
-  } catch (error) {
-    console.error("Create post error:", error);
-    alert(error.message || "Something went wrong while posting.");
-  } finally {
-    setIsPosting(false);
-  }
-};
+  };
 
   useEffect(() => {
     if (profile.role !== "club" && profile.role !== "admin") return;
@@ -2245,20 +1967,27 @@ const submitPostReport = async () => {
     }
     const formData = new FormData();
     formData.append("clubId", eventDraft.clubId || adminClubs[0]._id);
-    ["title", "category", "description", "venue", "startAt", "endAt", "registrationUrl", "registrationLabel", "capacity", "highlights"].forEach((key) => formData.append(key, eventDraft[key] ?? ""));
+    ["title", "category", "description", "venue", "startAt", "endAt", "registrationUrl", "registrationLabel", "capacity", "highlights"].forEach((key) =>
+      formData.append(key, eventDraft[key] ?? "")
+    );
     formData.append("showCountdown", "true");
     if (eventDraft.cover) formData.append("cover", eventDraft.cover);
     if (eventDraft.rulebook) formData.append("rulebook", eventDraft.rulebook);
     try {
       setEventPublishing(true);
-      const response = await fetch("http://localhost:5000/api/explore/events", { method: "POST", headers: { Authorization: `Bearer ${getAuthToken()}` }, body: formData });
+      const response = await fetch("http://localhost:5000/api/explore/events", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${getAuthToken()}` },
+        body: formData,
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Could not publish event.");
-      setEventDraft({ title: "", category: "Event", description: "", venue: "", startAt: "", endAt: "", registrationUrl: "", registrationLabel: "Register now", capacity: "", highlights: "",cover: null, rulebook: null });
+      setEventDraft({ title: "", category: "Event", description: "", venue: "", startAt: "", endAt: "", registrationUrl: "", registrationLabel: "Register now", capacity: "", highlights: "", cover: null, rulebook: null });
       setComposerMode("post");
       setComposerOpen(false);
       alert("Your event has been published to Campus Activities.");
       window.dispatchEvent(new Event("swish-explore-refresh"));
+      if (profile.role === "club") await fetchClubEvents();
     } catch (error) {
       alert(error.message);
     } finally {
@@ -2285,9 +2014,7 @@ const submitPostReport = async () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.message || "Could not load notifications.");
-      }
+      if (!response.ok) throw new Error(data.message || "Could not load notifications.");
       setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
     } catch (error) {
       console.error("Fetch notifications error:", error);
@@ -2301,21 +2028,14 @@ const submitPostReport = async () => {
     if (!token || !notificationId) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:5000/api/notifications/${notificationId}/read`,
-        {
-          method: "PUT",
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const response = await fetch(`http://localhost:5000/api/notifications/${notificationId}/read`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.message || "Could not mark notification as read.");
-      }
+      if (!response.ok) throw new Error(data.message || "Could not mark notification as read.");
       setNotifications((current) =>
-        current.map((item) =>
-          item._id === notificationId ? { ...item, read: true } : item
-        )
+        current.map((item) => (item._id === notificationId ? { ...item, read: true } : item))
       );
     } catch (error) {
       console.error("Mark notification as read error:", error);
@@ -2326,70 +2046,41 @@ const submitPostReport = async () => {
     fetchNotifications();
   }, []);
 
-  /* ---- like / comment UI state (client-side only, no persistence) ---- */
   const [likedPosts, setLikedPosts] = useState({});
   const [openComments, setOpenComments] = useState({});
 
   const toggleLike = async (id) => {
     const token = getAuthToken();
     if (!token) return;
-
     const isLiked = likedPosts[id];
 
     try {
-      const response = await fetch(
-        `http://localhost:5000/api/likes/${id}`,
-        {
-          method: isLiked ? "DELETE" : "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
+      const response = await fetch(`http://localhost:5000/api/likes/${id}`, {
+        method: isLiked ? "DELETE" : "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not update like.");
 
-      if (!response.ok) {
-        throw new Error(data.message || "Could not update like.");
-      }
-
-      setLikedPosts((prev) => ({
-        ...prev,
-        [id]: !isLiked,
-      }));
-
+      setLikedPosts((prev) => ({ ...prev, [id]: !isLiked }));
       const updateLikes = (previousPosts) =>
         previousPosts.map((post) =>
-          String(post.id) === String(id)
-            ? {
-                ...post,
-                likesCount: Math.max(
-                  0,
-                  post.likesCount + (isLiked ? -1 : 1)
-                ),
-              }
-          : post
-      );
+          String(post.id) === String(id) ? { ...post, likesCount: Math.max(0, post.likesCount + (isLiked ? -1 : 1)) } : post
+        );
 
-  setPosts(updateLikes);
-  setSavedPosts(updateLikes);
+      setPosts(updateLikes);
+      setSavedPosts(updateLikes);
     } catch (error) {
-      console.error("Like error:", error);
       alert(error.message);
     }
   };
 
   const toggleComments = (id) => {
     const isOpening = !openComments[id];
-
     setOpenComments((prev) => ({ ...prev, [id]: isOpening }));
-
-    if (isOpening) {
-      fetchComments(id);
-    }
+    if (isOpening) fetchComments(id);
   };
 
-  /* ---- notification dropdown ---- */
   const [notifOpen, setNotifOpen] = useState(false);
   const notifWrapRef = useRef(null);
   useEffect(() => {
@@ -2401,15 +2092,15 @@ const submitPostReport = async () => {
   }, []);
 
   const userInitial = profile.name ? profile.name.charAt(0).toUpperCase() : "";
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-  <div className="swish-home" >
+    <div className="swish-home">
       <style>{SCOPED_CSS}</style>
 
       <nav className="navbar">
         <div className="nav-left">
           <div className="brand">
-            {/* Same brand-mark as the original — place swish-logo-full.png in /public */}
             <img className="brand-mark" src="/Soft-Swish-Logo.png" alt="Swish — Connect, Share, Belong" />
           </div>
 
@@ -2424,7 +2115,7 @@ const submitPostReport = async () => {
             >
               Home
             </button>
-             <button
+            <button
               className={`nav-link${activeNav === "memories" ? " active" : ""}`}
               onClick={() => {
                 setShowSavedPosts(false);
@@ -2444,33 +2135,18 @@ const submitPostReport = async () => {
 
           <div className="notif-wrap" ref={notifWrapRef}>
             <button
+              type="button"
               className="icon-btn"
               title="Notifications"
+              aria-label={`Notifications (${unreadCount} unread)`}
               aria-expanded={notifOpen}
               onClick={() => setNotifOpen((v) => !v)}
-              style={{ position: "relative" }}
             >
-              🔔
+              <BellIcon />
 
-              {notifications.filter((n) => !n.read).length > 0 && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: "-5px",
-                    right: "-5px",
-                    background: "#C87962",
-                    color: "white",
-                    borderRadius: "50%",
-                    minWidth: "17px",
-                    height: "17px",
-                    fontSize: "10px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: "0 3px",
-                  }}
-                >
-                  {notifications.filter((n) => !n.read).length}
+              {unreadCount > 0 && (
+                <span className="badge">
+                  {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
               )}
             </button>
@@ -2484,7 +2160,9 @@ const submitPostReport = async () => {
                   </div>
                 ) : notifications.length === 0 ? (
                   <div className="empty-state small">
-                    <div className="empty-icon">🔔</div>
+                    <div className="empty-icon">
+                      <BellIcon style={{ width: 22, height: 22, margin: "0 auto" }} />
+                    </div>
                     <p>No notifications yet.</p>
                   </div>
                 ) : (
@@ -2493,9 +2171,7 @@ const submitPostReport = async () => {
                       key={n._id}
                       className="notif-item"
                       onClick={() => {
-                        if (!n.read) {
-                          markNotificationAsRead(n._id);
-                        }
+                        if (!n.read) markNotificationAsRead(n._id);
                       }}
                       style={{
                         padding: "8px 0",
@@ -2505,14 +2181,9 @@ const submitPostReport = async () => {
                         cursor: n.read ? "default" : "pointer",
                       }}
                     >
-                      <div style={{ fontWeight: n.read ? "normal" : "600" }}>
-                        {n.message}
-                      </div>
-
+                      <div style={{ fontWeight: n.read ? "normal" : "600" }}>{n.message}</div>
                       <div style={{ fontSize: 11, opacity: 0.6, marginTop: 4 }}>
-                        {n.createdAt
-                          ? new Date(n.createdAt).toLocaleString()
-                          : ""}
+                        {n.createdAt ? new Date(n.createdAt).toLocaleString() : ""}
                       </div>
                     </div>
                   ))
@@ -2524,138 +2195,88 @@ const submitPostReport = async () => {
           <div className="profile-hover-wrapper">
             <div
               className="avatar"
-              style={
-                profile.photoUrl
-                  ? { background: `url(${profile.photoUrl}) center/cover` }
-                  : undefined
-              }
+              style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover` } : undefined}
             >
               {!profile.photoUrl && userInitial}
             </div>
 
             <div className="profile-hover-card">
               <strong>{profile.name || "Your name"}</strong>
-              <span>
-                {profile.username
-                  ? `@${profile.username.replace(/^@+/, "")}`
-                  : "Username not set"}
-              </span>
+              <span>{profile.username ? `@${profile.username.replace(/^@+/, "")}` : "Username not set"}</span>
             </div>
           </div>
         </div>
       </nav>
 
+      {/* Rest of HomePage JSX remains unchanged */}
       {selectedImage && (
-          <div
-            className="image-preview-overlay"
-            onClick={() => setSelectedImage(null)}
-          >
+        <div className="image-preview-overlay" onClick={() => setSelectedImage(null)}>
+          <button className="image-preview-close" onClick={() => setSelectedImage(null)} aria-label="Close image preview">
+            ×
+          </button>
+          {selectedImage.index > 0 && (
             <button
-              className="image-preview-close"
-              onClick={() => setSelectedImage(null)}
-              aria-label="Close image preview"
+              className="image-preview-nav prev"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedImage((prev) => ({ ...prev, index: prev.index - 1 }));
+              }}
             >
-              ×
+              ‹
             </button>
-
-            {selectedImage.index > 0 && (
-              <button
-                className="image-preview-nav prev"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedImage((prev) => ({
-                    ...prev,
-                    index: prev.index - 1,
-                  }));
-                }}
-              >
-                ‹
-              </button>
-            )}
-
-            <img
-              src={selectedImage.images[selectedImage.index]}
-              alt={`Post image ${selectedImage.index + 1}`}
-              className="image-preview-full"
-              onClick={(e) => e.stopPropagation()}
-            />
-
-            {selectedImage.index < selectedImage.images.length - 1 && (
-              <button
-                className="image-preview-nav next"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedImage((prev) => ({
-                    ...prev,
-                    index: prev.index + 1,
-                  }));
-                }}
-              >
-                ›
-              </button>
-            )}
-          </div>
+          )}
+          <img
+            src={selectedImage.images[selectedImage.index]}
+            alt={`Post image ${selectedImage.index + 1}`}
+            className="image-preview-full"
+            onClick={(e) => e.stopPropagation()}
+          />
+          {selectedImage.index < selectedImage.images.length - 1 && (
+            <button
+              className="image-preview-nav next"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedImage((prev) => ({ ...prev, index: prev.index + 1 }));
+              }}
+            >
+              ›
+            </button>
+          )}
+        </div>
       )}
-
 
       {activeNav === "memories" && (
         <div className="memories-view">
           <h2 className="memories-title">My Memories</h2>
-
-          {posts.filter(
-            (post) => String(post.authorId) === String(currentUserId)
-          ).length === 0 ? (
+          {posts.filter((post) => String(post.authorId) === String(currentUserId)).length === 0 ? (
             <div className="empty-state">
               <p className="empty-title">No memories yet</p>
-              <p className="empty-sub">
-                Your own posts will appear here.
-              </p>
+              <p className="empty-sub">Your own posts will appear here.</p>
             </div>
           ) : (
             <div className="memories-grid">
               {posts
-                .filter(
-                  (post) => String(post.authorId) === String(currentUserId)
-                )
+                .filter((post) => String(post.authorId) === String(currentUserId))
                 .map((post) => (
                   <div className="memory-card" key={post.id}>
                     {post.images.length > 0 && (
                       <div
                         className="memory-image-wrapper"
-                        onClick={() =>
-                          setSelectedImage({
-                            images: post.images,
-                            index: 0,
-                          })
-                        }
+                        onClick={() => setSelectedImage({ images: post.images, index: 0 })}
                       >
-                        <img
-                          className="memory-image"
-                          src={post.images[0]}
-                          alt="My memory"
-                        />
-
-                        {post.images.length > 1 && (
-                          <div className="memory-more-images">
-                            +{post.images.length - 1}
-                          </div>
-                        )}
+                        <img className="memory-image" src={post.images[0]} alt="My memory" />
+                        {post.images.length > 1 && <div className="memory-more-images">+{post.images.length - 1}</div>}
                       </div>
                     )}
                     <div className="memory-menu">
                       <button
                         className="memory-menu-button"
                         aria-label="Post options"
-                        onClick={() =>
-                          setOpenPostMenu(
-                            openPostMenu === post.id ? null : post.id
-                          )
-                        }
+                        onClick={() => setOpenPostMenu(openPostMenu === post.id ? null : post.id)}
                       >
                         ⋯
                       </button>
-
-                      {openPostMenu === post.id && (                        
+                      {openPostMenu === post.id && (
                         <div className="memory-menu-dropdown">
                           <button
                             className="memory-edit-button"
@@ -2667,18 +2288,12 @@ const submitPostReport = async () => {
                           >
                             Edit post
                           </button>
-                          <button
-                            disabled={deletingPostId === post.id}
-                            onClick={() => deletePost(post.id)}
-                          >
-                            {deletingPostId === post.id
-                              ? "Deleting..."
-                              : "Delete post"}
+                          <button disabled={deletingPostId === post.id} onClick={() => deletePost(post.id)}>
+                            {deletingPostId === post.id ? "Deleting..." : "Delete post"}
                           </button>
                         </div>
                       )}
                     </div>
-
                     {editingPostId === post.id ? (
                       <div className="memory-edit-area">
                         <textarea
@@ -2686,12 +2301,8 @@ const submitPostReport = async () => {
                           onChange={(e) => setEditingCaption(e.target.value)}
                           placeholder="Write your caption..."
                         />
-
                         <div className="memory-edit-actions">
-                          <button onClick={() => saveEditedPost(post.id)}>
-                            Save
-                          </button>
-
+                          <button onClick={() => saveEditedPost(post.id)}>Save</button>
                           <button
                             onClick={() => {
                               setEditingPostId(null);
@@ -2703,26 +2314,17 @@ const submitPostReport = async () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="memory-caption">
-                        {post.caption || "Untitled post"}
-                      </div>
+                      <div className="memory-caption">{post.caption || "Untitled post"}</div>
                     )}
-
                     {post.documents?.length > 0 && (
                       <div className="memory-documents">
                         {post.documents.map((doc, docIndex) => (
-                          <a
-                            key={`${post.id}-doc-${docIndex}`}
-                            href={doc.fileUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
+                          <a key={`${post.id}-doc-${docIndex}`} href={doc.fileUrl} target="_blank" rel="noreferrer">
                             📄 {doc.fileName || "Open PDF"}
                           </a>
                         ))}
                       </div>
                     )}
-
                     {post.createdAt && (
                       <div className="memory-date">
                         {new Date(post.createdAt).toLocaleString("en-IN", {
@@ -2743,13 +2345,11 @@ const submitPostReport = async () => {
           )}
         </div>
       )}
+
       <div
         className={`layout${activeNav === "activity" ? " activity-layout" : ""}`}
-        style={{
-          display: activeNav === "memories" ? "none" : undefined,
-        }}
+        style={{ display: activeNav === "memories" ? "none" : undefined }}
       >
-        {/* ============ LEFT SIDEBAR: PROFILE ============ */}
         <div className="col left-col">
           <div className="profile-card">
             <div className="profile-cover" />
@@ -2758,7 +2358,6 @@ const submitPostReport = async () => {
               aria-label="Profile picture"
               style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover`, border: "none" } : undefined}
             />
-
             <p className={`profile-name${profile.name ? "" : " placeholder-text"}`}>{profile.name || "Your name"}</p>
             <p className={`profile-dept${profile.role === "admin" || profile.department ? "" : " placeholder-text"}`}>
               {profile.role === "admin" ? "Admin" : profile.department || "Department / course"}
@@ -2768,47 +2367,42 @@ const submitPostReport = async () => {
                 {profile.bio || "Your bio will appear here."}
               </p>
             )}
-
-          
-            <div className="profile-stats"> 
-
-            <div className="stat">
-              <b>{profile.postsCount ?? "—"}</b>
-              <span>Posts</span>
-             </div>
-
-            <button
-              type="button"
-              className="stat follow-stat"
-              onClick={() => openFollowList("followers")}
-            >
-              <b>{profile.followersCount ?? "—"}</b>
-              <span>Followers</span>
-            </button>
-
-            <button
-              type="button"
-              className="stat follow-stat"
-              onClick={() => openFollowList("following")}
-            >
-              <b>{profile.followingCount ?? "—"}</b>
-              <span>Following</span>
-            </button>
-
-          </div>
-
-
+            <div className="profile-stats">
+              <button
+                type="button"
+                className="stat follow-stat"
+                aria-label="Open My Memories"
+                onClick={() => {
+                  setShowSavedPosts(false);
+                  setComposerOpen(false);
+                  setActiveNav("memories");
+                  localStorage.setItem("swishActiveView", "memories");
+                }}
+              >
+                <b>{profile.postsCount ?? "—"}</b>
+                <span>Posts</span>
+              </button>
+              <button type="button" className="stat follow-stat" onClick={() => openFollowList("followers")}>
+                <b>{profile.followersCount ?? "—"}</b>
+                <span>Followers</span>
+              </button>
+              <button type="button" className="stat follow-stat" onClick={() => openFollowList("following")}>
+                <b>{profile.followingCount ?? "—"}</b>
+                <span>Following</span>
+              </button>
+              {profile.role === "club" && (
+                <button type="button" className="stat follow-stat" onClick={openClubEvents}>
+                  <b>{profile.eventsCount ?? 0}</b>
+                  <span>Events</span>
+                </button>
+              )}
+            </div>
             <button
               className="view-profile-btn"
-              onClick={() =>
-                navigate(
-                  profile.role === "admin" ? "/admin" : "/profile"
-                )
-              }
+              onClick={() => navigate(profile.role === "admin" ? "/admin" : "/profile")}
             >
               View Profile
             </button>
-
             <div className="mini-nav">
               <a
                 href="#"
@@ -2822,21 +2416,21 @@ const submitPostReport = async () => {
               >
                 Saved Posts
               </a>
-                            <a
-                              href="#"
-                              className={activeNav === "activity" ? "active" : ""}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setShowSavedPosts(false);
-                                setComposerOpen(false);
-                                setActiveNav("activity");
-                                setActivityFilter("all");
-                                localStorage.setItem("swishActiveView", "activity");
-                                fetchActivities();
-                              }}
-                            >
-                              Your Activity
-                            </a>
+              <a
+                href="#"
+                className={activeNav === "activity" ? "active" : ""}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowSavedPosts(false);
+                  setComposerOpen(false);
+                  setActiveNav("activity");
+                  setActivityFilter("all");
+                  localStorage.setItem("swishActiveView", "activity");
+                  fetchActivities();
+                }}
+              >
+                Your Activity
+              </a>
               <a
                 href="#"
                 onClick={(e) => {
@@ -2850,12 +2444,84 @@ const submitPostReport = async () => {
           </div>
         </div>
 
-        {/* ============ CENTER: CREATE POST + FEED ============ */}
         <div className="col feed-col">
-          {activeNav === "activity" ? (
+          {activeNav === "events" && profile.role === "club" ? (
+            <section className="club-events-panel">
+              <div className="club-events-heading">
+                <div>
+                  <p className="club-events-eyebrow">CLUB / ORGANISATION</p>
+                  <h2>Events</h2>
+                  <p>Events published by your club on Explore.</p>
+                </div>
+                <span className="club-events-count">{profile.eventsCount ?? clubEvents.length} events</span>
+              </div>
+              {clubEventsLoading ? (
+                <div className="empty-state"><p>Loading your events...</p></div>
+              ) : clubEventsError ? (
+                <div className="empty-state"><p className="empty-title">Could not load events</p><p className="empty-sub">{clubEventsError}</p><button type="button" onClick={fetchClubEvents}>Try again</button></div>
+              ) : clubEvents.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-icon">📅</div>
+                  <p className="empty-title">No events published yet</p>
+                  <p className="empty-sub">Events you publish to Campus Activities will appear here.</p>
+                </div>
+              ) : (
+                <div className="club-events-list">
+                  {clubEvents.map((event) => {
+                    const eventStart = new Date(event.startAt).getTime();
+                    const eventEnd = event.endAt ? new Date(event.endAt).getTime() : eventStart;
+                    const isUpcoming = eventStart > Date.now();
+                    const isOngoing = eventStart <= Date.now() && eventEnd >= Date.now();
+                    return (
+                      <article className="club-event-card" key={event._id}>
+                        {event.coverImageUrl ? (
+                          <img
+  className="club-event-cover"
+  src={event.coverImageUrl}
+  alt={`${event.title} cover`}
+  onClick={() =>
+    setSelectedImage({
+      images: [event.coverImageUrl],
+      index: 0,
+    })
+  }
+  style={{ cursor: "pointer" }}
+/>
+                        ) : (
+                          <div className="club-event-cover club-event-cover-placeholder">{event.category || "EVENT"}</div>
+                        )}
+                        <div className="club-event-content">
+                          <div className="club-event-topline">
+                            <span className={`club-event-status ${isUpcoming ? "upcoming" : isOngoing ? "ongoing" : "completed"}`}>{isUpcoming ? "Upcoming" : isOngoing ? "Ongoing" : "Completed"}</span>
+                            <span className="club-event-category">{event.category}</span>
+                          </div>
+                          <h3>{event.title}</h3>
+                          <p className="club-event-date">{new Date(event.startAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}</p>
+                          <p className="club-event-venue">📍 {event.venue}</p>
+                          <p className="club-event-description">{event.description}</p>
+                          {event.highlights?.length > 0 && (
+                            <div className="club-event-highlights">
+                              {event.highlights.map((item, index) => <span key={`${event._id}-highlight-${index}`}>{item}</span>)}
+                            </div>
+                          )}
+                          {event.capacity && <p className="club-event-venue">Limited to {event.capacity} participants</p>}
+                          {event.rulebookUrl && (
+                            <a className="club-event-link" href={event.rulebookUrl} target="_blank" rel="noreferrer">View rulebook (PDF)</a>
+                          )}
+                          {event.registrationUrl && (
+                            <a className="club-event-register" href={event.registrationUrl} target="_blank" rel="noreferrer">{event.registrationLabel || "Register now"}</a>
+                          )}
+                          {event.club?.name && <span className="club-event-owner">Published by {event.club.name}</span>}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          ) : activeNav === "activity" ? (
             <div className="activity-panel">
               <h2>Your Activity</h2>
-
               <div className="activity-filters">
                 {Object.keys(activityGroups).map((group) => (
                   <button
@@ -2868,7 +2534,6 @@ const submitPostReport = async () => {
                   </button>
                 ))}
               </div>
-
               {activityLoading ? (
                 <p>Loading activity...</p>
               ) : activityError ? (
@@ -2876,424 +2541,392 @@ const submitPostReport = async () => {
               ) : filteredActivities.length === 0 ? (
                 <p>No activity found.</p>
               ) : (
-                  <>
-                    {showActivityPost && (
-                      <div
-                        className="activity-post-overlay"
-                        onClick={() => setShowActivityPost(false)}
-                      >
-                        <div
-                          className="activity-post-modal"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            className="activity-post-close"
-                            onClick={() => setShowActivityPost(false)}
-                          >
-                            ×
-                          </button>
-
-                          {activityPostLoading ? (
-                            <p>Loading post...</p>
-                          ) : activityPostError ? (
-                            <p>{activityPostError}</p>
-                          ) : activityPost ? (
-                            <>
-                              <div className="activity-post-author">
-                                {activityPost.userId?.photoUrl && (
-                                  <img
-                                    src={activityPost.userId.photoUrl}
-                                    alt="Profile"
-                                  />
-                                )}
-
-                                <strong>
-                                  {activityPost.userId?.fullName ||
-                                    activityPost.userId?.username ||
-                                    "Unknown user"}
-                                </strong>
-                              </div>
-
-                              <p>{activityPost.caption}</p>
-
-                              {activityPost.images?.length > 0 ? (
-                                <img
-                                  className="activity-post-image"
-                                  src={activityPost.images[0].imageUrl}
-                                  alt="Post"
-                                />
-                              ) : activityPost.imageUrl ? (
-                                <img
-                                  className="activity-post-image"
-                                  src={activityPost.imageUrl}
-                                  alt="Post"
-                                />
-                              ) : null}
-                            </>
-                          ) : null}
-                        </div>
+                <>
+                  {showActivityPost && (
+                    <div className="activity-post-overlay" onClick={() => setShowActivityPost(false)}>
+                      <div className="activity-post-modal" onClick={(e) => e.stopPropagation()}>
+                        <button type="button" className="activity-post-close" onClick={() => setShowActivityPost(false)}>
+                          ×
+                        </button>
+                        {activityPostLoading ? (
+                          <p>Loading post...</p>
+                        ) : activityPostError ? (
+                          <p>{activityPostError}</p>
+                        ) : activityPost ? (
+                          <>
+                            <div className="activity-post-author">
+                              {activityPost.userId?.photoUrl && <img src={activityPost.userId.photoUrl} alt="Profile" />}
+                              <strong>{activityPost.userId?.fullName || activityPost.userId?.username || "Unknown user"}</strong>
+                            </div>
+                            <p>{activityPost.caption}</p>
+                            {activityPost.images?.length > 0 ? (
+                              <img className="activity-post-image" src={activityPost.images[0].imageUrl} alt="Post" />
+                            ) : activityPost.imageUrl ? (
+                              <img className="activity-post-image" src={activityPost.imageUrl} alt="Post" />
+                            ) : null}
+                          </>
+                        ) : null}
                       </div>
-                    )}
-
-                    <div className="activity-list">
-                      {filteredActivities.map((activity) => (
+                    </div>
+                  )}
+                  <div className="activity-list">
+                    {filteredActivities.map((activity) => (
                       <div
                         className="activity-card"
                         key={activity._id}
-                        style={{
-                          cursor: activity.targetType === "post" ? "pointer" : "default",
-                        }}
+                        style={{ cursor: activity.targetType === "post" ? "pointer" : "default" }}
                         onClick={() => {
-                          if (activity.targetType === "post" && activity.targetId) {
-                            openActivityPost(activity.targetId);
-                          }
+                          if (activity.targetType === "post" && activity.targetId) openActivityPost(activity.targetId);
                         }}
                       >
-                      <div>
-                        <strong>
-                          {activityLabels[activity.action] || activity.action}
-                          {activity.targetType === "user" &&
-                            activity.targetName &&
-                            ` ${activity.targetName}`}
-                        </strong>
-
+                        <div>
+                          <strong>
+                            {activityLabels[activity.action] || activity.action}
+                            {activity.targetType === "user" && activity.targetName && ` ${activity.targetName}`}
+                          </strong>
                           {activity.targetType === "comment" && activity.details && (
-                            <p className="activity-comment-text">
-                              “{activity.details}”
-                            </p>
+                            <p className="activity-comment-text">“{activity.details}”</p>
                           )}
-
-                          <p>
-                            {new Date(activity.createdAt).toLocaleString("en-IN")}
-                          </p>
+                          <p>{new Date(activity.createdAt).toLocaleString("en-IN")}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
                 </>
               )}
             </div>
           ) : (
-            <>        
-          {/* CREATE POST: composer stays hidden until explicitly opened */}
-          {composerOpen && (
-          <div className="composer">
-            <div className="composer-top">
-              <div className="avatar composer-avatar" style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover` } : undefined}>
-                {!profile.photoUrl && userInitial}
-              </div>
-              <span className="composer-heading">What&apos;s on your mind?</span>
-              <button type="button" className="composer-cancel" onClick={closeComposer}>Cancel</button>
-            </div>
-
-            <div className="composer-expand open">
-              <textarea
-                ref={textareaRef}
-                className="composer-textarea"
-                placeholder="Share something with campus..."
-                value={composerText}
-                onChange={(e) => setComposerText(e.target.value)}
-              />
-
-              {attachedPhoto && (
-                <div className="composer-photo-preview">
-                  <span>📷 {attachedPhoto?.length > 0
-                    ? `${attachedPhoto.length} image(s) selected`
-                    : ""}
-                  </span>
-                  <button type="button" className="remove-photo" onClick={removePhoto}>
-                    Remove
-                  </button>
-                </div>
-              )}
-
-              {attachedDocuments.length > 0 && <div className="composer-photo-preview"><span>📄 {attachedDocuments.map((file) => file.name).join(", ")}</span><button type="button" className="remove-photo" onClick={() => setAttachedDocuments([])}>Remove</button></div>}
-
-              {(adminClubs.length > 0) && (
-                <div className="composer-mode-switch">
-                  <button type="button" className={composerMode === "post" ? "active" : ""} onClick={() => setComposerMode("post")}>Normal post</button>
-                  <button type="button" className={composerMode === "event" ? "active" : ""} onClick={() => setComposerMode("event")}>Create campus event</button>
-                </div>
-              )}
-              {composerMode === "event" && adminClubs.length > 0 && (
-                <div className="composer-event-form">
-                  {adminClubs.length > 1 && <select value={eventDraft.clubId || adminClubs[0]._id} onChange={(e) => updateEventDraft("clubId", e.target.value)}>{adminClubs.map((club) => <option key={club._id} value={club._id}>{club.name}</option>)}</select>}
-                  <input value={eventDraft.title} onChange={(e) => updateEventDraft("title", e.target.value)} placeholder="Event title *" maxLength={140}/>
-                  <select value={eventDraft.category} onChange={(e) => updateEventDraft("category", e.target.value)}><option value="Event">Event</option><option value="Hackathon">Hackathon</option><option value="Workshop">Workshop</option></select>
-                  <input value={eventDraft.venue} onChange={(e) => updateEventDraft("venue", e.target.value)} placeholder="Venue *"/>
-                  <input type="datetime-local" value={eventDraft.startAt} onChange={(e) => updateEventDraft("startAt", e.target.value)} aria-label="Event start date and time"/>
-                  <input type="datetime-local" value={eventDraft.endAt} onChange={(e) => updateEventDraft("endAt", e.target.value)} aria-label="Event end date and time (optional)"/>
-                  <input type="number" min="1" value={eventDraft.capacity} onChange={(e) => updateEventDraft("capacity", e.target.value)} placeholder="Participant limit (optional)"/>
-                  <input type="url" value={eventDraft.registrationUrl} onChange={(e) => updateEventDraft("registrationUrl", e.target.value)} placeholder="Registration link (optional)"/>
-                  <input value={eventDraft.registrationLabel} onChange={(e) => updateEventDraft("registrationLabel", e.target.value)} placeholder="Registration button label"/>
-                  <input value={eventDraft.highlights} onChange={(e) => updateEventDraft("highlights", e.target.value)} placeholder="Highlights, comma separated"/>
-                  
-                  <label>Cover image <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => updateEventDraft("cover", e.target.files?.[0] || null)}/></label>
-                  <label>Rulebook (PDF, up to 10 MB) <input type="file" accept="application/pdf,.pdf" onChange={(e) => { const file = e.target.files?.[0] || null; if (file && file.size > 10 * 1024 * 1024) { alert("Rulebook must be 10 MB or smaller."); e.target.value = ""; return; } updateEventDraft("rulebook", file); }}/></label>
-                  <textarea value={eventDraft.description} onChange={(e) => updateEventDraft("description", e.target.value)} placeholder="Tell students what the event is about *" maxLength={2000}/>
-                </div>
-              )}
-              <div className="composer-actions">
-                {composerMode === "post" && <div className="composer-tools">
-                  <button type="button" className="add-attachment-button" title="Add images or PDF documents" aria-label="Add images or PDF documents" onClick={() => fileInputRef.current?.click()}>+</button>
-                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden onChange={handleAttachmentChange}/>
-                </div>}
-                <button type="button" className={`post-submit${(composerMode === "event" ? !!(eventDraft.title.trim() && eventDraft.description.trim() && eventDraft.venue.trim() && eventDraft.startAt) : canPost) ? " active" : ""}`} disabled={composerMode === "event" ? eventPublishing : (!canPost || isPosting)} onClick={composerMode === "event" ? handleEventSubmit : handlePostSubmit}>
-                  {composerMode === "event" ? (eventPublishing ? "Publishing event..." : "Publish event") : (isPosting ? "Posting..." : "Post")}
-                </button>
-              </div>
-            </div>
-          </div>
-          )}
-
-          {/* FEED */}
-          <div className="feed-label">
-            {showSavedPosts ? "Saved Posts" : "Your feed"}
-          </div>
-
-          <div>
-            {(showSavedPosts ? savedPosts : posts).length === 0 ? (
-              <div className="empty-state">
-                <div className="empty-icon">🗒️</div>
-                <p className="empty-title">No posts yet</p>
-                <p className="empty-sub">Posts from your campus will appear here.</p>
-              </div>
-            ) : (
-              (showSavedPosts ? savedPosts : posts).map((post) => (
-                <article key={post.id} className="post-card">
-                  <div className="post-head">
-                    <button
-                      type="button"
-                      className="post-avatar clickable-profile"
-                      title={`View ${post.authorName}'s profile`}
-                      onClick={() => {
-                        if (post.authorId) {
-                          navigate(`/student/${post.authorId}`);
-                        }
-                      }}
-                      disabled={!post.authorId}
-                      style={
-                        post.authorPhotoUrl
-                          ? { background: `url(${post.authorPhotoUrl}) center/cover` }
-                          : undefined
-                      }
+            <>
+              {composerOpen && (
+                <div className="composer">
+                  <div className="composer-top">
+                    <div
+                      className="avatar composer-avatar"
+                      style={profile.photoUrl ? { background: `url(${profile.photoUrl}) center/cover` } : undefined}
                     >
-                      {!post.authorPhotoUrl && post.authorName
-                        ? post.authorName.charAt(0).toUpperCase()
-                        : ""}
+                      {!profile.photoUrl && userInitial}
+                    </div>
+                    <span className="composer-heading">What&apos;s on your mind?</span>
+                    <button type="button" className="composer-cancel" onClick={closeComposer}>
+                      Cancel
                     </button>
-                    <div className="post-meta">
-                      <button
-                        type="button"
-                        className="post-name clickable-profile"
-                        onClick={() => {
-                          if (post.authorId) {
-                            navigate(`/student/${post.authorId}`);
-                          }
-                        }}
-                        disabled={!post.authorId}
-                      >
-                        {post.authorName}
-                      </button>
-
-                      <div className="post-dept">{post.authorDept}</div>
-                    </div>
-                    <div className="post-menu-wrap">
-                      <button
-                        type="button"
-                        className="post-more"
-                        title="More options"
-                        onClick={() =>
-                          setOpenPostMenu(openPostMenu === post.id ? null : post.id)
-                        }
-                      >
-                        ⋯
-                      </button>
-
-                      {openPostMenu === post.id && (
-                        <div className="post-menu-dropdown">
-                          <button
-                            type="button"
-                            onClick={() => toggleSavePost(post.id)}
-                          >
-                            {savedPostIds.includes(post.id)
-                              ? "Unsave post"
-                              : "Save post"}
-                          </button>
-
-                          {String(post.authorId) !== String(currentUserId) && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setReportPostId(post.id);
-                                setReportReason("");
-                                setCustomReportReason("");
-                                setOpenPostMenu(null);
-                              }}
-                            >
-                              Report post
-                            </button>
-                          )}
-
-                          {String(post.authorId) === String(currentUserId) && (
-                            <button
-                              type="button"
-                              onClick={() => deletePost(post.id)}
-                            >
-                              Delete post
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
                   </div>
 
-                  {post.caption && <div className="post-caption">{post.caption}</div>}
-                  {post.images?.length > 0 && (
-                    <div className={`post-images post-images-${Math.min(post.images.length, 4)}`}>
-                      {post.images.slice(0, 4).map((image, index) => (
-                        <div
-                          className="post-image-wrapper"
-                          key={index}
-                          onClick={() => {
-                            setSelectedImage({
-                              images: post.images,
-                              index,
-                            });
-                          }}
-                          style={{ cursor: "pointer" }}
-                        >
-                          <img
-                            className="post-image"
-                            src={image}
-                            alt={`Post image ${index + 1}`}
+                  <div className="composer-expand open">
+                    <textarea
+                      ref={textareaRef}
+                      className="composer-textarea"
+                      placeholder="Share something with campus..."
+                      value={composerText}
+                      onChange={(e) => setComposerText(e.target.value)}
+                    />
+                    {attachedPhoto && (
+                      <div className="composer-photo-preview">
+                        <span>📷 {attachedPhoto?.length > 0 ? `${attachedPhoto.length} image(s) selected` : ""}</span>
+                        <button type="button" className="remove-photo" onClick={removePhoto}>
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                    {attachedDocuments.length > 0 && (
+                      <div className="composer-photo-preview">
+                        <span>📄 {attachedDocuments.map((file) => file.name).join(", ")}</span>
+                        <button type="button" className="remove-photo" onClick={() => setAttachedDocuments([])}>
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                    {adminClubs.length > 0 && (
+                      <div className="composer-mode-switch">
+                        <button type="button" className={composerMode === "post" ? "active" : ""} onClick={() => setComposerMode("post")}>
+                          Normal post
+                        </button>
+                        <button type="button" className={composerMode === "event" ? "active" : ""} onClick={() => setComposerMode("event")}>
+                          Create campus event
+                        </button>
+                      </div>
+                    )}
+                    {composerMode === "event" && adminClubs.length > 0 && (
+                      <div className="composer-event-form">
+                        {adminClubs.length > 1 && (
+                          <select value={eventDraft.clubId || adminClubs[0]._id} onChange={(e) => updateEventDraft("clubId", e.target.value)}>
+                            {adminClubs.map((club) => (
+                              <option key={club._id} value={club._id}>
+                                {club.name}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        <input value={eventDraft.title} onChange={(e) => updateEventDraft("title", e.target.value)} placeholder="Event title *" maxLength={140} />
+                        <select value={eventDraft.category} onChange={(e) => updateEventDraft("category", e.target.value)}>
+                          <option value="Event">Event</option>
+                          <option value="Hackathon">Hackathon</option>
+                          <option value="Workshop">Workshop</option>
+                        </select>
+                        <input value={eventDraft.venue} onChange={(e) => updateEventDraft("venue", e.target.value)} placeholder="Venue *" />
+                        <input type="datetime-local" value={eventDraft.startAt} onChange={(e) => updateEventDraft("startAt", e.target.value)} aria-label="Event start date and time" />
+                        <input type="datetime-local" value={eventDraft.endAt} onChange={(e) => updateEventDraft("endAt", e.target.value)} aria-label="Event end date and time (optional)" />
+                        <input type="number" min="1" value={eventDraft.capacity} onChange={(e) => updateEventDraft("capacity", e.target.value)} placeholder="Participant limit (optional)" />
+                        <input type="url" value={eventDraft.registrationUrl} onChange={(e) => updateEventDraft("registrationUrl", e.target.value)} placeholder="Registration link (optional)" />
+                        <input value={eventDraft.registrationLabel} onChange={(e) => updateEventDraft("registrationLabel", e.target.value)} placeholder="Registration button label" />
+                        <input value={eventDraft.highlights} onChange={(e) => updateEventDraft("highlights", e.target.value)} placeholder="Highlights, comma separated" />
+                        <label>
+                          Cover image <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => updateEventDraft("cover", e.target.files?.[0] || null)} />
+                        </label>
+                        <label>
+                          Rulebook (PDF, up to 10 MB){" "}
+                          <input
+                            type="file"
+                            accept="application/pdf,.pdf"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] || null;
+                              if (file && file.size > 10 * 1024 * 1024) {
+                                alert("Rulebook must be 10 MB or smaller.");
+                                e.target.value = "";
+                                return;
+                              }
+                              updateEventDraft("rulebook", file);
+                            }}
                           />
+                        </label>
+                        <textarea
+                          value={eventDraft.description}
+                          onChange={(e) => updateEventDraft("description", e.target.value)}
+                          placeholder="Tell students what the event is about *"
+                          maxLength={2000}
+                        />
+                      </div>
+                    )}
+                    <div className="composer-actions">
+                      {composerMode === "post" && (
+                        <div className="composer-tools">
+                          <button
+                            type="button"
+                            className="add-attachment-button"
+                            title="Add images or PDF documents"
+                            aria-label="Add images or PDF documents"
+                            onClick={() => fileInputRef.current?.click()}
+                          >
+                            +
+                          </button>
+                          <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            multiple
+                            hidden
+                            onChange={handleAttachmentChange}
+                          />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        className={`post-submit${
+                          (composerMode === "event"
+                            ? !!(eventDraft.title.trim() && eventDraft.description.trim() && eventDraft.venue.trim() && eventDraft.startAt)
+                            : canPost)
+                            ? " active"
+                            : ""
+                        }`}
+                        disabled={composerMode === "event" ? eventPublishing : !canPost || isPosting}
+                        onClick={composerMode === "event" ? handleEventSubmit : handlePostSubmit}
+                      >
+                        {composerMode === "event" ? (eventPublishing ? "Publishing event..." : "Publish event") : isPosting ? "Posting..." : "Post"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-                          {index === 3 && post.images.length > 4 && (
-                            <div className="more-images-overlay">
-                              +{post.images.length - 4}
+              <div className="feed-label">{showSavedPosts ? "Saved Posts" : "Your feed"}</div>
+
+              <div>
+                {(showSavedPosts ? savedPosts : posts).length === 0 ? (
+                  <div className="empty-state">
+                    <div className="empty-icon">🗒️</div>
+                    <p className="empty-title">No posts yet</p>
+                    <p className="empty-sub">Posts from your campus will appear here.</p>
+                  </div>
+                ) : (
+                  (showSavedPosts ? savedPosts : posts).map((post) => (
+                    <article key={post.id} className="post-card">
+                      <div className="post-head">
+                        <button
+                          type="button"
+                          className="post-avatar clickable-profile"
+                          title={`View ${post.authorName}'s profile`}
+                          onClick={() => post.authorId && navigate(`/student/${post.authorId}`)}
+                          disabled={!post.authorId}
+                          style={post.authorPhotoUrl ? { background: `url(${post.authorPhotoUrl}) center/cover` } : undefined}
+                        >
+                          {!post.authorPhotoUrl && post.authorName ? post.authorName.charAt(0).toUpperCase() : ""}
+                        </button>
+                        <div className="post-meta">
+                          <button
+                            type="button"
+                            className="post-name clickable-profile"
+                            onClick={() => post.authorId && navigate(`/student/${post.authorId}`)}
+                            disabled={!post.authorId}
+                          >
+                            {post.authorName}
+                          </button>
+                          <div className="post-dept">{post.authorDept}</div>
+                        </div>
+                        <div className="post-menu-wrap">
+                          <button
+                            type="button"
+                            className="post-more"
+                            title="More options"
+                            onClick={() => setOpenPostMenu(openPostMenu === post.id ? null : post.id)}
+                          >
+                            ⋯
+                          </button>
+                          {openPostMenu === post.id && (
+                            <div className="post-menu-dropdown">
+                              <button type="button" onClick={() => toggleSavePost(post.id)}>
+                                {savedPostIds.includes(post.id) ? "Unsave post" : "Save post"}
+                              </button>
+                              {String(post.authorId) !== String(currentUserId) && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setReportPostId(post.id);
+                                    setReportReason("");
+                                    setCustomReportReason("");
+                                    setOpenPostMenu(null);
+                                  }}
+                                >
+                                  Report post
+                                </button>
+                              )}
+                              {String(post.authorId) === String(currentUserId) && (
+                                <button type="button" onClick={() => deletePost(post.id)}>
+                                  Delete post
+                                </button>
+                              )}
                             </div>
                           )}
                         </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {post.documents?.length > 0 && <div className="post-documents">{post.documents.map((doc, docIndex) => <a key={`${post.id}-doc-${docIndex}`} href={doc.fileUrl} target="_blank" rel="noreferrer">📄 {doc.fileName || "Open PDF document"}</a>)}</div>}
-
-                  <div className="post-footer">
-                    <div className="post-likes">
-                      ❤️ <span>{post.likesCount ?? 0}</span> likes
-                    </div>
-                    <div className="post-actions">
-                      <button
-                        className={`action-btn${likedPosts[post.id] ? " liked" : ""}`}
-                        onClick={() => toggleLike(post.id)}
-                      >
-                        <span className="heart">{likedPosts[post.id] ? "❤️" : "🤍"}</span> Like
-                      </button>
-                      <button className="action-btn" onClick={() => toggleComments(post.id)}>
-                        💬 Comment
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className={`comment-box${openComments[post.id] ? " open" : ""}`}>
-                    <div className="existing-comments">
-                      {loadingComments[post.id] ? (
-                        <p>Loading comments...</p>
-                      ) : (
-                        (post.comments || []).map((c, i) => {
-                          const commentAuthorId = c.userId?._id || c.userId?.id;
-
-                          return (
-                            <div className="comment-item" key={c._id || i}>
-                              <div className="c">
-                                <b>{c.userId?.fullName || c.authorName || "User"}</b>
-                                {c.text}
-                              </div>
-
-                              {String(commentAuthorId) !== String(currentUserId) && (
-                                <div className="comment-menu-wrap">
-                                  <button
-                                    type="button"
-                                    className="comment-more"
-                                    onClick={() =>
-                                      setOpenCommentMenu(
-                                        openCommentMenu === c._id ? null : c._id
-                                      )
-                                    }
-                                  >
-                                    ⋯
-                                  </button>
-
-                                  {openCommentMenu === c._id && (
-                                    <div className="comment-menu-dropdown">
+                      </div>
+                      {post.caption && <div className="post-caption">{post.caption}</div>}
+                      {post.images?.length > 0 && (
+                        <div className={`post-images post-images-${Math.min(post.images.length, 4)}`}>
+                          {post.images.slice(0, 4).map((image, index) => (
+                            <div
+                              className="post-image-wrapper"
+                              key={index}
+                              onClick={() => setSelectedImage({ images: post.images, index })}
+                              style={{ cursor: "pointer" }}
+                            >
+                              <img className="post-image" src={image} alt={`Post image ${index + 1}`} />
+                              {index === 3 && post.images.length > 4 && (
+                                <div className="more-images-overlay">+{post.images.length - 4}</div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {post.documents?.length > 0 && (
+                        <div className="post-documents">
+                          {post.documents.map((doc, docIndex) => (
+                            <a key={`${post.id}-doc-${docIndex}`} href={doc.fileUrl} target="_blank" rel="noreferrer">
+                              📄 {doc.fileName || "Open PDF document"}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                      <div className="post-footer">
+                        <div className="post-likes">
+                          ❤️ <span>{post.likesCount ?? 0}</span> likes
+                        </div>
+                        <div className="post-actions">
+                          <button className={`action-btn${likedPosts[post.id] ? " liked" : ""}`} onClick={() => toggleLike(post.id)}>
+                            <span className="heart">{likedPosts[post.id] ? "❤️" : "🤍"}</span> Like
+                          </button>
+                          <button className="action-btn" onClick={() => toggleComments(post.id)}>
+                            💬 Comment
+                          </button>
+                        </div>
+                      </div>
+                      <div className={`comment-box${openComments[post.id] ? " open" : ""}`}>
+                        <div className="existing-comments">
+                          {loadingComments[post.id] ? (
+                            <p>Loading comments...</p>
+                          ) : (
+                            (post.comments || []).map((c, i) => {
+                              const commentAuthorId = c.userId?._id || c.userId?.id;
+                              return (
+                                <div className="comment-item" key={c._id || i}>
+                                  <div className="c">
+                                    <b>{c.userId?.fullName || c.authorName || "User"}</b>
+                                    {c.text}
+                                  </div>
+                                  {String(commentAuthorId) !== String(currentUserId) && (
+                                    <div className="comment-menu-wrap">
                                       <button
                                         type="button"
-                                        onClick={() => {
-                                          setReportCommentId(c._id);
-                                          setCommentReportReason("");
-                                          setCustomCommentReportReason("");
-                                          setOpenCommentMenu(null);
-                                        }}
+                                        className="comment-more"
+                                        onClick={() => setOpenCommentMenu(openCommentMenu === c._id ? null : c._id)}
                                       >
-                                        Report comment
+                                        ⋯
                                       </button>
+                                      {openCommentMenu === c._id && (
+                                        <div className="comment-menu-dropdown">
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setReportCommentId(c._id);
+                                              setCommentReportReason("");
+                                              setCustomCommentReportReason("");
+                                              setOpenCommentMenu(null);
+                                            }}
+                                          >
+                                            Report comment
+                                          </button>
+                                        </div>
+                                      )}
                                     </div>
                                   )}
                                 </div>
-                              )}
-                            </div>
-                          );
-                        })
-                      )}
-                    </div>
-
-                    <div className="comment-input-row">
-                      <input
-                        type="text"
-                        placeholder="Add a comment..."
-                        value={commentInputs[post.id] || ""}
-                        onChange={(e) =>
-                          setCommentInputs((prev) => ({
-                            ...prev,
-                            [post.id]: e.target.value,
-                          }))
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") submitComment(post.id);
-                        }}
-                      />
-
-                      <button
-                        className="comment-send"
-                        type="button"
-                        disabled={submittingComments[post.id]}
-                        onClick={() => submitComment(post.id)}
-                      >
-                        {submittingComments[post.id] ? "Posting..." : "Post"}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))
-            )}
-          </div>
-          </>
-        )}
-
+                              );
+                            })
+                          )}
+                        </div>
+                        <div className="comment-input-row">
+                          <input
+                            type="text"
+                            placeholder="Add a comment..."
+                            value={commentInputs[post.id] || ""}
+                            onChange={(e) => setCommentInputs((prev) => ({ ...prev, [post.id]: e.target.value }))}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") submitComment(post.id);
+                            }}
+                          />
+                          <button
+                            className="comment-send"
+                            type="button"
+                            disabled={submittingComments[post.id]}
+                            onClick={() => submitComment(post.id)}
+                          >
+                            {submittingComments[post.id] ? "Posting..." : "Post"}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))
+                )}
+              </div>
+            </>
+          )}
         </div>
 
-        {/* ============ RIGHT SIDEBAR ============ */}
         <div className="col right-col">
-          {/* EXISTING SUGGESTED USERS — retained from the original Home page */}
           <div className="side-card">
             <p className="side-title">Suggested For You</p>
-
             {loadingSuggestions ? (
-              <div className="empty-state small"><p>Loading suggestions...</p></div>
+              <div className="empty-state small">
+                <p>Loading suggestions...</p>
+              </div>
             ) : suggestedUsers.length === 0 ? (
               <div className="empty-state small">
                 <div className="empty-icon">🧑‍🤝‍🧑</div>
@@ -3315,56 +2948,34 @@ const submitPostReport = async () => {
                       {u.name}
                     </button>
                     <div className="s-sub">
-                      {u.department}{u.username ? ` · ${u.username}` : ""}
+                      {u.department}
+                      {u.username ? ` · ${u.username}` : ""}
                     </div>
-
-                    {u.followsYou && !u.isFollowing && (
-                      <div className="s-sub">Follows you</div>
-                    )}
+                    {u.followsYou && !u.isFollowing && <div className="s-sub">Follows you</div>}
                   </div>
                   <button
                     className={`follow-btn${u.isFollowing ? " following" : ""}`}
                     onClick={() => toggleFollow(u.id)}
                     disabled={followLoading[u.id]}
                   >
-                    {followLoading[u.id]
-                      ? "Please wait..."
-                      : u.isFollowing
-                        ? "Following"
-                        : u.followsYou
-                          ? "Follow Back"
-                          : "Follow"}
+                    {followLoading[u.id] ? "Please wait..." : u.isFollowing ? "Following" : u.followsYou ? "Follow Back" : "Follow"}
                   </button>
                 </div>
               ))
             )}
           </div>
-
-          {/* VEDIKA'S EXPLORE FEATURE — additional card, not a replacement */}
           <ExploreSidebar />
-
         </div>
-
 
         {showFollowList && (
           <div className="follow-list-overlay">
             <div className="follow-list-modal">
-
               <div className="follow-list-header">
-                <h3>
-                  {followListType === "followers"
-                    ? "Followers"
-                    : "Following"}
-                </h3>
-
-                <button
-                  type="button"
-                  onClick={() => setShowFollowList(false)}
-                >
+                <h3>{followListType === "followers" ? "Followers" : "Following"}</h3>
+                <button type="button" onClick={() => setShowFollowList(false)}>
                   ×
                 </button>
               </div>
-
               {followListLoading ? (
                 <p>Loading students...</p>
               ) : followListUsers.length === 0 ? (
@@ -3372,7 +2983,6 @@ const submitPostReport = async () => {
               ) : (
                 followListUsers.map((student) => (
                   <div className="follow-list-row" key={student.id}>
-
                     <button
                       type="button"
                       className="follow-list-person"
@@ -3383,44 +2993,28 @@ const submitPostReport = async () => {
                     >
                       <div
                         className="follow-list-avatar"
-                        style={
-                          student.photoUrl
-                            ? {
-                                backgroundImage: `url(${student.photoUrl})`,
-                              } 
-                            : undefined
-                          }
-                         >
-                          {!student.photoUrl &&
-                            student.name.charAt(0).toUpperCase()}
+                        style={student.photoUrl ? { backgroundImage: `url(${student.photoUrl})` } : undefined}
+                      >
+                        {!student.photoUrl && student.name.charAt(0).toUpperCase()}
                       </div>
-
                       <div>
                         <strong>{student.name}</strong>
                         <small>{student.department}</small>
                       </div>
-                    </button>     
+                    </button>
                   </div>
                 ))
               )}
-
             </div>
           </div>
         )}
 
-
-        
-        {/* Report Post Modal */}
         {reportPostId && (
           <div className="report-modal-overlay">
             <div className="report-modal">
               <h3>Report Post</h3>
               <p>Why are you reporting this post?</p>
-
-              <select
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-              >
+              <select value={reportReason} onChange={(e) => setReportReason(e.target.value)}>
                 <option value="">Select a reason</option>
                 <option value="Inappropriate content">Inappropriate content</option>
                 <option value="Harassment or bullying">Harassment or bullying</option>
@@ -3428,67 +3022,57 @@ const submitPostReport = async () => {
                 <option value="Spam or misleading content">Spam or misleading content</option>
                 <option value="False information">False information</option>
                 <option value="Other">Other</option>
-                </select>
-                {reportReason === "Other" && (
-                  <textarea
-                    placeholder="Please specify your reason"
-                    value={customReportReason}
-                    onChange={(e) => setCustomReportReason(e.target.value)}
-                    maxLength={500}
-                    rows={3}
-                    style={{
-                      width: "100%",
-                      marginTop: "10px",
-                      padding: "10px",
-                      border: "1px solid #ddd",
-                      borderRadius: "6px",
-                      resize: "vertical",
-                    }}
-                  />
-                )}
-
+              </select>
+              {reportReason === "Other" && (
+                <textarea
+                  placeholder="Please specify your reason"
+                  value={customReportReason}
+                  onChange={(e) => setCustomReportReason(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  style={{ width: "100%", marginTop: "10px", padding: "10px", border: "1px solid #ddd", borderRadius: "6px", resize: "vertical" }}
+                />
+              )}
               <form
                 className="report-modal-actions"
-                onSubmit={(e) => { e.preventDefault(); submitPostReport(); }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submitPostReport();
+                }}
                 style={{ display: "flex", justifyContent: "flex-end", gap: 10, width: "100%" }}
               >
                 <button
                   type="button"
-                  onClick={() => { 
-                  setReportPostId(null); 
-                  setReportReason(""); 
-                   setCustomReportReason("");
-                }}
+                  onClick={() => {
+                    setReportPostId(null);
+                    setReportReason("");
+                    setCustomReportReason("");
+                  }}
                   disabled={reportSubmitting}
-                >Cancel</button>
-                <button
-                  type="submit"
-                  disabled={reportSubmitting}
-                  style={{ display: "inline-flex", visibility: "visible", opacity: reportSubmitting ? 0.65 : 1 }}
-                >{reportSubmitting ? "Submitting..." : "Submit Report"}</button>
+                >
+                  Cancel
+                </button>
+                <button type="submit" disabled={reportSubmitting} style={{ display: "inline-flex", visibility: "visible", opacity: reportSubmitting ? 0.65 : 1 }}>
+                  {reportSubmitting ? "Submitting..." : "Submit Report"}
+                </button>
               </form>
             </div>
           </div>
         )}
 
-        {/* Report Comment Modal */}
         {reportCommentId && (
           <div className="report-modal-overlay">
             <div className="report-modal">
               <h3>Report Comment</h3>
               <p>Why are you reporting this comment?</p>
-
-              <select
-                value={commentReportReason}
-                onChange={(e) => setCommentReportReason(e.target.value)}
-              >
+              <select value={commentReportReason} onChange={(e) => setCommentReportReason(e.target.value)}>
                 <option value="">Select a reason</option>
                 <option value="Inappropriate content">Inappropriate content</option>
                 <option value="Harassment or bullying">Harassment or bullying</option>
                 <option value="Hate speech">Hate speech</option>
                 <option value="Spam or misleading content">Spam or misleading content</option>
                 <option value="False information">False information</option>
-                <option value="Other">Other</option>                
+                <option value="Other">Other</option>
               </select>
               {commentReportReason === "Other" && (
                 <textarea
@@ -3497,37 +3081,35 @@ const submitPostReport = async () => {
                   onChange={(e) => setCustomCommentReportReason(e.target.value)}
                   maxLength={500}
                   rows={3}
-                  style={{
-                    width: "100%",
-                    marginTop: "10px",
-                    padding: "10px",
-                    border: "1px solid #ddd",
-                    borderRadius: "6px",
-                    resize: "vertical",
-                  }}
+                  style={{ width: "100%", marginTop: "10px", padding: "10px", border: "1px solid #ddd", borderRadius: "6px", resize: "vertical" }}
                 />
               )}
-
               <form
                 className="report-modal-actions"
-                onSubmit={(e) => { e.preventDefault(); submitCommentReport(); }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submitCommentReport();
+                }}
                 style={{ display: "flex", justifyContent: "flex-end", gap: 10, width: "100%" }}
               >
                 <button
                   type="button"
-                  onClick={() => { setReportCommentId(null); setCommentReportReason(""); setCustomCommentReportReason(""); }}
+                  onClick={() => {
+                    setReportCommentId(null);
+                    setCommentReportReason("");
+                    setCustomCommentReportReason("");
+                  }}
                   disabled={commentReportSubmitting}
-                >Cancel</button>
-                <button
-                  type="submit"
-                  disabled={commentReportSubmitting}
-                  style={{ display: "inline-flex", visibility: "visible", opacity: commentReportSubmitting ? 0.65 : 1 }}
-                >{commentReportSubmitting ? "Submitting..." : "Submit Report"}</button>
+                >
+                  Cancel
+                </button>
+                <button type="submit" disabled={commentReportSubmitting} style={{ display: "inline-flex", visibility: "visible", opacity: commentReportSubmitting ? 0.65 : 1 }}>
+                  {commentReportSubmitting ? "Submitting..." : "Submit Report"}
+                </button>
               </form>
             </div>
           </div>
         )}
-
       </div>
     </div>
   );
